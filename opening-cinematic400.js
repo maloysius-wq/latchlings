@@ -111,6 +111,14 @@ function installCanonicalHome(root){
    };
    root.dataset.homeReady='true';root.dataset.modeledHome=doc.documentElement.dataset.homeArt==='v2'?'true':'false';
    requestAnimationFrame(()=>{syncGeometry(root);applyStep(root,Number(root.dataset.step||1),Number(root.dataset.step||1),true)});
+   // The iframe can finish fitting after its parent has painted. Re-register once
+   // its own layout and local sprite decode have settled; preserve any running flight.
+   const settle=()=>{if(root.isConnected)requestAnimationFrame(()=>{if(root.isConnected)syncGeometry(root)})};
+   win.addEventListener('resize',settle,{passive:true});
+   const modeled=doc.querySelector('.modeled-island');
+   if(modeled)modeled.decode().catch(()=>{}).then(()=>win.requestAnimationFrame(()=>win.requestAnimationFrame(settle)));
+   if(typeof win.ResizeObserver==='function'){const childResize=new win.ResizeObserver(settle);const scene=doc.querySelector('#c2 .scene');if(scene)childResize.observe(scene)}
+
   }catch(_){root.dataset.homeReady='error'}
  };
  frame.addEventListener('load',install,{passive:true});
@@ -210,7 +218,13 @@ function syncGeometry(root){
  const w=camera.clientWidth,h=camera.clientHeight;map.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const porch=localLandmark(root,'porch'),garden=localLandmark(root,'garden'),rock=localLandmark(root,'play-rock'),pippa=localLandmark(root,'Pippa'),pip=localLandmark(root,'Pip'),call=localLandmark(root,'call'),home=localLandmark(root,'home-center');
  if(!porch||!garden||!rock||!pippa||!pip||!call||!home)return false;
- const art=frame?.contentDocument?.querySelector('.modeled-island')?.getBoundingClientRect(),world=art?art.width*frame.clientWidth/Math.max(1,frame.contentWindow.innerWidth):Math.min(w,h)*.68;
+ const art=frame?.contentDocument?.querySelector('.modeled-island')?.getBoundingClientRect(),pack=frame?.contentWindow?.LatchlingsHomeArtPack;
+ const registration=pack?.sprites?.home?.anchors;
+ // Determine the local world span from two projected physical landmarks. Their
+ // measured centers share the exact coordinate system used by the route SVG.
+ const normalized=registration?Math.hypot(registration.garden[0]-registration.porchStep[0],registration.garden[1]-registration.porchStep[1]):0;
+ const world=art&&normalized?Math.hypot(garden.x-porch.x,garden.y-porch.y)/normalized:art?art.width*frame.clientWidth/Math.max(1,frame.contentWindow.innerWidth):Math.min(w,h)*.68;
+ root.dataset.geometryWorldSpan=String(world);
  // Same physical displacement in every shot and viewport; all three errand endpoints
  // remain on the same local ground, instead of drifting with a fixed CSS-pixel error.
  const dx=world*MISS_WORLD_OFFSET.x,dy=world*MISS_WORLD_OFFSET.y;
