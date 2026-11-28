@@ -18,12 +18,12 @@ function anchorFor(rect,toward){
 function layoutIslandRoutes(islands,stageRect){
  const box=islands.getBoundingClientRect(),ow=islands.offsetWidth||box.width,oh=islands.offsetHeight||box.height,sx=box.width/ow||1,sy=box.height/oh||1,centers={};
  for(const cls of ['i1','i2','i3','i4','i5']){
-  const el=islands.querySelector(`:scope > .cin-island.${cls}`);if(!el)continue;const r=el.getBoundingClientRect(),local={left:(r.left-box.left)/sx,top:(r.top-box.top)/sy,width:r.width/sx,height:r.height/sy};centers[cls]={x:local.left+local.width*.5,y:local.top+local.height*.36,rect:local};
+  const el=islands.querySelector(`:scope > .cin-island.${cls}`);if(!el)continue;const r=el.getBoundingClientRect(),local={left:(r.left-box.left)/sx,top:(r.top-box.top)/sy,width:r.width/sx,height:r.height/sy};centers[cls]={x:local.left+local.width*.5,y:local.top+local.height*.36,rect:local,anchor:el.__modeledRouteAnchor};
  }
  const geoms=[];
  ROUTE_PAIRS.forEach(([a,b],idx)=>{
   const from=centers[a],to=centers[b],route=islands.querySelector(`:scope > .cin-route.r${idx+1}`);if(!from||!to||!route)return;
-  const start=anchorFor(from.rect,to),end=anchorFor(to.rect,from),dx=end.x-start.x,dy=end.y-start.y,width=Math.max(1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx)*180/Math.PI;
+  const project=(c,other)=>{const point=c.anchor;return point?{x:c.rect.left+point[0]*c.rect.width,y:c.rect.top+point[1]*c.rect.height}:anchorFor(c.rect,other)};const start=project(from,to),end=project(to,from),dx=end.x-start.x,dy=end.y-start.y,width=Math.max(1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx)*180/Math.PI;
   route.style.setProperty('left',`${start.x}px`,'important');route.style.setProperty('top',`${start.y}px`,'important');route.style.setProperty('width',`${width}px`,'important');route.style.setProperty('rotate',`${angle}deg`,'important');route.style.setProperty('transform-origin','0 50%','important');
   geoms[idx]={x1:box.left-stageRect.left+start.x*sx,y1:box.top-stageRect.top+start.y*sy,x2:box.left-stageRect.left+end.x*sx,y2:box.top-stageRect.top+end.y*sy,width,angle,from:a,to:b};
  });

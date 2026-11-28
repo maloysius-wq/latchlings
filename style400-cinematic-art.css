@@ -1,0 +1,19 @@
+/* Study 11: modeled visual skin. Original scene boxes and semantic anchors remain authoritative. */
+[data-modeled-art="true"]{background:var(--modeled-art) center/100% 100% no-repeat!important}
+.cin-character[data-modeled-art],.story-character-avatar[data-modeled-art],.rail-latchling[data-modeled-art]{background-size:137% 137%!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 1px #354b3e40)}
+[data-modeled-art]>.cin-face,[data-modeled-art]>.cin-suit,[data-modeled-art]>.story-character-avatar-suit,[data-modeled-art]>.story-character-avatar-face,[data-modeled-art]>.rail-suit,[data-modeled-art]>.rail-face{visibility:hidden!important}
+[data-region-art]>.node-side,[data-region-art]>.node-rim,[data-region-art]>.node-top,[data-region-art]>.node-landmark,[data-region-art]>.action-earth,[data-region-art]>.action-grass,[data-region-art]>.action-landmark,[data-region-art]>.cin-island-side,[data-region-art]>.cin-island-rim,[data-region-art]>.cin-island-top,[data-region-art]>.cin-island-prop{visibility:hidden!important}
+.porch-far-island[data-region-art]>.porch-island-side,.porch-far-island[data-region-art]>.porch-island-top,.porch-far-island[data-region-art]>.porch-house,.porch-far-island[data-region-art]>.porch-tree,.porch-far-island[data-region-art]>.porch-friend-lantern{visibility:hidden!important}
+.porch-far-island[data-region-art]>.porch-deck{background:none!important;box-shadow:none!important;border:0!important}
+.action-courier[data-modeled-art],.breakfast-basket-traveler[data-modeled-art]{border:0!important;box-shadow:none!important}
+.action-courier[data-modeled-art]>i,.breakfast-basket-traveler[data-modeled-art]>i{visibility:hidden!important}
+.cinematic-overlay:not([data-cinematic="opening"]) .cinematic-stage{background:radial-gradient(ellipse at 78% 8%,#fff2c880,transparent 48%),linear-gradient(#c3ded7,#e9e4ce)}
+.cinematic-overlay[data-cinematic="homeward"][data-visual="aurora-crown"] .cinematic-stage{background:linear-gradient(#728a9d,#c2d9d1 72%,#f3e4c4)}
+.cinematic-overlay:not([data-cinematic="opening"]) .cinematic-copy{background:linear-gradient(#fff4db,#f0e2c7)}
+.cinematic-overlay:not([data-cinematic="opening"]) .cinematic-copy h2{color:#304e40}
+.cinematic-overlay:not([data-cinematic="opening"]) #cinematicNext{background:linear-gradient(#527762,#315342)!important;border-color:#315342!important;color:#fff7e4!important}
+.cinematic-overlay:not([data-cinematic="opening"]) .cin-opening-dialogue-dock{background:linear-gradient(#fdf3dc,#f1e1c1);border-color:#d1b58a}
+.cinematic-overlay:not([data-cinematic="opening"]) .cin-opening-bubble{background:#fffaec;color:#2e5042;border-color:#c3a878}
+.cin-map-sheet{background-image:linear-gradient(115deg,#fff5dbb0,#d9bc8550),url('art-v2/oak-frame.webp')!important;background-size:cover!important}
+.cin-map-art{filter:drop-shadow(0 1px 0 #fff8e5)}
+.cin-network .node[data-region-art] span{background:#fff5df!important;color:#345849!important}

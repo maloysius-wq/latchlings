@@ -16,8 +16,8 @@ function suitSvg(s){
  if(s==='spade')return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C43 22 14 36 14 60c0 13 10 23 23 23 8 0 13-4 16-10-1 9-5 15-12 20h18c-7-5-11-11-12-20 3 6 8 10 16 10 13 0 23-10 23-23C86 36 57 22 50 8Z"/></svg>';
  return '';
 }
-function portrait(name,extra=''){const c=CAST[name];if(!c)return'';if(extra==='opening-dialogue-portrait'&&API.active==='opening'){
- const step=Number(document.querySelector('.cin-opening-continuous')?.dataset.step)||1,poses={4:'anticipate',5:'settle',6:'anticipate',7:'glide',8:'anticipate',9:'anticipate',10:'anticipate',12:'anticipate',13:'anticipate',17:'anticipate',19:'anticipate',20:'idle',21:'glide'},pose=poses[step]||'idle';
+function portrait(name,extra=''){const c=CAST[name];if(!c)return'';if(extra==='opening-dialogue-portrait'){
+ const step=Number(document.querySelector('.cin-opening-continuous')?.dataset.step)||1,poses={4:'anticipate',5:'settle',6:'anticipate',7:'glide',8:'anticipate',9:'anticipate',10:'anticipate',12:'anticipate',13:'anticipate',17:'anticipate',19:'anticipate',20:'idle',21:'glide'},pose=API.active==='opening'?(poses[step]||'idle'):'idle';
  return `<span class="cin-character ${c.child?'child':''} ${extra} modeled-dialogue-portrait" data-character="${escapeHtml(name)}" style="--resident-portrait:url('title-island-concepts/home-art/${name.toLowerCase()}-${pose}.webp')" aria-hidden="true"></span>`;
  }return `<span class="cin-character ${c.child?'child':''} ${extra} expr-${c.expr}" data-character="${escapeHtml(name)}" style="--cin-color:${c.color};--cin-light:${c.light};--cin-dark:${c.dark}"><span class="cin-suit">${suitSvg(c.suit)}</span><span class="cin-face"><span class="cin-eyes"><i></i><i></i></span><i class="cin-mouth"></i></span></span>`}
 function dialogueLines(beat){return (beat?.lines||[]).filter(x=>x&&x[0]!=='Narrator'&&CAST[x[0]])}

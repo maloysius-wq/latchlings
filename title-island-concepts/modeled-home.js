@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const params=new URLSearchParams(location.search),pack=window.LatchlingsHomeArtPack;
- if(params.get('c')!=='2'||params.get('embed')!=='1'||(params.get('cinematic')==='1'&&params.get('opening')!=='1')||!pack||pack.version!==1)return;
+ if(params.get('c')!=='2'||params.get('embed')!=='1'||!pack||pack.version!==1)return;
  const sprites=pack.sprites,anchors=sprites.home.anchors,N=350;
  const names=['Pippa','Bramble','Rowan','Pip','Tansy'],cinematic=params.get('opening')==='1';
  // Measured against the actual 768px baked home, not legacy CSS geometry.

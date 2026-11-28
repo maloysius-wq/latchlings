@@ -294,7 +294,7 @@ function render(){
  document.getElementById('cinematicCounter').textContent=`${displayIndex+1} / ${displayCount}`;
  disconnectPorchGeometry();disconnectNetworkScene();
  if(opening&&window.LatchlingsOpeningScene)window.LatchlingsOpeningScene.sync(document.getElementById('cinematicStage'),1,{character,suitSvg});
- else{const stage=document.getElementById('cinematicStage');stage.innerHTML=visualHtml(b.visual);if(b.visual==='porch-reconnect')bindPorchGeometry(stage.querySelector('.cin-porch-reconnect'));const measuredScene=stage.querySelector('.cin-network,.cin-action-scene');if(measuredScene)bindNetworkScene(measuredScene,b.visual)}
+ else{const stage=document.getElementById('cinematicStage');stage.innerHTML=visualHtml(b.visual);window.LatchlingsCinematicArt?.decorate(stage);if(b.visual==='porch-reconnect')bindPorchGeometry(stage.querySelector('.cin-porch-reconnect'));const measuredScene=stage.querySelector('.cin-network,.cin-action-scene');if(measuredScene)bindNetworkScene(measuredScene,b.visual)}
  document.getElementById('cinematicProgress').innerHTML=Array.from({length:displayCount},(_,i)=>`<i class="${i===displayIndex?'active':i<displayIndex?'done':''}"></i>`).join('');
  renderTurn();
  requestAnimationFrame(()=>o.classList.add('beat-ready'));

@@ -1,0 +1,41 @@
+name: Validate Study 11 Cinematic Continuity
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['cinematic-art400.js','style400-cinematic-art.css','tools/build-cinematic-art.cjs','tests/study11-cinematics.browser.cjs','.github/workflows/validate-study11.yml','cinematics400.js','cinematic-dialogue400.js','title-island-concepts/modeled-home.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: study11-cinematics
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-cinematic-art.cjs
+      - run: node tests/study11-cinematics.browser.cjs
+      - run: node tests/ending-landscape.browser.cjs
+      - run: node tests/story-staging.browser.cjs
+      - run: node tests/cinematics-regression.browser.cjs
+      - run: node tests/opening-world-coherence.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study11-cinematic-review
+          path: |
+            test-artifacts/study11/
+            cinematic-art/
+      - name: Install verified assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cinematic-art
+          git diff --cached --quiet || git commit -m "Install verified Study 11 cinematic artwork"
+          git push origin HEAD:refs/heads/latchlings-2-art-overhaul
