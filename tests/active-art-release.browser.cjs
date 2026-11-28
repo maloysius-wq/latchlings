@@ -13,4 +13,4 @@ const {withGame,readWallet,startPuzzle,controlMove,assert}=require('./economy-fi
  await startPuzzle(page,51);
  const start=await page.evaluate(()=>selected);await page.locator('#cycleLatchlingBtn').click();assert.notEqual(await page.evaluate(()=>selected),start);
  console.log('PASS active-art Level 1 real control clear, persisted reward, original cycle control');
-})).catch(e=>{console.error(e);process.exitCode=1});
+}))().catch(e=>{console.error(e);process.exitCode=1});

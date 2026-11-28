@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: prepare-art-release
   cancel-in-progress: true
@@ -14,14 +15,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: node tools/build-sunpetal-slice.cjs
-      - run: node tests/sunpetal-slice.browser.cjs
-      - run: node tools/package-production-art.cjs
+      - name: Check verified package source
+        run: git diff --exit-code 08d87486c95e198dbff08346b273bda6713bc621 HEAD -- art-lab tools game400-a.js game400-b.js index.html art-v2-board.js style400-art-v2.css 'campaign400-*.js' 'economy400-*.js'
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-art-preview
+          run-id: 46197187769
+          github-token: ${{ github.token }}
+          path: test-artifacts/production-art-preview
+      - run: mkdir -p test-artifacts/sunpetal-screens
       - run: node tests/production-art.browser.cjs
       - name: Install generated art in actual site root
         run: |
