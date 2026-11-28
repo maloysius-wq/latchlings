@@ -4,7 +4,13 @@
 
 For repository work, GitHub is the canonical path. If GitHub repository functions are not already loaded, the first tool action for a repository task must be connector/plugin discovery for `GitHub`. Read this file through the GitHub connector before using a local checkout. If the wrong route is attempted first, recover immediately through GitHub and continue the original request without asking the user to repeat the plugin instruction. See `AGENTS.md` and `.github/REPOSITORY_ACCESS_PREFLIGHT.md`.
 
-## Current state — 2026-10-20
+## Current state — 2026-11-28
+
+### Latchlings 2.0 visual overhaul — IN PROGRESS (isolated review branch)
+
+Player approved the November 28 comprehensive design audit and its staged, separately reviewed overhaul. Branch `latchlings-2-art-overhaul` starts at main `5d625019314341065ad3942c39a3dd5252260f3b`. First milestone: an isolated interactive art-direction study, not production replacement. Explore handcrafted miniature world, consistent character identity, quiet physical board surfaces, accessible controls, Atlas, Journal and cinematic composition. Preserve all campaign/economy/story/save contracts; do not modify production entry point or publish prototype as live game. Production merge/deploy follows the art acceptance gate described in the approved audit. Previous phone-viewport verification remains a separate outstanding handoff item.
+
+## Prior state — 2026-10-20
 
 ### Phone-sized browser viewport — IN PROGRESS
 
