@@ -9,7 +9,7 @@ const ACTIONS=[
  'waykeeper-answer-arrives','neighbors-share-local-knowledge','route-becomes-puzzle',
  'sunpetal-route-focus','breakfast-start-focus','investigation-ready'
 ];
-const MISS_OFFSET={x:22,y:12};
+const MISS_WORLD_OFFSET={x:.092,y:.050};
 const RESIDENT_FOCUS={4:'Bramble',5:'Bramble',6:'Pippa',7:'Pip',8:'Tansy',9:'Pip',10:'Rowan',12:'Pippa',13:'Pippa',17:'Bramble',19:'Rowan',20:'Pippa',21:'Pip'};
 
 function boardHtml(suitSvg){
@@ -40,7 +40,7 @@ function create({suitSvg}){
     <path id="opening-route-adaptive" class="opening-route route-adaptive"/>
     <path id="opening-route-call" class="opening-route route-call"/>
     <path id="opening-route-answer" class="opening-route route-answer"/>
-    <circle class="opening-target-marker" data-target="porch" r="9"/><circle class="opening-target-marker" data-target="garden" r="9"/><circle class="opening-target-marker" data-target="play-rock" r="9"/>
+    <line class="opening-label-leader" data-label-leader="source"/><line class="opening-label-leader" data-label-leader="target"/><circle class="opening-target-marker" data-target="porch" r="9"/><circle class="opening-target-marker" data-target="garden" r="9"/><circle class="opening-target-marker" data-target="play-rock" r="9"/>
     <circle class="opening-miss-marker" data-miss="basket" r="8"/><circle class="opening-miss-marker" data-miss="water" r="8"/><circle class="opening-miss-marker" data-miss="play" r="8"/>
     <line class="opening-offset-vector" data-offset="basket"/><line class="opening-offset-vector" data-offset="water"/><line class="opening-offset-vector" data-offset="play"/>
    </svg>
@@ -179,6 +179,7 @@ function placeErrandLabel(label,point,camera,avoid,occupied,preferred){
 function syncErrandLabels(root,step){
  const name=step<=5&&step>=4?'basket':step===6?'water':step===7||step===8?'play':null;
  const source=root.querySelector('[data-errand-source]'),target=root.querySelector('[data-errand-target]');
+ const leaders=[...root.querySelectorAll('.opening-label-leader')];leaders.forEach(el=>el.setAttribute('data-active','false'));
  if(!name||!source||!target){if(source)source.hidden=true;if(target)target.hidden=true;return}
  const cue=ERRAND_LABELS[name],from=cue.sourcePoint==='bakery'?localElementCenter(root,'.neighbor-bakery'):localLandmark(root,cue.sourcePoint==='pippa'?'Pippa':'Pip'),to=localLandmark(root,cue.targetPoint==='rock'?'play-rock':cue.targetPoint),cottage=name==='basket'?localLandmark(root,'cottage'):null,camera=root.querySelector('.opening-world-camera');
  source.textContent=cue.source;target.textContent=cue.target;source.dataset.phase=target.dataset.phase=step===8?'echo':'active';
@@ -186,7 +187,8 @@ function syncErrandLabels(root,step){
  const route=root.querySelector('#opening-route-'+name),length=route?.getTotalLength()||0,routeAvoid=length?Array.from({length:31},(_,i)=>{const pt=route.getPointAtLength(length*i/30);return labelBounds(pt,5,5)}):[];
  const fromAvoid=[...residents,...landmarks,pointBounds(from),...routeAvoid].filter(Boolean),toAvoid=[...residents,...landmarks,pointBounds(to),...routeAvoid].filter(Boolean);
  const a=placeErrandLabel(source,from,camera,fromAvoid,[],'above');
- placeErrandLabel(target,to,camera,toAvoid,a?[a]:[],'below');
+ const z=placeErrandLabel(target,to,camera,toAvoid,a?[a]:[],'below');
+ for(const [i,point,box] of [[0,from,a],[1,to,z]])if(point&&box&&leaders[i]){const edge={x:Math.min(box.right,Math.max(box.left,point.x)),y:Math.min(box.bottom,Math.max(box.top,point.y))};setLine(root,`[data-label-leader="${i?'target':'source'}"]`,point,edge);leaders[i].setAttribute('data-active','true')}
 }
 function effectiveReduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced'}
 function travel(root,selector,pathSelector,duration,startAt=0){
@@ -208,8 +210,13 @@ function syncGeometry(root){
  const w=camera.clientWidth,h=camera.clientHeight;map.setAttribute('viewBox',`0 0 ${w} ${h}`);
  const porch=localLandmark(root,'porch'),garden=localLandmark(root,'garden'),rock=localLandmark(root,'play-rock'),pippa=localLandmark(root,'Pippa'),pip=localLandmark(root,'Pip'),call=localLandmark(root,'call'),home=localLandmark(root,'home-center');
  if(!porch||!garden||!rock||!pippa||!pip||!call||!home)return false;
+ const art=frame?.contentDocument?.querySelector('.modeled-island')?.getBoundingClientRect(),world=art?art.width*frame.clientWidth/Math.max(1,frame.contentWindow.innerWidth):Math.min(w,h)*.68;
+ // Same physical displacement in every shot and viewport; all three errand endpoints
+ // remain on the same local ground, instead of drifting with a fixed CSS-pixel error.
+ const dx=world*MISS_WORLD_OFFSET.x,dy=world*MISS_WORLD_OFFSET.y;
  const targets={basket:porch,water:garden,play:rock},misses={};
- for(const [name,target] of Object.entries(targets))misses[name]={x:target.x+MISS_OFFSET.x,y:target.y+MISS_OFFSET.y};
+ for(const [name,target] of Object.entries(targets))misses[name]={x:target.x+dx,y:target.y+dy};
+ for(const [selector,ratio] of [['.opening-basket',.090],['.opening-water-cart',.095],['.opening-play-token',.078],['.opening-call-box',.105],['.opening-player-compass',.105],['.opening-route-cargo',.08]]){const el=root.querySelector(selector);if(el){const size=world*ratio;el.style.setProperty('width',size+'px','important');el.style.setProperty('height',size+'px','important')}}
  setCircle(root,'.opening-target-marker[data-target="porch"]',porch);setCircle(root,'.opening-target-marker[data-target="garden"]',garden);setCircle(root,'.opening-target-marker[data-target="play-rock"]',rock);
  setCircle(root,'.opening-miss-marker[data-miss="basket"]',misses.basket);setCircle(root,'.opening-miss-marker[data-miss="water"]',misses.water);setCircle(root,'.opening-miss-marker[data-miss="play"]',misses.play);
  setLine(root,'.opening-offset-vector[data-offset="basket"]',porch,misses.basket);setLine(root,'.opening-offset-vector[data-offset="water"]',garden,misses.water);setLine(root,'.opening-offset-vector[data-offset="play"]',rock,misses.play);

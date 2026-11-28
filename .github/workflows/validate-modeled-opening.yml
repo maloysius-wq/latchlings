@@ -24,6 +24,9 @@ jobs:
       - run: node tests/opening-world-coherence.browser.cjs
         env:
           OPENING_EVIDENCE_DIR: test-artifacts/study10-opening/motion
+      - run: node tests/phone-visual-regressions.browser.cjs
+      - run: node tests/opening-board-header.browser.cjs
+      - run: node tests/opening-continuous.browser.cjs
       - run: node tests/story-staging.browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()

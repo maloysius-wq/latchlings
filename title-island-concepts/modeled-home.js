@@ -6,7 +6,7 @@
  const names=['Pippa','Bramble','Rowan','Pip','Tansy'],cinematic=params.get('opening')==='1';
  // Measured against the actual 768px baked home, not legacy CSS geometry.
  const rects={cottage:[.247,.125,.398,.398],tree:[.603,.222,.312,.334],rock:[.174,.456,.044,.038]};
- const centerPoints={porch:anchors.porchStep,garden:anchors.garden,rock:[150/768,365/768],call:[.496,.529],'home-center':anchors.arrival};
+ const centerPoints={porch:anchors.porchStep,garden:anchors.garden,rock:[150/768,365/768],call:[.65,.48],'home-center':anchors.arrival};
  function putRect(el,r){if(!el)return;for(const [k,v] of Object.entries({left:r[0]*N,top:r[1]*N,width:r[2]*N,height:r[3]*N}))el.style.setProperty(k,v+'px','important');el.style.setProperty('transform','none','important')}
  function mark(island,name,point,w=.026,h=.026){const e=document.createElement('i');e.className='modeled-landmark';e.dataset.modeledLandmark=name;e.setAttribute('aria-hidden','true');putRect(e,[point[0]-w/2,point[1]-h/2,w,h]);island.append(e);return e}
  function register(island){
@@ -17,7 +17,10 @@
   mark(island,'call',centerPoints.call);mark(island,'home-center',centerPoints['home-center'],.012,.012);
   island.dataset.landmarks='baked-home-v1';
  }
- const base={Pippa:[.567,.655],Bramble:[.327,.502],Rowan:[.753,.558],Pip:[.385,.608],Tansy:[.445,.620]};
+ // Ground positions are shared by the title and Opening. Bounds are the measured alpha-union
+ // of the four existing 256px poses, so a transparent square cannot pretend to be a character.
+ const base={Pippa:anchors.gardenWalk,Bramble:anchors.porch,Rowan:[.83,.55],Pip:[.36,.66],Tansy:[.45,.665]};
+ const bounds={Pippa:[41,32,216,241],Bramble:[29,61,227,240],Rowan:[45,14,211,242],Pip:[54,73,202,240],Tansy:[51,84,205,240]};
  const memory={mailbox:[.448,.568],pennant:[.495,.55],anchor:[.727,.620],bunting:[.656,.554],telescope:[.783,.596],relic:[.687,.647],dock:[.340,.624]};
  const targets={'potting table':base.Pippa,'yellow flowers':[.603,.648],'blue flowers':[.573,.626],'cottage porch':base.Bramble,'garden path':[.397,.582],'tree path':base.Rowan,'old tree':[.739,.544]};
  const childTargets={'yard ball':null,'old route marker':[.382,.576],'tree path':[.643,.606],'distant porch lights':[.472,.569],'visitor pennant':memory.pennant};
@@ -30,7 +33,9 @@
   if(entries.some(x=>!x.el||!x.s?.anchors?.feet))return;
   // Keep actual resident/keepsake nodes: existing story, animation and event handlers own them.
   island.prepend(scene);register(island);
-  for(const {el,name,s,size,key} of entries){const b=base[name],pic=new Image();pic.className='modeled-resident-image';pic.alt='';pic.src=pathFor(key);el.append(pic);el.dataset.modeledResident=name;el.style.setProperty('width',size+'px','important');el.style.setProperty('height',size+'px','important');el.style.setProperty('left',(b[0]*N-s.anchors.feet[0]*size)+'px','important');el.style.setProperty('top',(b[1]*N-s.anchors.feet[1]*size)+'px','important');
+  for(const {el,name,s,size,key} of entries){const b=base[name],pic=new Image();pic.className='modeled-resident-image';pic.alt='';pic.src=pathFor(key);el.append(pic);el.dataset.modeledResident=name;const [l,t,r,bottom]=bounds[name].map(v=>v/256);
+   el.style.setProperty('width',((r-l)*size)+'px','important');el.style.setProperty('height',((bottom-t)*size)+'px','important');el.style.setProperty('left',(b[0]*N-s.anchors.feet[0]*size+l*size)+'px','important');el.style.setProperty('top',(b[1]*N-s.anchors.feet[1]*size+t*size)+'px','important');
+   pic.style.setProperty('width',size+'px','important');pic.style.setProperty('height',size+'px','important');pic.style.setProperty('left',(-l*size)+'px','important');pic.style.setProperty('top',(-t*size)+'px','important');
    const sync=()=>{const pose=cinematic?(el.dataset.openingPose||'idle'):el.dataset.motionState==='moving'?'glide':el.classList.contains('work-active')||el.classList.contains('behavior-active')?'anticipate':'idle',src=pathFor(name.toLowerCase()+'-'+pose);if(pic.getAttribute('src')!==src)pic.src=src};
    new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class','data-motion-state','data-opening-pose']});sync();
   }
@@ -39,5 +44,5 @@
   document.documentElement.dataset.homeArt='v2';
  }
  const beatPoses={3:{Pippa:'anticipate',Bramble:'glide',Rowan:'settle'},4:{Bramble:'anticipate'},5:{Bramble:'settle'},6:{Pippa:'anticipate'},7:{Pip:'glide'},8:{Tansy:'anticipate',Pip:'settle'},9:{Pip:'anticipate'},10:{Rowan:'anticipate'},11:{Pippa:'settle',Bramble:'settle',Rowan:'settle',Pip:'settle',Tansy:'settle'},12:{Pippa:'anticipate'},13:{Pippa:'anticipate'},15:{Pippa:'glide'},16:{Pippa:'settle',Bramble:'anticipate'},17:{Pippa:'anticipate',Bramble:'anticipate',Rowan:'anticipate',Pip:'anticipate',Tansy:'anticipate'}};
- window.LatchlingsModeledHome={install,setBeat(step){if(!cinematic)return;for(const el of document.querySelectorAll('#c2 [data-modeled-resident]'))el.dataset.openingPose=beatPoses[step]?.[el.dataset.resident]||'idle'},adultStep:(el,step)=>shifted(el,step,step.keepsake?memory[step.keepsake]:targets[step.target]||base[el.dataset.resident]),childStep:(el,step)=>shifted(el,step,childTargets[step.target]||base[el.dataset.resident])};
+ window.LatchlingsModeledHome={install,setBeat(step){if(!cinematic)return;document.documentElement.dataset.openingBeat=String(step);for(const el of document.querySelectorAll('#c2 [data-modeled-resident]'))el.dataset.openingPose=beatPoses[step]?.[el.dataset.resident]||'idle'},adultStep:(el,step)=>shifted(el,step,step.keepsake?memory[step.keepsake]:targets[step.target]||base[el.dataset.resident]),childStep:(el,step)=>shifted(el,step,childTargets[step.target]||base[el.dataset.resident])};
 })();

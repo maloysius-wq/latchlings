@@ -30,3 +30,7 @@ html[data-home-art="v2"] #c2 .modeled-landmark{position:absolute;visibility:hidd
 html[data-home-art="v2"] body.cinematic-mode #c2 .phone{background:transparent!important}
 html[data-home-art="v2"] body.cinematic-mode #c2 .resident[data-modeled-resident] .face{display:block!important;visibility:hidden!important}
 html[data-home-art="v2"] body.cinematic-mode #c2 .resident[data-opening-focus="true"] .modeled-resident-image{filter:drop-shadow(0 0 2px #ffec9e) drop-shadow(0 2px 1px #34483d40)}
+
+html[data-home-art="v2"] #c2 .modeled-resident-image{position:absolute;max-width:none;max-height:none;object-fit:contain}
+html[data-home-art="v2"] body.cinematic-mode #c2 .life-parcel:after{display:none!important}
+html[data-home-art="v2"]:not([data-opening-beat="1"]):not([data-opening-beat="2"]):not([data-opening-beat="3"]):not([data-opening-beat="4"]):not([data-opening-beat="5"]) body.cinematic-mode #c2 .life-garden:after{display:none!important}

@@ -105,3 +105,9 @@ html[data-motion="reduced"] .cin-opening-continuous *{animation:none!important;t
 .cinematic-overlay[data-cinematic="opening"] .cinematic-copy h2{color:#304e40}
 .cinematic-overlay[data-cinematic="opening"] #cinematicNext{background:linear-gradient(#527762,#315342)!important;border-color:#315342!important;color:#fff7e4!important;box-shadow:0 2px 0 #243f35,inset 0 0 0 1px #9bb69b!important}
 .cinematic-overlay[data-cinematic="opening"] #cinematicNext:focus-visible{outline-color:#678e71!important}
+
+/* Readable labels stay connected to their real source and destination even when collision avoidance
+   places them farther from the island. */
+.opening-errand-label{font-size:12px}
+.opening-label-leader{stroke:#796c4c;stroke-width:1.1;stroke-dasharray:2.5 2.5;opacity:0;pointer-events:none}
+.opening-label-leader[data-active="true"]{opacity:.7}
