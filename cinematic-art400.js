@@ -8,7 +8,15 @@
  function skin(el,file){el.style.setProperty('--modeled-art',url(file));el.style.setProperty('background-image',url(file),'important');el.style.setProperty('background-color','transparent','important');el.style.setProperty('background-position','center','important');el.style.setProperty('background-repeat','no-repeat','important');el.style.setProperty('background-size',el.matches('.cin-character,.story-character-avatar,.rail-latchling')?'137% 137%':'100% 100%','important');el.dataset.modeledArt='true'}
  function island(el,key,anchor){
   const a=asset(key);if(!a)return;
-  skin(el,a.file);el.dataset.regionArt=key;el.__modeledRouteAnchor=a.anchor;
+  el.dataset.regionArt=key;el.__modeledRouteAnchor=a.anchor;
+  // The compact Homeward map has an established route/label layout. Keep its
+  // transfer anchor and register a small miniature to it, without moving edges.
+  if(el.closest('.cin-network.mini')&&anchor){
+   const layer=document.createElement('i');layer.className='modeled-map-miniature';layer.setAttribute('aria-hidden','true');
+   layer.style.left=(50-78*a.anchor[0])+'%';layer.style.top='calc('+(100-84*a.anchor[1])+'% - 2px)';
+   skin(layer,a.file);el.insertBefore(layer,el.firstChild);return;
+  }
+  skin(el,a.file);
   if(anchor){anchor.style.setProperty('left',a.anchor[0]*100+'%','important');anchor.style.setProperty('top',a.anchor[1]*100+'%','important');anchor.style.setProperty('bottom','auto','important');anchor.style.setProperty('translate','-50% -50%','important')}
  }
  function portraits(root){

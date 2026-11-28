@@ -17,3 +17,5 @@
 .cin-map-sheet{background-image:linear-gradient(115deg,#fff5dbb0,#d9bc8550),url('art-v2/oak-frame.webp')!important;background-size:cover!important}
 .cin-map-art{filter:drop-shadow(0 1px 0 #fff8e5)}
 .cin-network .node[data-region-art] span{background:#fff5df!important;color:#345849!important}
+
+.cin-network.mini .modeled-map-miniature{position:absolute;width:78%;height:84%;z-index:1;pointer-events:none;display:block;overflow:visible}

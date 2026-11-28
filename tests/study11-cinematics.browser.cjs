@@ -13,7 +13,7 @@ for(const [width,height,textSize] of [[320,568,'normal'],[390,844,'normal'],[430
    const visual=beats[i].visual;
    await page.locator('#cinematicStage [data-modeled-art]').evaluateAll(async es=>{for(const e of es){const bg=getComputedStyle(e).backgroundImage,match=bg.match(/url\(["']?(.*?)["']?\)/);if(!match||!match[1].endsWith('.webp'))throw Error('Modeled artwork missing: '+e.className+' '+bg);const img=new Image();img.src=match[1];await img.decode()}});
    if(['prism-view','network-miss','map-mismatch','brand-new-route','frozen-network','porch','porch-reconnect','signals','living-network','many-routes','aurora-crown','homeward-network'].includes(visual))assert(await page.locator('#cinematicStage [data-region-art]').count()>0,visual);
-   if(visual==='homeward-network'){const frame=page.frameLocator('.cin-home-reference');await frame.locator('html[data-home-art="v2"]').waitFor({state:'attached'});assert.equal(await frame.locator('[data-modeled-resident]').count(),5)}
+   if(visual==='homeward-network'){const frame=page.frameLocator('.cin-home-reference');await frame.locator('html[data-home-art="v2"]').waitFor({state:'attached'});assert.equal(await frame.locator('[data-modeled-resident]').count(),5);assert.equal(await page.locator('.modeled-map-miniature').count(),8)}
    for(let j=0;j<beats[i].lines.length;j++){
     await page.waitForFunction(j=>LatchlingsCinematics.line===j,j);
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
