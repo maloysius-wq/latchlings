@@ -1,0 +1,24 @@
+/* Presentation-only skin. Cinematic frames keep their measured legacy world until the
+   dedicated cinematic registration migration. */
+html[data-home-art="v2"] #c2 .island-model>.island-shadow,
+html[data-home-art="v2"] #c2 .island-model>.island-side,
+html[data-home-art="v2"] #c2 .island-model>.island-rim,
+html[data-home-art="v2"] #c2 .island-model>.island-top,
+html[data-home-art="v2"] #c2 .island-model>.path,
+html[data-home-art="v2"] #c2 .island-model>.tree,
+html[data-home-art="v2"] #c2 .island-model>.cottage,
+html[data-home-art="v2"] #c2 .island-model>.rock,
+html[data-home-art="v2"] #c2 .island-model>.flower,
+html[data-home-art="v2"] #c2 .island-model>.float-pebbles{visibility:hidden!important}
+html[data-home-art="v2"] #c2 .modeled-island{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 10px 10px #384b3e30)}
+html[data-home-art="v2"] #c2 .resident[data-modeled-resident]{background:transparent!important;border:0!important;box-shadow:none!important;scale:1!important;overflow:visible!important;z-index:17}
+html[data-home-art="v2"] #c2 .resident[data-modeled-resident] .face,
+html[data-home-art="v2"] #c2 .resident[data-modeled-resident] .suit-mark{display:none!important}
+html[data-home-art="v2"] #c2 .resident[data-modeled-resident] .modeled-resident-image{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 1px #34483d40)}
+html[data-home-art="v2"] #c2 .resident[data-modeled-resident]:after{right:1px;bottom:10px}
+html[data-home-art="v2"] #c2 .play-ball{animation:none!important}
+html[data-home-art="v2"] #c2 .phone{background:radial-gradient(ellipse at 75% 22%,#fff2ca 0,transparent 43%),linear-gradient(#c5dfd9,#e9e4c9 75%,#f3ead6)}
+html[data-home-art="v2"] #c2 .toy-logo span{color:#ffedc4;-webkit-text-stroke-color:#3c6050;text-shadow:0 4px 0 #82957a55}
+html[data-home-art="v2"] #c2 .toy-tagline{background:#f4e5bd;color:#3a5848}
+html[data-home-art="v2"] #c2 .play{background:linear-gradient(#587b66,#365848);border-color:#365848;color:#fff6d8}
+html[data-home-art="v2"] #c2 .secondary button{background:linear-gradient(#fff5de,#e9d7b2);border-color:#d0b88e;color:#3a5848}

@@ -1,0 +1,42 @@
+name: Validate Modeled Little Home
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['title-island-concepts/index.html','title-island-concepts/modeled-home.*','tests/modeled-home.browser.cjs','tools/install-modeled-home.cjs','.github/workflows/validate-modeled-home.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: sunpetal-offline-review
+          run-id: 46197187769
+          github-token: ${{ github.token }}
+          path: test-artifacts/sunpetal-slice
+      - run: node tools/install-modeled-home.cjs
+      - run: node tests/modeled-home.browser.cjs
+      - run: node tests/home-short-phone.browser.cjs
+      - run: node tests/opening-world-coherence.browser.cjs
+      - run: node tests/story-staging.browser.cjs
+      - run: node tests/economy-ui.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study09-home-screens
+          path: test-artifacts/study09-home/
+      - name: Commit tested Home pack to review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add title-island-concepts/home-art
+          git diff --cached --quiet || git commit -m "Install verified modeled Little Home assets"
+          git push origin HEAD:refs/heads/latchlings-2-art-overhaul
