@@ -1,0 +1,25 @@
+name: Validate Art Lab
+
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['art-lab/**', 'tests/art-lab.browser.cjs', '.github/workflows/validate-art-lab.yml']
+  workflow_dispatch:
+
+jobs:
+  art-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/art-lab.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-lab-screenshots
+          path: test-artifacts/art-lab/
+          if-no-files-found: ignore
