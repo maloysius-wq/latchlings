@@ -22,3 +22,6 @@ html[data-home-art="v2"] #c2 .toy-logo span{color:#ffedc4;-webkit-text-stroke-co
 html[data-home-art="v2"] #c2 .toy-tagline{background:#f4e5bd;color:#3a5848}
 html[data-home-art="v2"] #c2 .play{background:linear-gradient(#587b66,#365848);border-color:#365848;color:#fff6d8}
 html[data-home-art="v2"] #c2 .secondary button{background:linear-gradient(#fff5de,#e9d7b2);border-color:#d0b88e;color:#3a5848}
+
+/* Preserve subtitle contrast against the new dark green action. */
+html[data-home-art="v2"] #c2 .play .home-primary-copy small{color:#f1e4bd}
