@@ -39,6 +39,6 @@ for(let i=0;i<8;i++){let x=-1.55+.26*i,z=1.09+.22*i;ellipsoid(m,x,.031,z,.27,.04
 for(let i=0;i<28;i++){let a=i*2.399,x=Math.cos(a)*(2.9+.52*Math.sin(i*13)),z=Math.sin(a)*(2.0+.45*Math.cos(i*11));if(z>1.6||x>3||x< -2.7){merge(m,flower(['#f3d792','#f0c5b3','#d6b9e0'][i%3]),x,.01,z,i,.65+.25*(i%3));}}
 for(let i=0;i<7;i++){let a=i*2.4;merge(m,rock(i),Math.cos(a)*3.45,.015,Math.sin(a)*2.38,0,.45+.1*(i%3))}
 // World-space placement anchors shared by the sprite and later animated layers.
-m.anchors={porch:[-1.55,.27,1.13],garden:[2.18,.3,1.24],tree:[2.38,.04,-.78],path:[-.45,.04,2.15],arrival:[.35,.04,2.3]};return m}
+m.anchors={porch:[-1.549,.291,.7975],porchStep:[-1.549,.20,1.1775],garden:[2.18,.3,1.24],tree:[2.38,.04,-.78],path:[-.45,.04,2.15],arrival:[.35,.04,2.3]};return m}
 const kit={home,cottage,tree,bed,fence,rock,flower,island};root.LatchlingsMesh=Object.freeze({kit,merge,box,ellipsoid,cylinder,disk,mesh:M,palette:P});
 })(typeof window==='undefined'?globalThis:window);
