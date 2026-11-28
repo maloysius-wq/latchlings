@@ -18,3 +18,5 @@
 /* Legacy chapter surfaces use important shorthands; the adapter registers actual images inline. */
 #game #board.art-v2-board :is(.switch-tile,.door-tile,.anchor,.gate,.rail,.turner)[data-art-v2]::before,#game #board.art-v2-board :is(.switch-tile,.door-tile,.anchor,.gate,.rail,.turner)[data-art-v2]::after{content:none!important;display:none!important}
 #game #board.art-v2-board .latchling[data-art-v2].hint-focus{outline:3px solid #e4ad32!important;outline-offset:2px}
+
+#game #board.art-v2-board .latchling[data-art-v2] .suit-mark{display:none!important}

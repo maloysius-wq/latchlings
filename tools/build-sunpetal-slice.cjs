@@ -39,23 +39,23 @@ const manifest=await page.evaluate(async levels=>{
  for(let i=0;i<900;i++){const x=rnd()*128,y=rnd()*128;ctx.strokeStyle=i%2?'rgba(255,248,220,.11)':'rgba(70,54,35,.08)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(wood?12+rnd()*36:1+rnd()*4),y+(wood?rnd()*2-1:rnd()*2));ctx.stroke()}
  const uri=c.toDataURL('image/webp',.9);files[name+'.webp']=uri.split(',')[1];data[name]={file:'assets/'+name+'.webp',size:128,anchors:{},opaque:true};}
  texture('stone-tile',false);texture('oak-frame',true);
- const direction=[.12,.19,1.3],all=[...R.cast,...levels.map(l=>{const p=l.pieces[0];return {name:'helper-'+p.color+'-'+p.suit+'-'+p.expression,color:p.color,suit:p.suit,expression:p.expression,shape:[.58,.64,.55],noCrest:true}})];
+ const direction=[.12,.19,1.3],all=[...R.cast,...levels.map(l=>{const p=l.pieces[0];return {name:'helper-'+p.color+'-'+p.suit+'-'+p.expression,color:p.color,suit:p.suit,expression:p.expression,shape:[.58,.64,.55]}})];
  const unique=[...new Map(all.map(c=>[c.name,c])).values()];const frameMesh={tri:unique.flatMap(c=>Object.keys(R.poses).flatMap(p=>R.model(c,c.expression,p).tri))};
  for(const c of unique)for(const p of Object.keys(R.poses))bake(c.name.toLowerCase()+'-'+p,R.model(c,c.expression,p),{direction,frameMesh},c.name.startsWith('helper-')?192:256);
- // Production art uses one authentic DOM suit mark on a crest-free modeled body.
+ // Production art uses one modeled chest crest per color, suit and expression.
  const expressions=R.expressions;
- for(const color of ['coral','blue','mint','gold','lavender'])for(const expression of expressions){
-  const c={name:'board-'+color+'-'+expression,color,suit:'heart',expression,shape:[.58,.64,.55],noCrest:true};
+ for(const color of ['coral','blue','mint','gold','lavender'])for(const suit of ['heart','spade','club','diamond','star'])for(const expression of expressions){
+  const c={name:'board-'+color+'-'+suit+'-'+expression,color,suit,expression,shape:[.58,.64,.55]};
   bake(c.name,R.model(c),{direction,frameMesh},192);
  }
  return {files,data};
 },levels);
 for(const [file,base64] of Object.entries(manifest.files))fs.writeFileSync(path.join(assets,file),Buffer.from(base64,'base64'));
 const meta={format:1,engineHash:hash(sim),campaignHash:hash(read('campaign400-1.js')),sprites:manifest.data};write('assets.js','window.SunpetalAssets='+JSON.stringify(meta)+';\n');write('manifest.json',JSON.stringify(meta,null,2));
-write('README.txt','Latchlings Study 07 — isolated review build. Extract this entire folder, open index.html. No network, no production storage, no WebGL required. Ten canonical levels and exact production simulation; demo-only navigation, no wallet or persistence. All original artwork.\n');
+write('README.txt','Latchlings Study 08 — isolated review build. Extract this entire folder, open index.html. No network, no production storage, no WebGL required. Ten canonical levels and exact production simulation; demo-only navigation, no wallet or persistence. All original artwork.\n');
 const embedded={...meta,sprites:Object.fromEntries(Object.entries(meta.sprites).map(([k,v])=>[k,{...v,file:'data:image/webp;base64,'+fs.readFileSync(path.join(out,v.file)).toString('base64')}]))};
 let single=fs.readFileSync(path.join(out,'index.html'),'utf8').replace('<link rel="stylesheet" href="slice.css">','<style>'+read('art-lab/slice/slice.css')+'</style>');
 for(const name of ['engine','levels','opening','assets','slice']){const code=name==='assets'?'window.SunpetalAssets='+JSON.stringify(embedded)+';':fs.readFileSync(path.join(out,name+'.js'),'utf8');assert(!/<\/script/i.test(code));single=single.replace('<script src="'+name+'.js"></script>',()=>'<script>'+code+'</script>')}
-write('Latchlings-Study07-SingleFile.html',single);
+write('Latchlings-Study08-SingleFile.html',single);
 console.log('Baked '+Object.keys(manifest.files).length+' optimized transparent WebP sprites; canonical engine SHA256 '+meta.engineHash);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

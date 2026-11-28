@@ -15,7 +15,7 @@
   const chapter=Math.ceil(lev.id/50),tints=['#f2efd8','#b8c5a8','#b8c9ce','#d7c2d6','#c6dfc7','#e4c6a3','#b4cad0','#c8c9e3'];
   board.style.setProperty('background-image','url("'+wood+'")','important');board.style.setProperty('background-size','128px','important');board.style.setProperty('background-blend-mode','normal','important');
   board.querySelectorAll('.cell').forEach(el=>{el.style.setProperty('background-image','url("'+stone+'")','important');el.style.setProperty('background-size','cover','important');el.style.setProperty('background-color',tints[chapter-1]||tints[0],'important');el.style.setProperty('background-blend-mode','multiply','important')});
-  board.querySelectorAll('.latchling[data-pi]').forEach(el=>{const i=Number(el.dataset.pi),p=lev.pieces[i];if(!p)return;const expr=[...el.classList].find(x=>x.startsWith('expr-'))?.slice(5)||'happy';set(el,'board-'+p.color+'-'+expr)});
+  board.querySelectorAll('.latchling[data-pi]').forEach(el=>{const i=Number(el.dataset.pi),p=lev.pieces[i];if(!p)return;const expr=[...el.classList].find(x=>x.startsWith('expr-'))?.slice(5)||'happy';set(el,'board-'+p.color+'-'+p.suit+'-'+expr)});
   for(const [r,c] of lev.rocks||[])set(cell(r,c)?.querySelector('.rock'),'rock');
   for(let i=0;i<lev.nests.length;i++){const [r,c]=lev.nests[i];set(cell(r,c)?.querySelector('.nest'),'nest-'+lev.pieces[i].color+(positions[i]?'':'-resolved'))}
   for(const [r,c] of lev.anchors||[])set(cell(r,c)?.querySelector('.anchor'),'anchor');
