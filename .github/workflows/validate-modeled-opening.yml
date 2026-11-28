@@ -2,7 +2,7 @@ name: Validate Modeled Opening Cinematic
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['opening-cinematic400.js','style400-opening-cinematic.css','title-island-concepts/modeled-home.*','tools/build-opening-art.cjs','tests/modeled-opening.browser.cjs','.github/workflows/validate-modeled-opening.yml','index.html','cinematic-dialogue400.js','style400-cinematics-dialogue.css']
+    paths: ['opening-cinematic400.js','style400-opening-cinematic.css','title-island-concepts/modeled-home.*','tools/build-opening-art.cjs','tests/modeled-opening.browser.cjs','tests/opening-continuous.browser.cjs','.github/workflows/validate-modeled-opening.yml','index.html','cinematic-dialogue400.js','style400-cinematics-dialogue.css']
 permissions:
   contents: write
 concurrency:
