@@ -5,7 +5,7 @@
  const pack=window.LatchlingsCinematicArtPack||{};
  const asset=k=>{const a=pack[k];return a&&/^cinematic-art\/[a-z-]+\.webp$/.test(a.file)?a:null};
  const url=p=>'url("'+p+'")';
- function skin(el,file){el.style.setProperty('--modeled-art',url(file));el.dataset.modeledArt='true'}
+ function skin(el,file){el.style.setProperty('--modeled-art',url(file));el.style.setProperty('background-image',url(file),'important');el.style.setProperty('background-color','transparent','important');el.style.setProperty('background-position','center','important');el.style.setProperty('background-repeat','no-repeat','important');el.style.setProperty('background-size',el.matches('.cin-character,.story-character-avatar,.rail-latchling')?'137% 137%':'100% 100%','important');el.dataset.modeledArt='true'}
  function island(el,key,anchor){
   const a=asset(key);if(!a)return;
   skin(el,a.file);el.dataset.regionArt=key;el.__modeledRouteAnchor=a.anchor;
