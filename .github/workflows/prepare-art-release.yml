@@ -1,0 +1,43 @@
+name: Prepare Verified Production Art Release
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['.github/workflows/prepare-art-release.yml','tests/active-art-release.browser.cjs','tools/build-sunpetal-slice.cjs','tools/package-production-art.cjs','art-v2-board.js','style400-art-v2.css','art-lab/slice/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prepare-art-release
+  cancel-in-progress: true
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-sunpetal-slice.cjs
+      - run: node tests/sunpetal-slice.browser.cjs
+      - run: node tools/package-production-art.cjs
+      - run: node tests/production-art.browser.cjs
+      - name: Install generated art in actual site root
+        run: |
+          cp -r test-artifacts/production-art-preview/art-v2 .
+          cp test-artifacts/production-art-preview/index.html index.html
+          test -f art-v2/manifest.js
+          test "$(find art-v2 -name 'board-*.webp' | wc -l)" -eq 175
+      - run: node tests/active-art-release.browser.cjs
+      - run: node tests/economy-attempt.browser.cjs
+      - run: node tests/economy-rewards.browser.cjs
+      - run: node tests/economy-purchases.browser.cjs
+      - run: node tests/economy-backup.browser.cjs
+      - name: Commit tested assets to review branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html art-v2
+          git diff --cached --quiet || git commit -m "Install tested Study 08 production art assets"
+          git push origin HEAD:refs/heads/latchlings-2-art-overhaul

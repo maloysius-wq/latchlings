@@ -1,0 +1,30 @@
+name: Verify Live Art Release
+on:
+  push:
+    branches: [main]
+    paths: ['art-v2/**','art-v2-board.js','index.html','.github/workflows/verify-live-art.yml']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for exact live release bytes
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2/manifest.js?release=$GITHUB_SHA" -o /tmp/live-manifest && cmp -s /tmp/live-manifest art-v2/manifest.js && curl -fsS "https://maloysius-wq.github.io/latchlings/?release=$GITHUB_SHA" -o /tmp/live-index && cmp -s /tmp/live-index index.html; then
+              echo "Live index and art manifest match $GITHUB_SHA"
+              break
+            fi
+            if [ "$i" -eq 60 ]; then exit 1; fi
+            sleep 5
+          done
+          curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2/board-blue-spade-happy.webp?release=$GITHUB_SHA" -o /tmp/live-sprite
+          cmp /tmp/live-sprite art-v2/board-blue-spade-happy.webp
+          curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2-board.js?release=$GITHUB_SHA" -o /tmp/live-adapter
+          cmp /tmp/live-adapter art-v2-board.js
+          echo "PASS exact live release asset bytes"
