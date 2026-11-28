@@ -15,7 +15,7 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
  await page.evaluate(async()=>{await Promise.all(Object.values(SunpetalAssets.sprites).map(s=>{const i=new Image;i.src=s.file;return i.decode()}))});
  assert.equal(await page.locator('.resident').count(),5);
  await page.screenshot({path:path.join(screens,width+'-home.png'),fullPage:true});
- await page.locator('#begin').click();assert.deepEqual(await page.evaluate(()=>SunpetalLevels),levels);
+ await page.locator('#opening').click();assert.equal(await page.locator('#cineCount').textContent(),'1 / 21');for(let j=0;j<20;j++)await page.locator('#cineNext').click();assert.equal(await page.locator('#cineCount').textContent(),'21 / 21');assert.equal(await page.locator('#cineLine').textContent(),'Finally, a properly organized investigation.');await page.screenshot({path:path.join(screens,width+'-opening.png'),fullPage:true});await page.locator('#cineBack').click();assert.equal(await page.locator('#cineCount').textContent(),'20 / 21');await page.locator('#cineNext').click();await page.locator('#cineNext').click();assert.deepEqual(await page.evaluate(()=>SunpetalLevels),levels);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert(await page.locator('[data-dir="D"]').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),'D-pad not in viewport');
  await page.screenshot({path:path.join(screens,width+'-play.png'),fullPage:true});
@@ -23,7 +23,7 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
  for(const l of levels){
   assert.equal(await page.locator('.rock').count(),l.rocks.length);assert.equal(await page.locator('.mark').count(),1);
   for(const [,d] of l.solution){await page.locator('[data-dir="'+d+'"]').click();await page.waitForFunction(()=>!busy)}
-  assert.equal(await page.locator('#status').textContent(),'Route restored! ★★★');assert.equal(await page.locator('#moves').textContent(),String(l.moveLimit-l.optimal));assert.equal(await page.locator('.nest.resolved').count(),1);
+  assert.equal(await page.locator('#status').textContent(),'Route restored! ★★★');assert.equal(await page.locator('#moves').textContent(),String(l.moveLimit-l.optimal));assert.equal(await page.locator('.nest.resolved').count(),1);assert.match(await page.locator('.nest.resolved img').getAttribute('src'),/-resolved\.webp$/);
   if(l.id<10)await page.locator('#next').click();
  }
  await page.locator('#reset').click();assert.equal(await page.locator('#moves').textContent(),String(levels[9].moveLimit));assert.equal(await page.locator('.piece').count(),1);
@@ -31,5 +31,6 @@ for(const [width,height] of [[320,568],[390,844],[430,932]]){
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await page.close();
 }
 const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});await page.goto('file://'+path.join(out,'index.html'));await page.waitForFunction(()=>document.querySelector('#resident-bramble').dataset.pose==='glide',{},{timeout:15000});const p=await page.locator('#resident-bramble').evaluate(e=>e.style.left);await page.waitForFunction(v=>document.querySelector('#resident-bramble').style.left!==v,p);await page.screenshot({path:path.join(screens,'390-home-animated.png'),fullPage:true});await page.locator('#begin').click();await page.locator('[data-dir="U"]').click();await page.waitForFunction(()=>!busy);assert.equal(await page.locator('#status').textContent(),'Route restored! ★★★');await page.close();
+const single=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),requests=[];single.on('request',r=>requests.push(r.url()));await single.goto('file://'+path.join(out,'Latchlings-Study06-SingleFile.html'));await single.locator('#begin').click();await single.locator('[data-dir="U"]').click();await single.waitForFunction(()=>!busy);assert.equal(await single.locator('#status').textContent(),'Route restored! ★★★');assert(requests.every(u=>u.endsWith('Latchlings-Study06-SingleFile.html')||u.startsWith('data:')));await single.close();
 console.log('Sunpetal slice: 30 reduced-motion clears, animated clear, 3 phone profiles, original data and simulator, local assets PASS');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
