@@ -2,7 +2,7 @@ name: Build and Validate Sunpetal Slice
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['art-lab/slice/**', 'art-lab/environment/**', 'tools/build-sunpetal-slice.cjs', 'tests/sunpetal-slice.browser.cjs', '.github/workflows/validate-sunpetal-slice.yml']
+    paths: ['art-lab/slice/**', 'art-lab/environment/**', 'tools/build-sunpetal-slice.cjs', 'tools/package-production-art.cjs', 'tests/production-art.browser.cjs', 'art-v2-board.js', 'style400-art-v2.css', 'game400-a.js', 'index.html', 'tests/sunpetal-slice.browser.cjs', '.github/workflows/validate-sunpetal-slice.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tools/build-sunpetal-slice.cjs
       - run: node tests/sunpetal-slice.browser.cjs
+      - run: node tools/package-production-art.cjs
+      - run: node tests/production-art.browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-art-preview
+          path: test-artifacts/production-art-preview/
       - uses: actions/upload-artifact@v4
         with:
           name: sunpetal-offline-review

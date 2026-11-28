@@ -39,9 +39,15 @@ const manifest=await page.evaluate(async levels=>{
  for(let i=0;i<900;i++){const x=rnd()*128,y=rnd()*128;ctx.strokeStyle=i%2?'rgba(255,248,220,.11)':'rgba(70,54,35,.08)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(wood?12+rnd()*36:1+rnd()*4),y+(wood?rnd()*2-1:rnd()*2));ctx.stroke()}
  const uri=c.toDataURL('image/webp',.9);files[name+'.webp']=uri.split(',')[1];data[name]={file:'assets/'+name+'.webp',size:128,anchors:{},opaque:true};}
  texture('stone-tile',false);texture('oak-frame',true);
- const direction=[.12,.19,1.3],all=[...R.cast,...levels.map(l=>{const p=l.pieces[0];return {name:'helper-'+p.color+'-'+p.suit+'-'+p.expression,color:p.color,suit:p.suit,expression:p.expression,shape:[.58,.64,.55]}})];
+ const direction=[.12,.19,1.3],all=[...R.cast,...levels.map(l=>{const p=l.pieces[0];return {name:'helper-'+p.color+'-'+p.suit+'-'+p.expression,color:p.color,suit:p.suit,expression:p.expression,shape:[.58,.64,.55],noCrest:true}})];
  const unique=[...new Map(all.map(c=>[c.name,c])).values()];const frameMesh={tri:unique.flatMap(c=>Object.keys(R.poses).flatMap(p=>R.model(c,c.expression,p).tri))};
  for(const c of unique)for(const p of Object.keys(R.poses))bake(c.name.toLowerCase()+'-'+p,R.model(c,c.expression,p),{direction,frameMesh},c.name.startsWith('helper-')?192:256);
+ // Production art uses one authentic DOM suit mark on a crest-free modeled body.
+ const expressions=R.expressions;
+ for(const color of ['coral','blue','mint','gold','lavender'])for(const expression of expressions){
+  const c={name:'board-'+color+'-'+expression,color,suit:'heart',expression,shape:[.58,.64,.55],noCrest:true};
+  bake(c.name,R.model(c),{direction,frameMesh},192);
+ }
  return {files,data};
 },levels);
 for(const [file,base64] of Object.entries(manifest.files))fs.writeFileSync(path.join(assets,file),Buffer.from(base64,'base64'));

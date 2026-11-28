@@ -1,0 +1,16 @@
+/* Optional modeled/illustrated art pack. Do not modify hit geometry or layout. */
+#game #board.art-v2-board{background-image:var(--art-v2-wood)!important;background-size:128px!important}
+#game #board.art-v2-board .cell{background-image:var(--art-v2-stone)!important;background-size:cover!important}
+#game #board.art-v2-board [data-art-v2]{background-image:var(--art-v2-image)!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;background-color:transparent!important}
+#game #board.art-v2-board .latchling[data-art-v2]{border-color:transparent!important;box-shadow:none!important;overflow:visible!important;border-radius:50%}
+#game #board.art-v2-board .latchling[data-art-v2].selected{outline:2px solid #fff6de;outline-offset:1px;box-shadow:0 0 0 4px #476e59!important}
+#game #board.art-v2-board .latchling[data-art-v2] .face{opacity:0!important}
+#game #board.art-v2-board .latchling[data-art-v2] .suit-mark{top:0!important;left:50%;width:34%!important;height:34%!important;border-radius:50%;background:#fff0cf;border:1px solid #857454;z-index:7}
+#game #board.art-v2-board .latchling[data-art-v2] .suit-mark svg{fill:#243b32!important;width:80%!important;height:80%!important}
+#game #board.art-v2-board .rock[data-art-v2],#game #board.art-v2-board .nest[data-art-v2],#game #board.art-v2-board .anchor[data-art-v2],#game #board.art-v2-board .gate[data-art-v2],#game #board.art-v2-board .rail[data-art-v2],#game #board.art-v2-board .turner[data-art-v2],#game #board.art-v2-board .switch-tile[data-art-v2],#game #board.art-v2-board .door-tile[data-art-v2]{border-color:transparent!important;box-shadow:none!important}
+#game #board.art-v2-board .nest[data-art-v2] svg{fill:#263a31!important;filter:none!important}
+#game #board.art-v2-board .nest[data-art-v2].selected-match{outline:2px solid #fdf3d3;outline-offset:-2px}
+#game #board.art-v2-board :is(.anchor,.gate,.rail,.turner)[data-art-v2]>svg,#game #board.art-v2-board .gate.color[data-art-v2]>span{opacity:0!important}
+#game #board.art-v2-board :is(.switch-tile,.door-tile)[data-art-v2] .mechanic-link-badge,#game #board.art-v2-board .door-tile[data-art-v2] .door-bars{opacity:0!important}
+#game #board.art-v2-board .door-tile[data-art-v2] .door-state-label{background:#f6ebd1!important;color:#263a31!important}
+#game #board.art-v2-board .cell.blocked-cause{outline:3px solid #b45443!important;outline-offset:-3px}
