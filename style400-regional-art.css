@@ -1,0 +1,25 @@
+/* Study 12: regional art is a decorative layer only. Preserve level buttons, SVG route
+   geometry, landmark rewards, control geometry and canonical board semantics. */
+#levelGrid[data-regional-art] .atlas-island[data-regional-art]{background:var(--regional-art) center/112% 112% no-repeat!important}
+#levelGrid[data-regional-art] .atlas-island[data-regional-art]>.atlas-island-side,
+#levelGrid[data-regional-art] .atlas-island[data-regional-art]>.atlas-island-top{visibility:hidden!important}
+#levelGrid .atlas-node[data-regional-stop] .atlas-prop{visibility:hidden!important}
+#levelGrid .atlas-node.milestone .atlas-island[data-regional-art]{background-size:87% 87%!important;background-position:50% 100%!important}
+#levelGrid .atlas-scene[data-regional-art]::before{content:""!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;background:var(--regional-art) center 54%/min(90%,420px) auto no-repeat!important;opacity:.17!important;box-shadow:none!important;pointer-events:none}
+#levelGrid .atlas-scene[data-regional-art]::after{opacity:.5}
+#levelGrid .atlas-node.current .atlas-island[data-regional-art]{filter:drop-shadow(0 0 8px var(--atlas-accent)) drop-shadow(0 4px 4px #20384b55)}
+#levelGrid .atlas-node.locked .atlas-island[data-regional-art]{filter:grayscale(.75) saturate(.28) drop-shadow(0 3px 3px #263b4244);opacity:.54}
+.atlas-chapter-medallion[data-regional-art]{background-image:linear-gradient(#f9edce10,#f9edce20),var(--regional-art)!important;background-size:cover,118% 118%!important;background-position:center!important;color:#fff9e8!important;text-shadow:0 1px 3px #263f35,0 0 4px #263f35}
+#game[data-regional-art] .regional-board-vista{display:block;position:absolute;inset:-12% -7%;background:var(--regional-art) center/contain no-repeat;opacity:.26;z-index:0;pointer-events:none;filter:drop-shadow(0 10px 8px #253a4333)}
+#game[data-regional-art] .theme-flourish{opacity:.24!important}
+#game[data-regional-art] .board{z-index:2}
+#game[data-regional-art] .game-top{background-image:linear-gradient(90deg,#fff8e800 48%,#fff8e850),var(--regional-art)!important;background-size:auto,104px auto!important;background-position:center,right -8px center!important;background-repeat:no-repeat!important}
+#game[data-regional-art] .game-top>*{position:relative}
+.modeled-scene-prop{background:var(--regional-art) center/contain no-repeat!important;border-color:transparent!important;box-shadow:none!important}
+.modeled-scene-prop:not(.machine)>*,.modeled-scene-prop:not(.machine)::before,.modeled-scene-prop:not(.machine)::after{visibility:hidden!important}
+.cin-telescope.modeled-scene-prop{rotate:0deg!important}
+.work-prop.modeled-scene-prop{width:56px;height:46px}
+.cin-automation .machine.modeled-scene-prop{background-size:contain!important;background-position:center bottom 12px!important}
+.cin-automation .machine.modeled-scene-prop .gear{visibility:hidden!important}
+.cin-automation .machine.modeled-scene-prop .fixed-line{opacity:.65}
+.cin-unattended-desk.modeled-scene-prop{background-position:center bottom!important}

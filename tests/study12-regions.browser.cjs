@@ -1,0 +1,29 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'test-artifacts','study12');fs.mkdirSync(out,{recursive:true});
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localhost').pathname;if(p.endsWith('/'))p+='index.html';const f=path.resolve(root,'.'+p);if(!f.startsWith(root+path.sep))return res.writeHead(403).end();fs.readFile(f,(e,d)=>e?res.writeHead(404).end():res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'}).end(d))});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true});try{
+ for(const [w,h] of [[320,568],[390,844]]){
+ const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{localStorage.setItem('latchlings_cinematics_seen_v1',JSON.stringify({opening:1,'across-drift':1,'old-maps':1,homeward:1}));localStorage.setItem('latchlings_story_cards_seen_v1',JSON.stringify(Object.fromEntries(Array.from({length:400},(_,i)=>[i+1,1]))))});await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.evaluate(()=>LatchlingsEconomy.ready);
+ await page.evaluate(async()=>{await Promise.all([...Object.values(LatchlingsCinematicArtPack),...Object.values(LatchlingsRegionalArtPack)].map(a=>{const img=new Image();img.src=a.file;return img.decode()}))});
+ const regions=['meadows','lantern','lodestone','keep','prism','copperline','stormswitch','crown'];
+ await page.evaluate(()=>{progress={unlocked:400,stars:{1:3,50:3,51:2,399:1}};screen('levels')});
+ for(let ch=1;ch<=8;ch++)for(let range=0;range<5;range++){
+ const result=await page.evaluate(([ch,range])=>{chapterView=ch;rangeView=range;renderChapter();const map=document.querySelector('#levelGrid'),nodes=[...map.querySelectorAll('.atlas-node')],pts=atlasLayout(ch,range),spec=atlasRouteSpec(ch,range);return {key:map.dataset.regionalArt,nodes:nodes.map(n=>({id:Number(n.dataset.level),width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,bg:getComputedStyle(n.querySelector('.atlas-island')).backgroundImage,disabled:n.disabled})),route: [...map.querySelectorAll('.atlas-route')].every((e,i)=>e.getAttribute('d')===atlasCurve(pts[i],pts[i+1],i,spec.curve)),milestone:!!map.querySelector('.milestone .atlas-prop'),milestoneVisible:getComputedStyle(map.querySelector('.milestone .atlas-prop')).visibility}},[ch,range]);
+ assert.equal(result.key,regions[ch-1]);assert.equal(result.nodes.length,10);assert(result.route&&result.milestone&&result.milestoneVisible!=='hidden');assert(result.nodes.every(n=>n.width>=44&&n.height>=44&&n.bg.includes(regions[ch-1]+'.webp')&&!n.disabled),JSON.stringify(result));
+ if(range===0)await page.screenshot({path:path.join(out,w+'-atlas-'+ch+'.png')});
+ }
+ // Locked state and actual accessible node action, not just art render.
+ await page.evaluate(()=>{progress={unlocked:1,stars:{}};chapterView=1;rangeView=0;renderChapter()});assert.equal(await page.locator('.atlas-node:disabled').count(),9);await page.locator('.atlas-node[data-level="1"]').click();await page.waitForFunction(()=>document.body.dataset.screen==='game');
+ for(let ch=1;ch<=8;ch++){
+ const id=(ch-1)*50+1;await page.evaluate(id=>{progress={unlocked:400,stars:{}};closeModal();startLevel(id,'campaign',{fresh:true});LatchlingsCinematics.finish(true);LatchlingsStoryTheme.close(false)},id);
+ const a=await page.evaluate(()=>{const board=document.querySelector('#board'),g=document.querySelector('#game'),v=g.querySelector('.regional-board-vista');return {key:g.dataset.regionalArt,bg:getComputedStyle(v).backgroundImage,controls:[...g.querySelectorAll('.dpad-hit')].every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.bottom<=innerHeight+1}),objects:[...board.querySelectorAll('.latchling,.nest,.rock,.anchor,.gate,.rail,.turner,.switch-tile,.door-tile')].every(e=>!!e.dataset.artV2),size:board.dataset.gridSize}});
+ assert(a.key===regions[ch-1]&&a.bg.includes(a.key+'.webp')&&a.controls&&a.objects,JSON.stringify(a));await page.screenshot({path:path.join(out,w+'-game-'+ch+'.png')});
+ }
+ await page.evaluate(()=>LatchlingsCinematics.show('across-drift',{markSeen:false}));await page.locator('#cinematicNext').click();await page.waitForFunction(()=>document.querySelector('.production-telescope')?.dataset.regionalArt==='telescope');await page.screenshot({path:path.join(out,w+'-telescope.png')});await page.evaluate(()=>LatchlingsCinematics.finish(true));
+ for(const [id,visual,expected] of [['old-maps','automation',2],['homeward','keepsakes',3]]){await page.evaluate(id=>LatchlingsCinematics.show(id,{markSeen:false}),id);for(let count=0;count<30;count++){if(await page.locator('#cinematicOverlay').getAttribute('data-visual')===visual)break;await page.locator('#cinematicNext').click();await page.waitForTimeout(65)}
+ const elements=page.locator('#cinematicStage .modeled-scene-prop');assert.equal(await elements.count(),expected);assert(await elements.evaluateAll(es=>es.every(e=>getComputedStyle(e).backgroundImage.includes('regional-art/'))));await page.screenshot({path:path.join(out,w+'-'+visual+'.png')});await page.evaluate(()=>LatchlingsCinematics.finish(true))}
+ assert.deepEqual(errors,[]);await page.close();
+ }console.log('PASS 80 Atlas stretches, 16 campaign boards, region artwork, original touch/state/route contracts, six props');
+ }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

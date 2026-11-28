@@ -31,7 +31,7 @@
   });
  }
  function decorate(root){
-  portraits(root);
+  portraits(root);window.LatchlingsRegionalArt?.props(root);
   root.querySelectorAll('[data-network-node]').forEach(el=>island(el,el.dataset.networkNode,el.querySelector('[data-network-anchor]')));
   root.querySelectorAll('.action-island').forEach(el=>{const key=el.classList.contains('place-home')?'home':el.classList.contains('place-porch')?'porch':el.classList.contains('kind-depot')?'copperline':'prism';island(el,key,el.querySelector('.action-landing'))});
   root.querySelectorAll('.cin-islands > .cin-island').forEach((el,i)=>island(el,['meadows','lantern','lodestone','home','porch'][i%5]));
