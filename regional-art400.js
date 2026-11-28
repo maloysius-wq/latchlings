@@ -24,7 +24,7 @@
  }
  function props(root){
   for(const [sel,key] of [['.production-telescope','telescope'],['.work-prop.route-marker','route-marker'],['.work-prop.anchor-ring','anchor-tool'],['.work-prop.map-roll','map-table'],['.cin-automation .machine','router'],['.cin-unattended-desk','empty-desk']]){
-   root.querySelectorAll(sel).forEach(el=>{const src=prop(key);if(!src)return;set(el,key,src);el.classList.add('modeled-scene-prop')});
+   root.querySelectorAll(sel).forEach(el=>{const src=prop(key);if(!src)return;set(el,key,src);el.classList.add('modeled-scene-prop');el.style.setProperty('background-image','url("'+src+'")','important');el.style.setProperty('background-color','transparent','important');el.style.setProperty('background-repeat','no-repeat','important');el.style.setProperty('background-size','contain','important');el.style.setProperty('background-position','center','important')});
   }
  }
  window.LatchlingsRegionalArt=Object.freeze({atlas,game,props});
