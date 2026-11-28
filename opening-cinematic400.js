@@ -9,16 +9,17 @@ const ACTIONS=[
  'waykeeper-answer-arrives','neighbors-share-local-knowledge','route-becomes-puzzle',
  'sunpetal-route-focus','breakfast-start-focus','investigation-ready'
 ];
-const MISS_OFFSET={x:-22,y:-12};
-const RESIDENT_FOCUS={8:'Tansy',9:'Pip',10:'Rowan',12:'Pippa',13:'Pippa',17:'Bramble',19:'Rowan',20:'Pippa',21:'Pip'};
+const MISS_OFFSET={x:22,y:12};
+const RESIDENT_FOCUS={4:'Bramble',5:'Bramble',6:'Pippa',7:'Pip',8:'Tansy',9:'Pip',10:'Rowan',12:'Pippa',13:'Pippa',17:'Bramble',19:'Rowan',20:'Pippa',21:'Pip'};
 
 function boardHtml(suitSvg){
+ const art=window.LatchlingsArtV2Pack?.assets||{},asset=key=>art[key]?` style="--opening-art:url('${art[key]}')" data-modeled="true"`:'';
  const level=window.LEVELS&&window.LEVELS[0];if(!level)return'';
  const rocks=new Set(level.rocks.map(([r,c])=>r+':'+c)),nests=new Map(level.nests.map(([r,c],i)=>[r+':'+c,level.pieces[i]])),pieces=new Map(level.pieces.map(p=>[p.pos[0]+':'+p.pos[1],p]));
  let cells='';
  for(let r=0;r<level.size;r++)for(let c=0;c<level.size;c++){
   const key=r+':'+c,p=pieces.get(key),n=nests.get(key);
-  cells+=`<span class="opening-board-cell ${rocks.has(key)?'is-rock':''}" data-row="${r}" data-col="${c}">${n?`<i class="opening-board-nest">${suitSvg(n.suit)}</i>`:''}${p?`<i class="opening-board-piece" style="--piece:${p.color}">${suitSvg(p.suit)}</i>`:''}</span>`;
+  cells+=`<span class="opening-board-cell ${rocks.has(key)?'is-rock':''}" data-row="${r}" data-col="${c}"${rocks.has(key)?asset("rock"):""}>${n?`<i class="opening-board-nest"${asset("nest-"+n.color)}>${suitSvg(n.suit)}</i>`:''}${p?`<i class="opening-board-piece"${asset("board-"+p.color+"-"+p.suit+"-happy")||` style="--piece:${p.color}"`}>${suitSvg(p.suit)}</i>`:''}</span>`;
  }
  return `<div class="opening-board-model" aria-hidden="true"><span class="opening-board-label" style="left:10px;right:auto;text-align:left">WAYKEEPER ROUTE MODEL</span><span class="opening-board-focus-label">SUNPETAL MORNING ROUTE</span><div class="opening-board-handoff"><span class="opening-board-handoff-point" data-route-handoff="origin"><small>ORIGIN</small><b>Bakery Perch</b></span><span class="opening-board-handoff-point" data-route-handoff="destination"><small>DESTINATION</small><b>Little Home Porch</b></span></div><div class="opening-board-grid" style="--opening-grid:${level.size}">${cells}</div><span class="opening-board-breakfast">BREAKFAST START</span><span class="opening-board-ready">ROUTE READY</span></div>`;
 }
@@ -67,6 +68,14 @@ function unionRects(rects){
  const left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top)),right=Math.max(...rects.map(r=>r.right)),bottom=Math.max(...rects.map(r=>r.bottom));
  return {x:left,y:top,left,top,right,bottom,width:right-left,height:bottom-top};
 }
+function installNeighborArt(root){
+ const pack=window.LatchlingsOpeningArt;
+ if(!pack)return;
+ for(const [name,selector] of [['bakery','.neighbor-bakery'],['tree','.neighbor-tree']]){
+  const asset=pack[name],source=root.querySelector(selector),island=source?.parentElement;if(!asset||!island||!/^opening-art\/[a-z-]+\.webp$/.test(asset.file))continue;
+  const img=new Image();img.className='opening-modeled-neighbor';img.alt='';img.src=asset.file;island.prepend(img);island.dataset.modeled='true';const [x,y]=asset.anchor;source.style.setProperty('left',(x*100-2)+'%','important');source.style.setProperty('top',(y*100-2)+'%','important');source.style.setProperty('width','4%','important');source.style.setProperty('height','4%','important');
+ }
+}
 function installCanonicalHome(root){
  const frame=root.querySelector('.opening-home-reference');if(!frame||frame.dataset.bound==='true')return;
  frame.dataset.bound='true';
@@ -84,6 +93,7 @@ function installCanonicalHome(root){
     else if(name==='cottage')el=doc.querySelector('#c2 .cottage');
     else if(name==='home-tree')el=doc.querySelector('#c2 .little-home-tree');
     else if(name==='play-rock')el=doc.querySelector('#c2 .rock.r1');
+    if(!el&&['call','home-center'].includes(name))el=doc.querySelector(`[data-modeled-landmark="${name}"]`);
     if(el)return rectJson(el.getBoundingClientRect());
     if(name==='garden')return unionRects([...doc.querySelectorAll('#c2 .flower.f1,#c2 .flower.f2,#c2 .flower.f3')].map(x=>x.getBoundingClientRect()));
     const top=doc.querySelector('#c2 .island-top')?.getBoundingClientRect();
@@ -96,7 +106,7 @@ function installCanonicalHome(root){
     focusResident(name){doc.querySelectorAll('#c2 [data-resident][data-opening-focus]').forEach(x=>x.removeAttribute('data-opening-focus'));const el=name&&doc.querySelector(`#c2 [data-resident="${name}"]`);if(el)el.dataset.openingFocus='true'},
     clearFocus(){doc.querySelectorAll('#c2 [data-resident][data-opening-focus]').forEach(x=>x.removeAttribute('data-opening-focus'))}
    };
-   root.dataset.homeReady='true';
+   root.dataset.homeReady='true';root.dataset.modeledHome=doc.documentElement.dataset.homeArt==='v2'?'true':'false';
    requestAnimationFrame(()=>{syncGeometry(root);applyStep(root,Number(root.dataset.step||1),Number(root.dataset.step||1),true)});
   }catch(_){root.dataset.homeReady='error'}
  };
@@ -170,7 +180,8 @@ function syncErrandLabels(root,step){
  const cue=ERRAND_LABELS[name],from=cue.sourcePoint==='bakery'?localElementCenter(root,'.neighbor-bakery'):localLandmark(root,cue.sourcePoint==='pippa'?'Pippa':'Pip'),to=localLandmark(root,cue.targetPoint==='rock'?'play-rock':cue.targetPoint),cottage=name==='basket'?localLandmark(root,'cottage'):null,camera=root.querySelector('.opening-world-camera');
  source.textContent=cue.source;target.textContent=cue.target;source.dataset.phase=target.dataset.phase=step===8?'echo':'active';
  const residents=['Pippa','Bramble','Rowan','Pip','Tansy'].map(n=>pointBounds(localLandmark(root,n))).filter(Boolean),landmarks=['cottage','home-tree'].map(n=>pointBounds(localLandmark(root,n))).filter(Boolean);
- const fromAvoid=[...residents,...landmarks,pointBounds(from)],toAvoid=[...residents,...landmarks,pointBounds(to)];
+ const route=root.querySelector('#opening-route-'+name),length=route?.getTotalLength()||0,routeAvoid=length?Array.from({length:31},(_,i)=>{const pt=route.getPointAtLength(length*i/30);return labelBounds(pt,5,5)}):[];
+ const fromAvoid=[...residents,...landmarks,pointBounds(from),...routeAvoid].filter(Boolean),toAvoid=[...residents,...landmarks,pointBounds(to),...routeAvoid].filter(Boolean);
  const a=placeErrandLabel(source,from,camera,fromAvoid,[],'above');
  placeErrandLabel(target,to,camera,toAvoid,a?[a]:[],'below');
 }
@@ -199,17 +210,17 @@ function syncGeometry(root){
  setCircle(root,'.opening-target-marker[data-target="porch"]',porch);setCircle(root,'.opening-target-marker[data-target="garden"]',garden);setCircle(root,'.opening-target-marker[data-target="play-rock"]',rock);
  setCircle(root,'.opening-miss-marker[data-miss="basket"]',misses.basket);setCircle(root,'.opening-miss-marker[data-miss="water"]',misses.water);setCircle(root,'.opening-miss-marker[data-miss="play"]',misses.play);
  setLine(root,'.opening-offset-vector[data-offset="basket"]',porch,misses.basket);setLine(root,'.opening-offset-vector[data-offset="water"]',garden,misses.water);setLine(root,'.opening-offset-vector[data-offset="play"]',rock,misses.play);
- const bakery=localElementCenter(root,'.neighbor-bakery'),tree=elementCenter(root.querySelector('.neighbor-tree-island')),player={x:w*.12,y:h*.17};
+ const bakery=localElementCenter(root,'.neighbor-bakery'),tree=localElementCenter(root,'.neighbor-tree')||elementCenter(root.querySelector('.neighbor-tree-island')),player={x:w*.10,y:h*.87};
  setPath(root,'#opening-route-working',tree,home,Math.min(22,h*.06));
  setPath(root,'#opening-route-basket',bakery,misses.basket,-Math.min(28,h*.08));
  setPath(root,'#opening-route-water',pippa,misses.water,Math.min(12,h*.035));
  setPath(root,'#opening-route-play',pip,misses.play,-Math.min(9,h*.025));
- setPath(root,'#opening-route-yesterday',misses.play,rock,-Math.min(8,h*.02));
+ setPath(root,'#opening-route-yesterday',pip,rock,-Math.min(8,h*.02));
  setPath(root,'#opening-route-adaptive',tree,porch,Math.min(42,h*.12));
  setPath(root,'#opening-route-call',call,player,-Math.min(35,h*.1));
  setPath(root,'#opening-route-answer',player,call,Math.min(22,h*.07));
  root.dataset.geometryReady='true';
- const callBox=root.querySelector('.opening-call-box'),answer=root.querySelector('.opening-player-compass');setPoint(callBox,call);setPoint(answer,{x:call.x+30,y:call.y-22});
+ const callBox=root.querySelector('.opening-call-box'),answer=root.querySelector('.opening-player-compass');setPoint(callBox,call);setPoint(answer,player);
  const signalOut=root.querySelector('.signal-out'),signalIn=root.querySelector('.signal-in');if(flight?.el!==signalOut)setPoint(signalOut,player);if(flight?.el!==signalIn)setPoint(signalIn,call);
  const splash=root.querySelector('.opening-miss-splash');setPoint(splash,misses.water);
  const cargo=root.querySelector('.opening-route-cargo'),cargoStart=pathPoint(root,'#opening-route-working',0);if(cargoStart&&Number(root.dataset.step||1)!==2)setPoint(cargo,cargoStart);
@@ -230,7 +241,7 @@ function focusResident(root,name){const frame=root.querySelector('.opening-home-
 function applyStep(root,step,previous,fromReady=false){
  root.dataset.step=String(step);root.dataset.storyAction=ACTIONS[step-1]||ACTIONS[ACTIONS.length-1];
  root.dataset.camera=step<=2?'wide':step===12?'network':step>=18?'puzzle':'home';
- focusResident(root,RESIDENT_FOCUS[step]||'');
+ focusResident(root,RESIDENT_FOCUS[step]||'');root.querySelector('.opening-home-reference')?.contentWindow?.LatchlingsModeledHome?.setBeat(step);
  if(!syncGeometry(root))return;
  const basket=root.querySelector('[data-opening-mover="basket"]'),water=root.querySelector('[data-opening-mover="water"]'),play=root.querySelector('[data-opening-mover="play"]');
  if(step===2&&((previous!==2)||fromReady))travel(root,'.opening-route-cargo','#opening-route-working',1300);
@@ -243,7 +254,7 @@ function applyStep(root,step,previous,fromReady=false){
 function bindResize(root){if(root.dataset.resizeBound==='true')return;root.dataset.resizeBound='true';const ro=new ResizeObserver(()=>applyStep(root,Number(root.dataset.step||1),Number(root.dataset.step||1)));ro.observe(root);const frame=root.querySelector('.opening-home-reference');if(frame)ro.observe(frame)}
 function sync(stage,step,helpers){
  let root=stage.querySelector('.cin-opening-continuous');
- if(!root){stage.innerHTML=create(helpers);root=stage.querySelector('.cin-opening-continuous');installCanonicalHome(root);bindResize(root)}
+ if(!root){stage.innerHTML=create(helpers);root=stage.querySelector('.cin-opening-continuous');installNeighborArt(root);installCanonicalHome(root);bindResize(root)}
  const previous=Number(root.dataset.step||1);applyStep(root,step,previous);
  return root;
 }

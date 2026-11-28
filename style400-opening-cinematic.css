@@ -51,3 +51,28 @@
 @media(max-width:350px){.opening-board-model{padding-top:54px}.opening-board-handoff{left:5px;right:5px;gap:3px}.opening-board-handoff-point{padding:2px 1px}.opening-board-handoff-point small{font-size:4.5px}.opening-board-handoff-point b{font-size:6px}}
 @media(max-height:620px){.opening-board-model{padding-top:54px}.opening-board-handoff{top:32px}}
 html[data-motion="reduced"] .cin-opening-continuous *{animation:none!important;transition:none!important}html[data-motion="reduced"] .opening-world-camera{translate:0 0!important}html[data-motion="reduced"] .opening-route{stroke-dashoffset:0!important}
+
+/* Study 10: miniature-world continuity, with route color and visual emphasis tied to the spoken action. */
+.cin-opening-continuous{background:radial-gradient(ellipse at 74% 12%,#fff4cc88,transparent 48%),linear-gradient(#c3e1db,#e9e4ce 85%);--opening-wood:url('art-v2/oak-frame.webp')}
+.opening-neighbor-island[data-modeled]{aspect-ratio:1;height:auto}
+.opening-neighbor-island[data-modeled]>.opening-earth,.opening-neighbor-island[data-modeled]>.opening-grass,.opening-neighbor-island[data-modeled]>.opening-wood{visibility:hidden}
+.opening-modeled-neighbor{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.opening-neighbor-island[data-modeled] .neighbor-label{top:91%;background:#f8ecd2;color:#456151}
+.opening-route{stroke-width:3.6;stroke-dasharray:5 6;filter:drop-shadow(0 0 2px #fff8d4)}
+.route-working{stroke:#599f81}.route-basket{stroke:#d5a054}.route-water{stroke:#4d9fbe}.route-play{stroke:#9382ca}
+.opening-target-marker{stroke:#fcdf83;stroke-width:2.3;fill:#fff4c32e;filter:drop-shadow(0 0 2px #635236)}
+.opening-miss-marker{stroke:#b95d49;fill:#fff2c9;stroke-width:2.5}
+.opening-offset-vector{stroke:#b95d49;stroke-width:2.4}
+.cin-opening-continuous[data-step="4"] .opening-route-basket,.cin-opening-continuous[data-step="6"] .opening-route-water,.cin-opening-continuous[data-step="7"] .opening-route-play{stroke-width:4.5}
+.cin-opening-continuous:is([data-step="12"],[data-step="13"],[data-step="14"],[data-step="15"],[data-step="16"],[data-step="17"]) :is(.route-basket,.route-water,.route-play){opacity:.13;animation:none}
+.opening-errand-label{background:linear-gradient(#fff6df,#ead8b4);border-color:#b59b72;color:#354f43;font-size:11px}
+.opening-errand-label.is-target:before{color:#456a50}
+.opening-board-model{background-image:linear-gradient(#f6e5bf22,#e2c49b22),url('art-v2/oak-frame.webp');border-color:#846343}
+.opening-board-cell{background-image:url('art-v2/stone-tile.webp');background-size:cover}
+.opening-board-cell.is-rock[data-modeled]:before{background:var(--opening-art) center/contain no-repeat;inset:1px}
+.opening-board-nest[data-modeled],.opening-board-piece[data-modeled]{background:var(--opening-art) center/contain no-repeat;border:0;box-shadow:none;inset:0}
+.opening-board-piece[data-modeled] svg{visibility:hidden}
+.opening-board-nest[data-modeled] svg{width:28%;height:28%;fill:#354f43}
+.cin-opening-continuous[data-step="15"] .opening-player-compass{opacity:.78;scale:.8}
+.opening-knowledge-token{background:#fcf2d8;color:#3f5b4a;border-color:#c2a472}
+@media(max-height:620px){.opening-board-grid{max-width:116px}.opening-board-model{inset:3% 21%;padding:52px 9px 22px}.opening-board-handoff-point b{font-size:7px}}

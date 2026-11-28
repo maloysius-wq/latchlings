@@ -1,0 +1,39 @@
+name: Validate Modeled Opening Cinematic
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['opening-cinematic400.js','style400-opening-cinematic.css','title-island-concepts/modeled-home.*','tools/build-opening-art.cjs','tests/modeled-opening.browser.cjs','.github/workflows/validate-modeled-opening.yml','index.html']
+permissions:
+  contents: write
+concurrency:
+  group: modeled-opening
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-opening-art.cjs
+      - run: node tests/modeled-opening.browser.cjs
+      - run: node tests/modeled-home.browser.cjs
+      - run: node tests/opening-world-coherence.browser.cjs
+        env:
+          OPENING_EVIDENCE_DIR: test-artifacts/study10-opening/motion
+      - run: node tests/story-staging.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study10-opening-screens
+          path: test-artifacts/study10-opening/
+      - name: Commit verified new neighbor art
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add opening-art
+          git diff --cached --quiet || git commit -m "Install verified modeled Opening neighbor art"
+          git push origin HEAD:refs/heads/latchlings-2-art-overhaul

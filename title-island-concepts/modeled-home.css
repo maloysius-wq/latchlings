@@ -25,3 +25,8 @@ html[data-home-art="v2"] #c2 .secondary button{background:linear-gradient(#fff5d
 
 /* Preserve subtitle contrast against the new dark green action. */
 html[data-home-art="v2"] #c2 .play .home-primary-copy small{color:#f1e4bd}
+
+html[data-home-art="v2"] #c2 .modeled-landmark{position:absolute;visibility:hidden;pointer-events:none}
+html[data-home-art="v2"] body.cinematic-mode #c2 .phone{background:transparent!important}
+html[data-home-art="v2"] body.cinematic-mode #c2 .resident[data-modeled-resident] .face{display:block!important;visibility:hidden!important}
+html[data-home-art="v2"] body.cinematic-mode #c2 .resident[data-opening-focus="true"] .modeled-resident-image{filter:drop-shadow(0 0 2px #ffec9e) drop-shadow(0 2px 1px #34483d40)}
