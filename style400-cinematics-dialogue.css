@@ -83,3 +83,10 @@
 html[data-text-size="large"] .cin-ordered-dialogue-dock .cin-opening-bubble{font-size:17px!important;line-height:1.4}
 html[data-text-size="large"] .cin-ordered-dialogue-dock .cin-opening-speaker b{font-size:13px}
 html[data-text-size="large"] .cin-ordered-dialogue-dock .cin-opening-speaker small{font-size:11px}
+
+.cinematic-overlay[data-cinematic="opening"] .cin-opening-dialogue-dock{background:linear-gradient(#fdf3dc,#f1e1c1);border-color:#d1b58a;color:#345446}
+.cinematic-overlay[data-cinematic="opening"] .cin-opening-bubble{background:#fffaec;color:#2e5042;border-color:#c3a878}
+.cinematic-overlay[data-cinematic="opening"] .cin-opening-bubble:before{background:#fffaec;border-color:#c3a878}
+.cinematic-overlay[data-cinematic="opening"] .cin-opening-speaker b{color:#355b48}
+.cinematic-overlay[data-cinematic="opening"] .cin-opening-speaker small{color:#637568}
+.cin-opening-dialogue-row .modeled-dialogue-portrait{background:var(--resident-portrait) center/137% 137% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 1px #65594255);animation:none!important}

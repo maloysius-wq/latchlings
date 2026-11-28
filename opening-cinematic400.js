@@ -71,6 +71,9 @@ function unionRects(rects){
 function installNeighborArt(root){
  const pack=window.LatchlingsOpeningArt;
  if(!pack)return;
+ for(const [key,selector] of [['basket','.opening-basket'],['watering','.opening-water-cart'],['shortcut','.opening-play-token'],['mail','.opening-route-cargo'],['call','.opening-call-box'],['compass','.opening-player-compass']]){
+  const el=root.querySelector(selector),asset=pack[key];if(el&&asset&&/^opening-art\/[a-z-]+\.webp$/.test(asset.file)){el.style.setProperty('--prop-art','url("'+asset.file+'")');el.dataset.modeledProp='true'}
+ }
  for(const [name,selector] of [['bakery','.neighbor-bakery'],['tree','.neighbor-tree']]){
   const asset=pack[name],source=root.querySelector(selector),island=source?.parentElement;if(!asset||!island||!/^opening-art\/[a-z-]+\.webp$/.test(asset.file))continue;
   const img=new Image();img.className='opening-modeled-neighbor';img.alt='';img.src=asset.file;island.prepend(img);island.dataset.modeled='true';const [x,y]=asset.anchor;source.style.setProperty('left',(x*100-2)+'%','important');source.style.setProperty('top',(y*100-2)+'%','important');source.style.setProperty('width','4%','important');source.style.setProperty('height','4%','important');
@@ -224,7 +227,7 @@ function syncGeometry(root){
  const signalOut=root.querySelector('.signal-out'),signalIn=root.querySelector('.signal-in');if(flight?.el!==signalOut)setPoint(signalOut,player);if(flight?.el!==signalIn)setPoint(signalIn,call);
  const splash=root.querySelector('.opening-miss-splash');setPoint(splash,misses.water);
  const cargo=root.querySelector('.opening-route-cargo'),cargoStart=pathPoint(root,'#opening-route-working',0);if(cargoStart&&Number(root.dataset.step||1)!==2)setPoint(cargo,cargoStart);
- for(const name of ['Pippa','Bramble','Rowan','Pip','Tansy']){const token=root.querySelector(`[data-knowledge="${name}"]`),p=localLandmark(root,name);if(token&&p)setPoint(token,{x:p.x,y:p.y-24})}
+ for(const name of ['Pippa','Bramble','Rowan','Pip','Tansy']){const token=root.querySelector(`[data-knowledge="${name}"]`),p=localLandmark(root,name);if(token&&p)setPoint(token,{x:p.x,y:p.y-Math.max(18,p.height*.55)})}
  syncErrandLabels(root,step);
  for(const name of ['basket','water','play']){
   const el=root.querySelector(`[data-opening-mover="${name}"]`),src=sourcePoint(root,name),miss=moverPoint(root,name);

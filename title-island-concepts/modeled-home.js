@@ -5,13 +5,13 @@
  const sprites=pack.sprites,anchors=sprites.home.anchors,N=350;
  const names=['Pippa','Bramble','Rowan','Pip','Tansy'],cinematic=params.get('opening')==='1';
  // Measured against the actual 768px baked home, not legacy CSS geometry.
- const rects={cottage:[.247,.125,.398,.398],tree:[.603,.222,.312,.334],rock:[.281,.544,.040,.035]};
- const centerPoints={porch:anchors.porchStep,garden:anchors.garden,rock:[230/768,430/768],call:[.496,.529],'home-center':anchors.arrival};
+ const rects={cottage:[.247,.125,.398,.398],tree:[.603,.222,.312,.334],rock:[.174,.456,.044,.038]};
+ const centerPoints={porch:anchors.porchStep,garden:anchors.garden,rock:[150/768,365/768],call:[.496,.529],'home-center':anchors.arrival};
  function putRect(el,r){if(!el)return;for(const [k,v] of Object.entries({left:r[0]*N,top:r[1]*N,width:r[2]*N,height:r[3]*N}))el.style.setProperty(k,v+'px','important');el.style.setProperty('transform','none','important')}
  function mark(island,name,point,w=.026,h=.026){const e=document.createElement('i');e.className='modeled-landmark';e.dataset.modeledLandmark=name;e.setAttribute('aria-hidden','true');putRect(e,[point[0]-w/2,point[1]-h/2,w,h]);island.append(e);return e}
  function register(island){
   const cottage=island.querySelector('.cottage'),tree=island.querySelector('.little-home-tree'),rock=island.querySelector('.rock.r1');
-  putRect(cottage,rects.cottage);putRect(tree,rects.tree);putRect(rock,rects.rock);
+  putRect(cottage,rects.cottage);putRect(tree,rects.tree);putRect(rock,[centerPoints.rock[0]-.022,centerPoints.rock[1]-.019,.044,.038]);
   const door=cottage.querySelector('.door'),a=centerPoints.porch;putRect(door,[a[0]-rects.cottage[0]-.036,a[1]-rects.cottage[1]-.018,.072,.036]);door.style.setProperty('bottom','auto','important');
   const garden=centerPoints.garden;[...island.querySelectorAll('.flower.f1,.flower.f2,.flower.f3')].forEach((el,i)=>putRect(el,[garden[0]-.065+i*.045,garden[1]-.028,.04,.056]));
   mark(island,'call',centerPoints.call);mark(island,'home-center',centerPoints['home-center'],.012,.012);
