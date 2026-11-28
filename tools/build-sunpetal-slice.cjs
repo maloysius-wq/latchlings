@@ -52,10 +52,10 @@ const manifest=await page.evaluate(async levels=>{
 },levels);
 for(const [file,base64] of Object.entries(manifest.files))fs.writeFileSync(path.join(assets,file),Buffer.from(base64,'base64'));
 const meta={format:1,engineHash:hash(sim),campaignHash:hash(read('campaign400-1.js')),sprites:manifest.data};write('assets.js','window.SunpetalAssets='+JSON.stringify(meta)+';\n');write('manifest.json',JSON.stringify(meta,null,2));
-write('README.txt','Latchlings Study 06 — isolated review build. Extract this entire folder, open index.html. No network, no production storage, no WebGL required. Ten canonical levels and exact production simulation; demo-only navigation, no wallet or persistence. All original artwork.\n');
+write('README.txt','Latchlings Study 07 — isolated review build. Extract this entire folder, open index.html. No network, no production storage, no WebGL required. Ten canonical levels and exact production simulation; demo-only navigation, no wallet or persistence. All original artwork.\n');
 const embedded={...meta,sprites:Object.fromEntries(Object.entries(meta.sprites).map(([k,v])=>[k,{...v,file:'data:image/webp;base64,'+fs.readFileSync(path.join(out,v.file)).toString('base64')}]))};
 let single=fs.readFileSync(path.join(out,'index.html'),'utf8').replace('<link rel="stylesheet" href="slice.css">','<style>'+read('art-lab/slice/slice.css')+'</style>');
 for(const name of ['engine','levels','opening','assets','slice']){const code=name==='assets'?'window.SunpetalAssets='+JSON.stringify(embedded)+';':fs.readFileSync(path.join(out,name+'.js'),'utf8');assert(!/<\/script/i.test(code));single=single.replace('<script src="'+name+'.js"></script>',()=>'<script>'+code+'</script>')}
-write('Latchlings-Study06-SingleFile.html',single);
+write('Latchlings-Study07-SingleFile.html',single);
 console.log('Baked '+Object.keys(manifest.files).length+' optimized transparent WebP sprites; canonical engine SHA256 '+meta.engineHash);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

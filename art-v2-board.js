@@ -5,13 +5,16 @@
  const pack=window.LatchlingsArtV2Pack;if(!pack||pack.version!==1)return;
  const art=pack.assets,board=document.getElementById('board');if(!board)return;
  const safe=(key)=>Object.hasOwn(art,key)&&/^art-v2\/[a-z0-9-]+\.(webp|svg)$/.test(art[key])?art[key]:null;
- const set=(el,key)=>{if(!el)return;const file=safe(key);if(!file)return;el.dataset.artV2=key;el.style.setProperty('--art-v2-image','url("'+file+'")')};
+ const set=(el,key)=>{if(!el)return;const file=safe(key);if(!file)return;el.dataset.artV2=key;el.style.setProperty('--art-v2-image','url("'+file+'")');el.style.setProperty('background-image','url("'+file+'")','important');el.style.setProperty('background-blend-mode','normal','important');el.style.setProperty('background-color','transparent','important');el.style.setProperty('background-size',el.classList.contains('latchling')?'125% 125%':'contain','important');el.style.setProperty('background-position','center','important');el.style.setProperty('background-repeat','no-repeat','important')};
  const rock=safe('rock'),stone=safe('stone-tile'),wood=safe('oak-frame');
  if(!rock||!stone||!wood)return;
  board.classList.add('art-v2-board');board.style.setProperty('--art-v2-stone','url("'+stone+'")');board.style.setProperty('--art-v2-wood','url("'+wood+'")');
  const cell=(r,c)=>board.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
  function refresh(lev,positions,mask){
   if(!lev||!Array.isArray(positions))return;
+  const chapter=Math.ceil(lev.id/50),tints=['#f2efd8','#b8c5a8','#b8c9ce','#d7c2d6','#c6dfc7','#e4c6a3','#b4cad0','#c8c9e3'];
+  board.style.setProperty('background-image','url("'+wood+'")','important');board.style.setProperty('background-size','128px','important');board.style.setProperty('background-blend-mode','normal','important');
+  board.querySelectorAll('.cell').forEach(el=>{el.style.setProperty('background-image','url("'+stone+'")','important');el.style.setProperty('background-size','cover','important');el.style.setProperty('background-color',tints[chapter-1]||tints[0],'important');el.style.setProperty('background-blend-mode','multiply','important')});
   board.querySelectorAll('.latchling[data-pi]').forEach(el=>{const i=Number(el.dataset.pi),p=lev.pieces[i];if(!p)return;const expr=[...el.classList].find(x=>x.startsWith('expr-'))?.slice(5)||'happy';set(el,'board-'+p.color+'-'+expr)});
   for(const [r,c] of lev.rocks||[])set(cell(r,c)?.querySelector('.rock'),'rock');
   for(let i=0;i<lev.nests.length;i++){const [r,c]=lev.nests[i];set(cell(r,c)?.querySelector('.nest'),'nest-'+lev.pieces[i].color+(positions[i]?'':'-resolved'))}
