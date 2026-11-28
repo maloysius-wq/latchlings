@@ -3,7 +3,7 @@ name: Validate Art Lab
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['art-lab/**', 'tests/art-lab.browser.cjs', '.github/workflows/validate-art-lab.yml']
+    paths: ['art-lab/**', 'tests/art-lab.browser.cjs', 'tests/environment-lab.browser.cjs', '.github/workflows/validate-art-lab.yml']
   workflow_dispatch:
 
 jobs:
@@ -17,6 +17,7 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: node tests/art-lab.browser.cjs
+      - run: node tests/environment-lab.browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
