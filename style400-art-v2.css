@@ -27,3 +27,5 @@
 #game #board.art-v2-board[data-dense-art="true"] .nest[data-art-v2] svg{width:56%!important;height:56%!important;fill:#233c32!important}
 #game #board.art-v2-board[data-dense-art="true"] :is(.rail,.turner,.anchor,.gate,.switch-tile,.door-tile)[data-art-v2]{background-size:110% 110%!important}
 #game #board.art-v2-board[data-dense-art="true"] .door-state-label{font-weight:900!important;color:#24362b!important}
+
+#game #board.art-v2-board .latchling[data-art-v2]{border-width:0!important;border-radius:10%!important;background-clip:border-box!important}
