@@ -23,3 +23,14 @@
 .cin-automation .machine.modeled-scene-prop .gear{visibility:hidden!important}
 .cin-automation .machine.modeled-scene-prop .fixed-line{opacity:.65}
 .cin-unattended-desk.modeled-scene-prop{background-position:center bottom!important}
+
+/* Region silhouettes form a small diorama around the play area. The board stays visually quiet. */
+#game[data-regional-art] .regional-board-vista{inset:-15% -12%;opacity:.40;background-size:115% auto}
+#game[data-regional-art] .theme-flourish[data-regional-art]{background:var(--regional-art) center/contain no-repeat!important;opacity:.72!important;clip-path:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 4px 4px #263b353b)!important}
+#game[data-regional-art] .theme-flourish[data-regional-art]::before,#game[data-regional-art] .theme-flourish[data-regional-art]::after{content:none!important}
+#game[data-regional-art] .theme-flourish.left{transform:translateY(-50%)!important}
+#game[data-regional-art] .theme-flourish.right{transform:translateY(-50%) scaleX(-1)!important}
+#levels .atlas-chapter-head:has(.atlas-chapter-medallion[data-regional-art]){background:linear-gradient(135deg,#fff6e2,#eddfc0)!important;color:#2c483e!important;border-color:#bba981!important}
+#levels .atlas-chapter-head:has(.atlas-chapter-medallion[data-regional-art]) .atlas-chapter-copy p{color:#354d41!important;opacity:1!important}
+#levels .atlas-chapter-head:has(.atlas-chapter-medallion[data-regional-art]) .theme-kicker{color:#47634f!important;opacity:1!important}
+#levels .atlas-chapter-head:has(.atlas-chapter-medallion[data-regional-art]) .atlas-chapter-progress{color:#365343!important}

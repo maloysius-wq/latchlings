@@ -45,7 +45,7 @@ const manifest=await page.evaluate(async levels=>{
  // Production art uses one modeled chest crest per color, suit and expression.
  const expressions=R.expressions;
  for(const color of ['coral','blue','mint','gold','lavender'])for(const suit of ['heart','spade','club','diamond','star'])for(const expression of expressions){
-  const c={name:'board-'+color+'-'+suit+'-'+expression,color,suit,expression,shape:[.58,.64,.55]};
+  const c={name:'board-'+color+'-'+suit+'-'+expression,color,suit,expression,shape:[.58,.64,.55],boardCrest:true};
   bake(c.name,R.model(c),{direction,frameMesh},192);
  }
  return {files,data};

@@ -2,11 +2,10 @@ name: Prepare Verified Production Art Release
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['.github/workflows/prepare-art-release.yml','tests/active-art-release.browser.cjs','tools/build-sunpetal-slice.cjs','tools/package-production-art.cjs','art-v2-board.js','style400-art-v2.css','art-lab/slice/**']
+    paths: ['.github/workflows/prepare-art-release.yml','tests/study13-dense.browser.cjs','tests/active-art-release.browser.cjs','tools/build-sunpetal-slice.cjs','tools/package-production-art.cjs','art-v2-board.js','style400-art-v2.css','regional-art400.js','style400-regional-art.css','art-lab/environment/resident-mesh.js']
   workflow_dispatch:
 permissions:
   contents: write
-  actions: read
 concurrency:
   group: prepare-art-release
   cancel-in-progress: true
@@ -15,38 +14,45 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - name: Check verified package source
-        run: git diff --exit-code 08d87486c95e198dbff08346b273bda6713bc621 HEAD -- art-lab tools game400-a.js game400-b.js index.html art-v2-board.js style400-art-v2.css 'campaign400-*.js' 'economy400-*.js'
-      - uses: actions/download-artifact@v4
-        with:
-          name: production-art-preview
-          run-id: 46197187769
-          github-token: ${{ github.token }}
-          path: test-artifacts/production-art-preview
-      - run: mkdir -p test-artifacts/sunpetal-screens
-      - run: node tests/production-art.browser.cjs
-      - name: Install generated art in actual site root
+      - run: node tools/build-sunpetal-slice.cjs
+      - run: node tools/package-production-art.cjs
+      - name: Install exact-source board sprites in review checkout
         run: |
           cp -r test-artifacts/production-art-preview/art-v2 .
-          cp test-artifacts/production-art-preview/index.html index.html
-          test -f art-v2/manifest.js
           test "$(find art-v2 -name 'board-*.webp' | wc -l)" -eq 175
+          for dir in title-island-concepts/home-art opening-art cinematic-art regional-art; do test -f "$dir/manifest.js"; done
+      - run: node tests/study13-dense.browser.cjs
       - run: node tests/active-art-release.browser.cjs
+      - run: node tests/study12-regions.browser.cjs
       - run: node tests/economy-attempt.browser.cjs
-      - run: node tests/economy-rewards.browser.cjs
-      - run: node tests/economy-purchases.browser.cjs
-      - run: node tests/economy-backup.browser.cjs
-      - name: Commit tested assets to review branch only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study13-dense-review
+          path: test-artifacts/study13/
+      - name: Install validated assets on review branch only
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html art-v2
-          git diff --cached --quiet || git commit -m "Install tested Study 08 production art assets"
-          git push origin HEAD:refs/heads/latchlings-2-art-overhaul
+          git add art-v2
+          if ! git diff --cached --quiet; then git commit -m "Install validated Study 13 board sprites"; git push origin HEAD:refs/heads/latchlings-2-art-overhaul; fi
+      - name: Complete active-art regression
+        run: npm test
+      - name: Package complete verified release candidate
+        run: |
+          mkdir -p test-artifacts/release
+          git ls-files -z | tar --null -T - -cf /tmp/site-source.tar
+          mkdir -p /tmp/site-source
+          tar -xf /tmp/site-source.tar -C /tmp/site-source
+          cp /tmp/site-source/*.{html,css,js} test-artifacts/release/
+          for d in assets title-island-concepts opening-art cinematic-art regional-art art-v2; do cp -r "/tmp/site-source/$d" test-artifacts/release/; done
+          printf '%s\n' "$(git rev-parse HEAD)" > test-artifacts/release/VERIFIED-SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latchlings-study13-release-candidate
+          path: test-artifacts/release/

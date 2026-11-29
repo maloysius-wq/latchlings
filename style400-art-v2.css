@@ -20,3 +20,10 @@
 #game #board.art-v2-board .latchling[data-art-v2].hint-focus{outline:3px solid #e4ad32!important;outline-offset:2px}
 
 #game #board.art-v2-board .latchling[data-art-v2] .suit-mark{display:none!important}
+
+/* Study 13: visual scaling is inside the original button, not a new hit target. */
+#game #board.art-v2-board[data-dense-art="true"] .latchling[data-art-v2]{background-clip:border-box!important;border-width:0!important;border-radius:10%!important;filter:drop-shadow(0 1px 1px #263b3650)}
+#game #board.art-v2-board[data-dense-art="true"] .latchling[data-art-v2].selected{outline:2px solid #fff7dc;outline-offset:0;box-shadow:0 0 0 2px #365d4e!important}
+#game #board.art-v2-board[data-dense-art="true"] .nest[data-art-v2] svg{width:56%!important;height:56%!important;fill:#233c32!important}
+#game #board.art-v2-board[data-dense-art="true"] :is(.rail,.turner,.anchor,.gate,.switch-tile,.door-tile)[data-art-v2]{background-size:110% 110%!important}
+#game #board.art-v2-board[data-dense-art="true"] .door-state-label{font-weight:900!important;color:#24362b!important}

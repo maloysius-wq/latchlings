@@ -20,7 +20,7 @@
   set(game,key,src);
   // Purely decorative scenery behind original board and controls; no new hit targets.
   const wrap=game.querySelector('.board-wrap');
-  if(wrap){let vignette=wrap.querySelector('.regional-board-vista');if(!vignette){vignette=document.createElement('i');vignette.className='regional-board-vista';vignette.setAttribute('aria-hidden','true');wrap.prepend(vignette)}set(vignette,key,src)}
+  if(wrap){let vignette=wrap.querySelector('.regional-board-vista');if(!vignette){vignette=document.createElement('i');vignette.className='regional-board-vista';vignette.setAttribute('aria-hidden','true');wrap.prepend(vignette)}set(vignette,key,src);for(const side of ['left','right']){const el=wrap.querySelector('.theme-flourish.'+side);set(el,key,src)}}
  }
  function props(root){
   for(const [sel,key] of [['.production-telescope','telescope'],['.work-prop.route-marker','route-marker'],['.work-prop.anchor-ring','anchor-tool'],['.work-prop.map-roll','map-table'],['.cin-automation .machine','router'],['.cin-unattended-desk','empty-desk']]){

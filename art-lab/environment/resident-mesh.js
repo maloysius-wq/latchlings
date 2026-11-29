@@ -35,8 +35,8 @@ function model(character,expression=character.expression,pose='idle'){
  const front=(x,y)=>rz*Math.sqrt(Math.max(.05,1-(x/rx)**2-((y-cy)/ry)**2));
  // Raised ceramic crest and dark suit, independent of the facial expression.
  const by=cy+ry*.52,bz=front(0,by);
- if(!character.noCrest){K.ellipsoid(m,0,by,bz-.014,.20,.183,.058,cream,32,20,0);
- crest(m,character.suit,0,by+.008,bz+.047,.106);}
+ if(!character.noCrest){const k=character.boardCrest?1.27:1;K.ellipsoid(m,0,by,bz-.014,.20*k,.183*k,.058,cream,32,20,0);
+ crest(m,character.suit,0,by+.008,bz+.047,.106*k);}
  const ey=cy+ry*.05,ex=rx*.39,eyeH=expression==='sleepy'?.012:expression==='surprised'?.095:expression==='smug'?.048:.074;
  for(const side of [-1,1]){
   const x=ex*side,z=front(x,ey);
