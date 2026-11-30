@@ -2,12 +2,14 @@ name: Verify Live Art Release
 on:
   push:
     branches: [main]
-    paths: ['art-v2/**','art-v2-board.js','index.html','.github/workflows/verify-live-art.yml']
+    paths: ['art-v2/**','art-v2-board.js','index.html','vector-worlds/**','opening-director400.js','style400-opening-director.css','.github/workflows/verify-live-art.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   live:
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,18 +17,32 @@ jobs:
           node-version: 22
       - name: Wait for exact live release bytes
         run: |
-          for i in $(seq 1 60); do
-            if curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2/manifest.js?release=$GITHUB_SHA" -o /tmp/live-manifest && cmp -s /tmp/live-manifest art-v2/manifest.js && curl -fsS "https://maloysius-wq.github.io/latchlings/?release=$GITHUB_SHA" -o /tmp/live-index && cmp -s /tmp/live-index index.html; then
-              echo "Live index and art manifest match $GITHUB_SHA"
+          # Pages deployment and this push-triggered job can be scheduled independently.
+          # Wait for the actual bytes, not a fixed delay or merely a successful HTTP response.
+          for i in $(seq 1 80); do
+            query="release=$GITHUB_SHA&attempt=$i"
+            if curl --connect-timeout 5 --max-time 15 -fsS "https://maloysius-wq.github.io/latchlings/art-v2/manifest.js?$query" -o /tmp/live-manifest &&
+               cmp -s /tmp/live-manifest art-v2/manifest.js &&
+               curl --connect-timeout 5 --max-time 15 -fsS "https://maloysius-wq.github.io/latchlings/?$query" -o /tmp/live-index &&
+               cmp -s /tmp/live-index index.html &&
+               curl --connect-timeout 5 --max-time 15 -fsS "https://maloysius-wq.github.io/latchlings/art-v2/board-blue-spade-happy.webp?$query" -o /tmp/live-sprite &&
+               cmp -s /tmp/live-sprite art-v2/board-blue-spade-happy.webp &&
+               curl --connect-timeout 5 --max-time 15 -fsS "https://maloysius-wq.github.io/latchlings/art-v2-board.js?$query" -o /tmp/live-adapter &&
+               cmp -s /tmp/live-adapter art-v2-board.js; then
+              echo "Live release anchors match $GITHUB_SHA"
               break
             fi
-            if [ "$i" -eq 60 ]; then exit 1; fi
-            sleep 5
+            if [ "$i" -eq 80 ]; then
+              echo "::error::Public release did not converge to $GITHUB_SHA; check Pages deployment and CDN"
+              for pair in "index.html:/tmp/live-index" "art-v2/manifest.js:/tmp/live-manifest" "art-v2/board-blue-spade-happy.webp:/tmp/live-sprite" "art-v2-board.js:/tmp/live-adapter"; do
+                echo "Expected and last fetched hashes for ${pair%%:*}:"
+                sha256sum "${pair%%:*}"
+                if [ -f "${pair#*:}" ]; then sha256sum "${pair#*:}"; else echo "No response captured"; fi
+              done
+              exit 1
+            fi
+            sleep 15
           done
-          curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2/board-blue-spade-happy.webp?release=$GITHUB_SHA" -o /tmp/live-sprite
-          cmp /tmp/live-sprite art-v2/board-blue-spade-happy.webp
-          curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2-board.js?release=$GITHUB_SHA" -o /tmp/live-adapter
-          cmp /tmp/live-adapter art-v2-board.js
           echo "PASS exact live release asset bytes"
       - name: Check all published runtime files against source
         run: |
@@ -34,13 +50,13 @@ jobs:
           import concurrent.futures, pathlib, subprocess, urllib.request, urllib.parse, os, time
           base='https://maloysius-wq.github.io/latchlings/'
           sha=os.environ['GITHUB_SHA']
-          prefixes=('assets/','title-island-concepts/','opening-art/','cinematic-art/','regional-art/','art-v2/')
+          prefixes=('assets/','title-island-concepts/','opening-art/','cinematic-art/','regional-art/','art-v2/','vector-worlds/')
           paths=[p for p in subprocess.check_output(['git','ls-files'],text=True).splitlines() if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))]
           def check(p):
               expected=pathlib.Path(p).read_bytes()
               for attempt in range(4):
                   try:
-                      with urllib.request.urlopen(base+urllib.parse.quote(p)+'?release='+sha,timeout=25) as r:
+                      with urllib.request.urlopen(base+urllib.parse.quote(p)+'?release='+sha+'&attempt='+str(attempt),timeout=25) as r:
                           if r.read()==expected: return
                   except Exception: pass
                   time.sleep(2)
