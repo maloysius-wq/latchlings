@@ -1,0 +1,56 @@
+name: Verify Study 13 Extracted Release Archive
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['.github/workflows/verify-study13-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: latchlings-study13-release-candidate
+          run-id: 46204893845
+          github-token: ${{ github.token }}
+          path: test-artifacts/extracted-release
+      - name: Verify archive against immutable tested Git tree
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess
+          root = pathlib.Path('test-artifacts/extracted-release')
+          expected = 'bbb7f956640496c3c729aaae67e4308915a9bcfa'
+          assert (root/'VERIFIED-SOURCE.txt').read_text().strip() == expected
+          paths = subprocess.check_output(['git','ls-tree','-r','--name-only',expected],text=True).splitlines()
+          prefixes = ('assets/','title-island-concepts/','opening-art/','cinematic-art/','regional-art/','art-v2/')
+          required = {p for p in paths if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))}
+          actual = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()} - {'VERIFIED-SOURCE.txt'}
+          assert actual == required, (required-actual,actual-required)
+          for p in sorted(required):
+              assert (root/p).read_bytes() == subprocess.check_output(['git','show',expected+':'+p]), p
+              assert (pathlib.Path(p)).read_bytes() == (root/p).read_bytes(), 'current runtime drift: '+p
+          print('PASS: all',len(required),'packaged runtime files byte-identical to tested Git tree and current review branch')
+          PY
+      - name: Run real browser tests with only extracted runtime
+        run: |
+          cp -r tests test-artifacts/extracted-release/
+          node test-artifacts/extracted-release/tests/active-art-release.browser.cjs
+          node test-artifacts/extracted-release/tests/study13-dense.browser.cjs
+          node test-artifacts/extracted-release/tests/modeled-opening.browser.cjs
+          node test-artifacts/extracted-release/tests/study11-cinematics.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extracted-release-browser-evidence
+          path: test-artifacts/extracted-release/test-artifacts/
