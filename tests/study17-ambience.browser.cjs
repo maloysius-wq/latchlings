@@ -4,6 +4,7 @@ const assert=require('node:assert/strict'),{withGame}=require('./economy-fixture
  await page.evaluate(()=>LatchlingsSFX.setEnabled(true));
  await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
  await page.waitForFunction(()=>{const a=LatchlingsAmbience.status();return a.unlocked&&a.voices.every(v=>!v.paused&&v.gain>0)},undefined,{timeout:15000});
+ const loops=await page.evaluate(()=>LatchlingsAmbience.status().voices.map(v=>v.loop));assert(loops.every(l=>l&&!l.fallback&&l.fade>0&&l.duration<l.originalDuration),'native layers must use processed boundary-crossfaded loops');
  const media=await page.evaluate(async()=>Promise.all(Object.values(LatchlingsAmbiencePack).flatMap(a=>[a.ogg,a.mp3]).map(src=>new Promise((resolve,reject)=>{const a=new Audio(),timer=setTimeout(()=>reject(Error('decode '+src)),12000);a.onloadeddata=()=>{clearTimeout(timer);resolve(a.duration);a.src=''};a.onerror=()=>{clearTimeout(timer);reject(Error('media '+src))};a.src=src;a.load()}))));
  assert.equal(media.length,14);assert(media.every(n=>n>15&&n<90));
  await page.evaluate(()=>LatchlingsSFX.setEnabled(false));

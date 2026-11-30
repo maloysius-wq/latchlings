@@ -14,12 +14,12 @@ const server=http.createServer((req,res)=>{
 async function geometry(page,label){
  const s=await page.evaluate(()=>{
   const box=sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
-  return{width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth,board:box('#board'),note:box('#mechanicNote'),controls:['#resetLevelBtn','#hintBtn','.dpad-hit[data-dir="U"]','.dpad-hit[data-dir="D"]','.dpad-hit[data-dir="L"]','.dpad-hit[data-dir="R"]','#cycleLatchlingBtn'].map(box),grid:Number(document.getElementById('board').dataset.gridSize),cells:document.querySelectorAll('#board .cell').length,pieces:document.querySelectorAll('.latchling').length,expectedSize:LEVELS[currentLevel-1].size,expectedPieces:positions.filter(Boolean).length};
+  return{width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth,board:box('#board'),note:box('#mechanicContext'),controls:['#resetLevelBtn','#hintBtn','.dpad-hit[data-dir="U"]','.dpad-hit[data-dir="D"]','.dpad-hit[data-dir="L"]','.dpad-hit[data-dir="R"]','#cycleLatchlingBtn'].map(box),grid:Number(document.getElementById('board').dataset.gridSize),cells:document.querySelectorAll('#board .cell').length,pieces:document.querySelectorAll('.latchling').length,expectedSize:LEVELS[currentLevel-1].size,expectedPieces:positions.filter(Boolean).length};
  });
  assert(!s.overflow,label+': no horizontal overflow');
  assert.equal(s.grid,s.expectedSize,label+': actual board size');assert.equal(s.cells,s.grid**2,label+': all cells render');
  assert.equal(s.pieces,s.expectedPieces,label+': every uncaptured resident renders');
- assert(s.note.top-s.board.bottom>=2,label+': reliable board/Route Tip gap '+JSON.stringify(s));
+ assert(s.note.top-s.board.bottom>=2,label+': reliable board/feedback gap '+JSON.stringify(s));
  for(const b of [s.board,...s.controls])assert(b.width>0&&b.height>0&&b.left>=0&&b.right<=s.width&&b.top>=0&&b.bottom<=s.height,label+': board and accepted controls fit '+JSON.stringify(b));
  assert(s.controls.every(b=>b.top>=s.note.bottom),label+': Route Tip cannot cover controls');
 }

@@ -247,21 +247,21 @@ html[data-scene-active="false"] #c2 *{animation-play-state:paused!important}
 #c2 .story-keepsake.memory-unlocked{pointer-events:auto;cursor:pointer;outline:none;touch-action:manipulation}
 #c2 .story-keepsake.memory-unlocked:focus-visible{filter:drop-shadow(0 0 6px rgba(48,89,126,.9));box-shadow:0 0 0 4px rgba(255,248,220,.92),0 0 0 7px rgba(43,82,118,.82)}
 #c2 .story-anchor.memory-unlocked:focus-visible{border-radius:10px}
-#c2 .resident.work-active{z-index:24;filter:drop-shadow(0 0 5px rgba(255,229,129,.92));transition:filter .16s ease}
-#c2 .resident.work-active:before{content:"";position:absolute;left:50%;top:-9px;width:7px;height:7px;border-radius:50%;background:#ffe681;box-shadow:-8px 4px 0 -2px #fff3ad,8px 5px 0 -2px #fff3ad;translate:-50% 0;animation:littleHomeWorkSpark .8s ease-in-out infinite alternate;pointer-events:none}
+#c2 .resident.work-active{z-index:24}
+#c2 .resident.work-active:before{content:none!important}
 #c2 .resident.work-active .eyes{transform:translateY(1px) scaleY(.82)}
 #c2 .resident.work-active .mouth{width:7px;height:3px;border-bottom:2px solid #17375b;border-radius:0 0 8px 8px}
 #c2 .resident[data-work-target="mailbox"].work-active+.resident{} /* stable selector marker for validation */
 @keyframes littleHomeWorkSpark{from{opacity:.55;translate:-50% 1px}to{opacity:1;translate:-50% -2px}}
-html[data-motion="reduced"] #c2 .resident.work-active:before{animation:none!important}
+html[data-motion="reduced"] #c2 .resident.work-active:before{content:none!important}
 @media(max-width:350px),(max-height:740px){#c2 .play .home-primary-copy strong{font-size:17px;max-width:225px}#c2 .play .home-primary-copy small{font-size:9px}}
 
 
 /* Astra character/world coherence: authored child behavior and visible keepsake use. */
 #c2 .kid-one,#c2 .kid-two{animation:none!important}
 #c2 .play-ball{animation:none!important}
-#c2 .resident.child.behavior-active{z-index:25;filter:drop-shadow(0 0 5px rgba(255,243,170,.92))}
-#c2 .resident.child.behavior-active:before{content:"";position:absolute;left:50%;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff0a0;box-shadow:-6px 3px 0 -1px #fff8c5,6px 3px 0 -1px #fff8c5;translate:-50% 0}
+#c2 .resident.child.behavior-active{z-index:25}
+#c2 .resident.child.behavior-active:before{content:none!important}
 #c2 .story-keepsake.is-being-used{display:block!important;z-index:24;filter:drop-shadow(0 0 7px rgba(255,224,112,.95)) drop-shadow(0 0 2px rgba(255,255,255,.9))}
 #c2 .story-keepsake.reward-focus{display:block!important;z-index:26;animation:coherenceKeepsakeFocus 1500ms cubic-bezier(.2,.8,.2,1) both}
 @keyframes coherenceKeepsakeFocus{0%{filter:drop-shadow(0 0 0 rgba(255,226,111,0))}28%{filter:drop-shadow(0 0 10px rgba(255,226,111,.95))}100%{filter:drop-shadow(0 0 3px rgba(255,226,111,.42))}}

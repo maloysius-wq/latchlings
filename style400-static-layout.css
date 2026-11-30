@@ -1,0 +1,41 @@
+/* Static gameplay regions, independent of level, text length, and transient feedback. */
+#game.screen.active {
+ --pad-size:clamp(148px,46vw,190px);
+ --side-size:clamp(56px,17vw,76px);
+ --control-gap:8px;
+ --header-height:67px;
+ --rail-height:76px;
+ --feedback-height:42px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:var(--header-height) var(--rail-height) minmax(0,1fr) var(--feedback-height) calc(var(--pad-size) + 12px);
+ grid-template-areas:"top" "story" "board" "note" "controls";
+ gap:6px;align-content:stretch;align-items:stretch;
+ padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+#game.screen.active .game-top{grid-area:top;min-height:0!important;height:100%;margin:0!important}
+#game.screen.active #storyRailSlot{grid-area:story;width:min(100%,490px);height:100%;min-height:0;margin:0 auto!important}
+#game.screen.active #storyRailSlot .story-level-rail{height:100%;min-height:0!important;overflow:hidden}
+#game.screen.active #storyRailSlot .story-rail-main p{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
+#game.screen.active .board-wrap{grid-area:board;width:100%;height:100%;min-height:0;min-width:0;margin:0!important;container-type:size;display:grid;place-items:center}
+#game.screen.active #board{width:min(100cqw,100cqh,480px)!important;height:min(100cqw,100cqh,480px)!important;max-height:none!important;max-width:none!important;aspect-ratio:1}
+#game.screen.active #mechanicContext{grid-area:note;width:min(100%,470px);height:100%;min-height:0;margin:0 auto!important;background:none;border:0;box-shadow:none}
+#game.screen.active #mechanicNote:not([data-feedback="blocked"]){display:none!important}
+#game.screen.active #mechanicNote[data-feedback="blocked"]{height:100%;margin:0!important;overflow:auto;align-items:center;padding:4px 8px}
+#game.screen.active #mechanicInspector:not([hidden]){inset:0;max-height:100%;font-size:12px}
+html[data-text-size="large"] #game.screen.active #mechanicInspector:not([hidden]){font-size:15px}
+#game.screen.active .controls{grid-area:controls;width:100%!important;max-width:none!important;height:100%;margin:0!important;padding:0 0 12px!important;display:grid;grid-template-columns:var(--side-size) var(--pad-size) var(--side-size)!important;justify-content:center!important;align-items:center;gap:var(--control-gap)!important;min-width:0}
+#game.screen.active .controls .side-action{width:100%;height:var(--side-size);min-height:44px!important;min-width:44px;border-radius:18px!important;font-size:13px!important}
+#game.screen.active .controls .side-action svg{width:26px!important;height:26px!important}
+#game.screen.active .controls .dpad{width:var(--pad-size)!important;height:var(--pad-size)!important;margin:0!important;justify-self:center;align-self:center}
+#game.screen.active .controls .dpad-cycle{width:30%;height:30%;min-width:44px;min-height:44px}
+#game.screen.active .controls .dpad-cycle svg{width:66%;height:66%}
+#game.screen.active .dpad-hit.up,#game.screen.active .dpad-hit.down{left:34%!important;width:32%!important;height:34%;min-height:44px}
+#game.screen.active .dpad-hit.left,#game.screen.active .dpad-hit.right{top:34%!important;height:32%!important;width:34%;min-width:44px}
+#game.screen.active .dpad-hit:active{transform:none!important}
+@media(max-height:720px) and (orientation:portrait){
+ #game.screen.active{--pad-size:148px;--side-size:56px;--header-height:52px;--rail-height:64px;--feedback-height:36px;--control-gap:8px;gap:4px;padding:4px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #game.screen.active{--pad-size:148px;--side-size:54px;--control-gap:6px;--header-height:48px;--rail-height:64px;--feedback-height:36px;max-width:100%;grid-template-columns:minmax(0,1fr) minmax(268px,340px);grid-template-rows:var(--header-height) var(--rail-height) minmax(0,1fr) var(--feedback-height);grid-template-areas:"top top" "story controls" "board controls" "note controls";gap:4px 8px}
+ #game.screen.active .controls{padding:0!important;align-self:stretch;align-content:center}
+}

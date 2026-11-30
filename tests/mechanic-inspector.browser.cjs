@@ -73,7 +73,7 @@ const mechanicTypes=['anchors','suitGates','colorGates','rails','turners','switc
    await cell.evaluate(element=>element.blur());
    const restored=await page.evaluate(()=>({hidden:document.querySelector('#mechanicInspector').hidden,note:document.querySelector('#mechanicNote').innerText}));
    assert(restored.hidden,`${type} inspector should close when keyboard focus leaves the mechanic`);
-   assert(restored.note.toLowerCase().includes('route tip'),`${type} inspection should restore the normal Route Tip`);
+   assert(await page.locator('#mechanicNote').isHidden(),`${type} inspection must leave the persistent tip hidden`);
    await cell.dispatchEvent('pointerdown',{pointerType:'mouse',button:0,bubbles:true});
    await cell.evaluate(element=>element.click());
    const clickText=await page.locator('#mechanicInspector').innerText();

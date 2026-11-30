@@ -490,11 +490,8 @@ async function runAcrossPorch(browser,config){
   return {copy:document.querySelector('[data-route-handoff]')?.textContent||'',routeTip:document.querySelector('#mechanicNote .mechanic-chip-copy')?.innerText||'',tip:box('#mechanicNote'),handoff:box('[data-route-handoff]'),board:box('#board'),controls:box('.controls'),children:[...document.querySelector('#mechanicNote').children].map(el=>({text:el.innerText,box:el.getBoundingClientRect().toJSON()})),overflow:document.documentElement.scrollWidth>innerWidth};
  });
  await gamePage.screenshot({path:path.join(evidence,'320x568-level-1-route-handoff.png')});
- assert(rail.copy.includes('Bakery Perch')&&rail.copy.includes('Little Home Porch'),`Level 1 Route Tip must repeat the Opening origin and destination: ${rail.copy}`);
- assert(/route model/i.test(rail.copy)&&/not an island map/i.test(rail.copy),`Level 1 must say the grid is a route model, not island geography: ${rail.copy}`);
- assert(rail.routeTip.includes('Use edges and rocks for stops.'),'Level 1 route handoff must preserve the existing route instruction.');
- assert(!overlap(rail.tip,rail.board)&&!overlap(rail.handoff,rail.board)&&!overlap(rail.tip,rail.controls)&&!overlap(rail.handoff,rail.controls),`Level 1 handoff must not cover puzzle cells or controls: ${JSON.stringify(rail)}`);
- assert(rail.tip.top-(rail.board.top+rail.board.height)>=2,`Level 1 board must leave a visible 2px gap before the Route Tip: ${JSON.stringify(rail)}`);
+ assert(await gamePage.locator('#mechanicNote').isHidden(),'player requested no persistent Route Tip');
+ assert(rail.controls.top>=rail.board.bottom+2,'board and controls must stay separated');
  assert.equal(rail.overflow,false,'Level 1 semantic handoff must not cause horizontal overflow');
  await gameContext.close();
  await browser.close();server.close();

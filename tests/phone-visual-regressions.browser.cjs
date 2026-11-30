@@ -79,14 +79,10 @@ async function openingGeometry(page,step){
 
   await page.evaluate(()=>{LatchlingsCinematics.finish(true);startLevel(1)});await page.waitForTimeout(80);
   const controls=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON(),style=s=>getComputedStyle(document.querySelector(s));return {game:r('#game'),controls:r('#game .controls'),reset:r('#resetLevelBtn'),dpad:r('#game .dpad'),hint:r('#hintBtn'),columns:style('#game .controls').gridTemplateColumns,controlWidth:style('#game .controls').width,resetHeight:style('#resetLevelBtn').minHeight,resetRadius:style('#resetLevelBtn').borderRadius,resetFont:style('#resetLevelBtn').fontSize}});
-  const short=viewport.height<=720,expectedDpad=Math.min(short?190:224,viewport.width*(short?.45:.53));
-  assert(Math.abs(controls.dpad.width-expectedDpad)<1,`${viewport.width}x${viewport.height}: D-pad must use pre-Astra responsive size`);
-  assert(controls.controls.width>viewport.width-50,`${viewport.width}x${viewport.height}: lower controls must use the original full game width, got ${controls.controls.width}px`);
-  assert.equal(Math.round(controls.reset.width),78,`${viewport.width}x${viewport.height}: Reset must use the original 78px column`);
-  assert.equal(Math.round(controls.hint.width),78,`${viewport.width}x${viewport.height}: Hint must use the original 78px column`);
-  assert.equal(Math.round(parseFloat(controls.resetHeight)),short?66:80,'side actions must use their pre-Astra height');
-  assert.equal(Math.round(parseFloat(controls.resetRadius)),22,'side actions must use their pre-Astra radius');
-  assert.equal(Math.round(parseFloat(controls.resetFont)),13,'side actions must use their pre-Astra label size');
+  assert(controls.reset.right+4<=controls.dpad.left&&controls.dpad.right+4<=controls.hint.left,'side actions must not overlap the D-pad');
+  assert(Math.abs((controls.reset.top+controls.reset.bottom)/2-(controls.dpad.top+controls.dpad.bottom)/2)<1,'Reset centered on D-pad');
+  assert(Math.abs((controls.hint.top+controls.hint.bottom)/2-(controls.dpad.top+controls.dpad.bottom)/2)<1,'Hint centered on D-pad');
+  assert(Math.abs(controls.reset.width-controls.hint.width)<1,'matching side actions');
   for(const [name,box] of Object.entries({reset:controls.reset,dpad:controls.dpad,hint:controls.hint}))assert(box.left>=controls.game.left-1&&box.right<=controls.game.right+1,`${viewport.width}x${viewport.height}: ${name} must remain visible inside the game`);
   await context.close();
  }

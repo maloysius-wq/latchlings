@@ -37,7 +37,7 @@ const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b
    const layout=await page.evaluate(()=>{
     const box=selector=>{const rect=document.querySelector(selector).getBoundingClientRect();return{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height}};
     const p=document.querySelector('#storyRailSlot .story-rail-main p'),ps=getComputedStyle(p);
-    return{level:currentLevel,gridSize:document.querySelector('#board').dataset.gridSize,rail:box('#storyRailSlot'),railText:{lineClamp:ps.webkitLineClamp,rect:box('#storyRailSlot .story-rail-main p')},boardWrap:box('.board-wrap'),board:box('#board'),note:box('#mechanicContext'),controls:box('#game .controls'),dpad:box('#game .dpad'),copyFont:parseFloat(getComputedStyle(document.querySelector('#mechanicChipCopy')||document.querySelector('#mechanicNote .mechanic-chip-copy')).fontSize),cellSize:box('#board .cell').width};
+    return{level:currentLevel,gridSize:document.querySelector('#board').dataset.gridSize,rail:box('#storyRailSlot'),railText:{lineClamp:ps.webkitLineClamp,rect:box('#storyRailSlot .story-rail-main p')},boardWrap:box('.board-wrap'),board:box('#board'),note:box('#mechanicContext'),controls:box('#game .controls'),dpad:box('#game .dpad'),copyFont:parseFloat(ps.fontSize),cellSize:box('#board .cell').width};
    });
    assert(!overlaps(layout.rail,layout.board),`320x568 Large Text Level ${level}: Story rail must not obscure the board (${JSON.stringify(layout)})`);
    assert(!overlaps(layout.board,layout.note),`320x568 Large Text Level ${level}: Route Tip must not cover any board row (${JSON.stringify(layout)})`);
@@ -47,7 +47,7 @@ const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b
    assert(layout.board.left>=0&&layout.board.right<=320&&layout.board.top>=0&&layout.board.bottom<=568,`320x568 Large Text Level ${level}: complete board must fit inside the screen (${JSON.stringify(layout)})`);
    assert.equal(layout.gridSize,level===1?'5':'7',`Level ${level}: board must expose its actual grid size for responsive presentation`);
    assert(layout.cellSize>=25,`320x568 Large Text Level ${level}: board cells must remain legible after compact layout (${JSON.stringify(layout)})`);
-   assert.equal(layout.dpad.width,144,`320x568 Large Text Level ${level}: preserve the accepted short-phone D-pad size`);
+   assert.equal(layout.dpad.width,148,`320x568 Large Text Level ${level}: preserve the accepted short-phone D-pad size`);
    assert(layout.copyFont>=15,`320x568 Large Text Level ${level}: teaching copy must not be reduced below 15px`);
    assert.equal(layout.railText.lineClamp,'2',`320x568 Large Text Level ${level}: compact story preview must retain its explicit full-story affordance`);
   }
