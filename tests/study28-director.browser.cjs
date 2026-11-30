@@ -1,5 +1,5 @@
 'use strict';
-const {withGame,readWallet,assert}=require('./economy-fixture.cjs');
+const {withGame,readWallet,controlMove,assert}=require('./economy-fixture.cjs');
 const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'../test-artifacts/study28');fs.mkdirSync(out,{recursive:true});
 (async()=>{
  for(const config of [{viewport:{width:390,height:844},reducedMotion:'no-preference'},{viewport:{width:320,height:568},reducedMotion:'reduce'},{viewport:{width:430,height:932},reducedMotion:'reduce'},{viewport:{width:844,height:390},reducedMotion:'reduce'}]){
@@ -19,7 +19,7 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
     assert(await page.locator('#cinematicBeat').isVisible(),'shot-specific heading must be visible');
     assert(state.decoded);assert(state.next.height>=44&&state.skip.height>=44);assert(state.stage.height>=190,JSON.stringify(state));assert(state.footer.top>=state.stage.bottom-1);if(!state.landscape)assert(state.copy.top>=state.stage.bottom-1);else assert(state.copy.left>=state.stage.right-1);
     if(i>=1&&i<=4){
-     const vectors=await page.locator('.od-scene').evaluate(scene=>{const groups=scene.querySelectorAll('.od-clue-row');return [...(groups.length?groups:[scene])].map(g=>{const a=g.querySelector('.od-target'),b=g.querySelector('.od-miss'),p=g.querySelector('.od-offset');const xy=e=>['cx','cy'].map(k=>Number(e.getAttribute(k)));const [x,y]=xy(a),[u,v]=xy(b),n=p.getAttribute('d').match(/[-\\d.]+/g).map(Number);return {delta:[u-x,v-y],arrow:[n[2]-n[0],n[3]-n[1]]};});});
+     const vectors=await page.locator('.od-scene').evaluate(scene=>{const groups=scene.querySelectorAll('.od-clue-row');return [...(groups.length?groups:[scene])].map(g=>{const a=g.querySelector('.od-target'),b=g.querySelector('.od-miss'),p=g.querySelector('.od-offset');const xy=e=>['cx','cy'].map(k=>Number(e.getAttribute(k)));const [x,y]=xy(a),[u,v]=xy(b),n=p.getAttribute('d').match(/[-\d.]+/g).map(Number);return {delta:[u-x,v-y],arrow:[n[2]-n[0],n[3]-n[1]]};});});
      if(!missVector)missVector=vectors[0].delta;
      assert.equal(vectors.length,i===4?3:1);
      for(const v of vectors){const expected=missVector.map(n=>n*(i===4?.95:1));v.delta.forEach((n,j)=>assert(Math.abs(n-expected[j])<.001));assert(v.arrow[0]>0&&v.arrow[1]>0);assert(Math.abs(v.arrow[0]*missVector[1]-v.arrow[1]*missVector[0])<.001,'comparison arrow must reflect actual miss direction');}
@@ -72,5 +72,36 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
    assert.deepEqual(errors,[]);
   },config);
  }
+ // Exercise the candidate via the actual title-screen and Story Library controls.
+ await withGame(async({page,url})=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.evaluate(()=>{localStorage.setItem('latchlings_cinematics_seen_v1','{}');localStorage.setItem('latchlings_story_cards_seen_v1','{}');});
+  await require('./browser-game-ready.cjs').openGame(page,url+'/?opening=director');
+  const before=await readWallet(page);
+  await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
+  await page.locator('#cinematicOverlay.show[data-directed-shot="world"]').waitFor({state:'visible'});
+  for(const id of ['world','breakfast','water','shortcut','clue','call','answer','model','demo','home']){
+   await page.waitForFunction(id=>document.querySelector('#cinematicOverlay').dataset.directedShot===id,id);
+   await page.locator('#cinematicNext').click();
+  }
+  await page.locator('#storyCardOverlay.show').waitFor({state:'visible'});
+  assert(await page.evaluate(()=>LatchlingsCinematics.hasSeen('opening')));
+  await page.locator('#storyCardClose').click();
+  const start=await page.evaluate(()=>({level:currentLevel,positions:positions.map(p=>p&&p.slice()),expected:LEVELS[0].pieces.map(p=>p.pos),moves:movesUsed}));
+  assert.equal(start.level,1);assert.deepEqual(start.positions,start.expected);assert.equal(start.moves,0);
+  const untouched=await readWallet(page);assert.equal(untouched.coins,before.coins);assert.equal(untouched.energy,before.energy);assert.deepEqual(untouched.receipts,before.receipts);
+  const [pi,dir]=await page.evaluate(()=>LEVELS[0].solution[0]);await controlMove(page,pi,dir);
+  await page.waitForFunction(async coins=>(await LatchlingsEconomy.read()).coins===coins,before.coins+30);
+  const earned=await readWallet(page);assert.equal(earned.energy,before.energy-1);
+  await page.evaluate(()=>{closeModal();screen('home');openStoryScreen()});
+  await page.getByRole('tab',{name:'Cinematics',exact:true}).click();
+  await page.locator('[data-cinematic-id="opening"]').click();
+  await page.locator('#cinematicOverlay.show[data-directed-shot="world"]').waitFor({state:'visible'});
+  await page.locator('#cinematicSkip').click();
+  assert.equal(await page.evaluate(()=>LatchlingsCinematics.active),null);
+  const replayed=await readWallet(page);assert.equal(replayed.coins,earned.coins);assert.equal(replayed.energy,earned.energy);assert.deepEqual(replayed.receipts,earned.receipts);
+  assert.deepEqual(errors,[]);
+ },{viewport:{width:390,height:844},reducedMotion:'reduce'});
+ console.log('PASS real directed Home Play, unsolved Level 1, actual reward and Story Library skip');
  console.log('PASS ten directed shots, decoded source artwork, fixed navigation, authentic model arrival, reduced motion, skip/replay and no save mutation');
 })().catch(e=>{console.error(e);process.exitCode=1});
