@@ -1,0 +1,76 @@
+name: Verify live audio release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for public audio release and verify every runtime byte
+        run: |
+          python - <<'PY'
+          import concurrent.futures, pathlib, subprocess, time, urllib.request, urllib.parse
+          base = 'https://maloysius-wq.github.io/latchlings/'
+          prefixes = ('assets/', 'title-island-concepts/', 'opening-art/', 'cinematic-art/', 'regional-art/', 'art-v2/')
+          files = [p for p in subprocess.check_output(['git','ls-files'],text=True).splitlines() if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))]
+          def check(p):
+              try:
+                  url = base + urllib.parse.quote(p) + '?verify=' + '${{ github.sha }}'
+                  with urllib.request.urlopen(url, timeout=20) as response:
+                      return response.read() == pathlib.Path(p).read_bytes()
+              except Exception:
+                  return False
+          for attempt in range(40):
+              if all(check(p) for p in ('index.html','ambience400.js','sfx400.js','assets/sfx/waykeeper-answer.wav')):
+                  break
+              time.sleep(15)
+          else:
+              raise SystemExit('Timed out waiting for exact release')
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              bad = [p for p, ok in zip(files, pool.map(check, files)) if not ok]
+          assert not bad, bad
+          print('PASS public exact bytes:', len(files))
+          PY
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Public browser smoke and native audio
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const {startPuzzle,controlMove,readWallet}=require('./tests/economy-fixture.cjs');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('https://maloysius-wq.github.io/latchlings/?verify=${{ github.sha }}');
+              await page.waitForFunction(()=>window.LatchlingsAmbience?.status&&window.LatchlingsMusic?.status&&window.LatchlingsEconomy);
+              await page.evaluate(()=>{LatchlingsMusic.setEnabled(true);LatchlingsSFX.setEnabled(true)});
+              await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
+              await page.waitForFunction(()=>{const a=LatchlingsAmbience.status(),m=LatchlingsMusic.status();return a.unlocked&&a.voices.every(v=>!v.paused&&v.gain>0)&&m.unlocked&&!m.paused&&m.switchingTo===null},undefined,{timeout:20000});
+              const media=await page.evaluate(async()=>Promise.all([...Object.values(LatchlingsAmbiencePack).flatMap(a=>[a.ogg,a.mp3]),'assets/sfx/ceramic-seat.wav','assets/sfx/map-paper.wav','assets/sfx/route-restored.wav','assets/sfx/waykeeper-answer.wav','assets/sfx/waykeeper-dial.wav'].map(src=>new Promise((resolve,reject)=>{const a=new Audio(),timer=setTimeout(()=>reject(Error('decode '+src)),20000);a.onloadeddata=()=>{clearTimeout(timer);resolve(a.duration);a.src=''};a.onerror=()=>{clearTimeout(timer);reject(Error('media '+src))};a.src=src;a.load()}))));
+              assert.equal(media.length,19);assert(media.every(n=>n>0));
+              await page.evaluate(()=>LatchlingsSFX.setEnabled(false));
+              assert((await page.evaluate(()=>LatchlingsAmbience.status())).voices.every(v=>v.paused&&v.gain===0));
+              await page.evaluate(()=>LatchlingsMusic.setEnabled(false));
+              await startPuzzle(page,1);
+              const before=await readWallet(page);assert.equal(before.energy,20);assert.equal(before.coins,0);
+              const [pi,dir]=await page.evaluate(()=>LEVELS[0].solution[0]);await controlMove(page,pi,dir);
+              const after=await readWallet(page);assert.equal(after.energy,19);assert.equal(after.coins,30);
+              await page.reload();await page.waitForFunction(()=>window.LatchlingsEconomy);await page.evaluate(()=>LatchlingsEconomy.ready);assert.equal((await readWallet(page)).coins,30);
+              assert.deepEqual(errors,[]);
+              console.log('PASS public native music/ambience, 19 new media decodes, mute, D-pad clear and reward persistence');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
