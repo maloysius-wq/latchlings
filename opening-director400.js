@@ -38,22 +38,24 @@ function world(){
 // Close-ups crop the *same* registered home model instead of replacing landmarks.
 // The crop translates the canonical asset anchor to the selected composition.
 const anchors={breakfast:[.32874077,.45623176],water:[.6285184,.59079974],shortcut:[.679,.647]};
+const MISS=Object.freeze({target:[150,218],landing:[236,265]});
+const delta=MISS.landing.map((v,i)=>v-MISS.target[i]);
 const misses={breakfast:['basket','Porch','Bramble','bramble'],water:['watering','Garden','Pippa','pippa'],shortcut:['shortcut','Play rock','Pip','pip']};
 function errand(kind){
  const [prop,dest,_,person]=misses[kind],a=anchors[kind],w=680,x=150-a[0]*w,y=218-a[1]*w;
  return sky+home(x,y,w)+ '<rect y="315" width="400" height="85" fill="#d5e1b0" opacity=".20"/>'+
- marker(150,218)+line('M65 100 Q160 127 236 265','id="od-flight-path"')+
+ marker(...MISS.target)+line('M65 100 Q160 127 '+MISS.landing.join(' '),'id="od-flight-path"')+
  '<g id="od-mover">'+sprite(prop,-37,-37,74)+'</g>'+
- '<g id="od-miss-detail" opacity="0">'+marker(236,265,'miss')+'<path d="M167 228 L216 254" class="od-offset" marker-end="url(#od-arrow)"/>'+tag(246,309,'Missed',94)+'</g>'+
+ '<g id="od-miss-detail" opacity="0">'+marker(...MISS.landing,'miss')+'<path d="M'+MISS.target.map((v,i)=>v+delta[i]*.23).join(' ')+' L'+MISS.target.map((v,i)=>v+delta[i]*.77).join(' ')+'" class="od-offset" marker-end="url(#od-arrow)"/>'+tag(246,309,'Missed',94)+'</g>'+
  tag(150,180,dest,124)+resident(person,'settle',10,274,104);
 }
 function clue(){
  let s=sky+'<rect x="14" y="14" width="372" height="372" rx="22" fill="#f7ebd1" stroke="#b49d74" stroke-width="2"/>';
  s+=resident('rowan','anticipate',18,13,96)+label(248,51,'Same direction', 'class="od-heading"')+label(248,75,'Same distance');
  for(let i=0;i<3;i++){
-  const y=130+i*82,[key,name]=[['basket','Porch'],['watering','Garden'],['shortcut','Play rock']][i];
-  s+='<g class="od-clue-row" data-reveal="'+(i+1)+'"><rect x="28" y="'+(y-29)+'" width="344" height="66" rx="12" fill="#fff7e6" stroke="#d6c7a3"/>'+label(88,y+5,name)+marker(173,y)+
-   '<path d="M190 '+y+' L255 '+(y+17)+'" class="od-offset" marker-end="url(#od-arrow)"/>'+sprite(key,265,y-25,57)+'</g>';
+  const y=130+i*82,origin=[173,y-12],end=origin.map((v,j)=>v+delta[j]*.95),[key,name]=[['basket','Porch'],['watering','Garden'],['shortcut','Play rock']][i];
+  s+='<g class="od-clue-row" data-reveal="'+(i+1)+'"><rect x="28" y="'+(y-29)+'" width="344" height="66" rx="12" fill="#fff7e6" stroke="#d6c7a3"/>'+label(88,y+5,name)+marker(...origin)+
+   '<path d="M'+origin.map((v,j)=>v+delta[j]*.23).join(' ')+' L'+origin.map((v,j)=>v+delta[j]*.72).join(' ')+'" class="od-offset" marker-end="url(#od-arrow)"/>'+marker(...end,'miss')+sprite(key,end[0]-26,end[1]-26,52)+'</g>';
  }
  return s;
 }
