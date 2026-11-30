@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),{withGame}=require('./economy-fixture
   if(step===4||step===6||step===7||step===16){
    const file=step===16?'waykeeper-answer.wav':'stop-soft.wav';
    if(reducedMotion==='no-preference'){assert.equal(await count(file,step),0,'arrival must not play before flight ends');if(step===4){await page.setViewportSize({width:412,height:844});await page.waitForTimeout(120);await page.setViewportSize({width:390,height:844})}}
-   await page.waitForFunction(([f,n])=>soundTrace.some(e=>e.file===f&&e.step===n),[file,step],{timeout:6000});
+   try{await page.waitForFunction(([f,n])=>soundTrace.some(e=>e.file===f&&e.step===n),[file,step],{timeout:6000})}catch(e){console.error('arrival diagnostic',reducedMotion,step,await page.evaluate(()=>({trace:soundTrace,arrived:document.querySelector('.cin-opening-continuous')?.dataset.flightArrived,animations:document.querySelector('.cin-opening-continuous')?.getAnimations({subtree:true}).map(a=>({state:a.playState,time:a.currentTime}))})));throw e}
    assert.equal(await count(file,step),1,'one arrival per flight');
    if(reducedMotion==='no-preference'&&step!==16)assert.equal(await count('screen-swipe.wav',step),1,'one departure per flight');
   }

@@ -203,13 +203,13 @@ function travel(root,selector,pathSelector,duration,startAt=0){
  const el=root.querySelector(selector),path=root.querySelector(pathSelector);if(!el||!path||!path.getTotalLength())return;
  el.getAnimations().forEach(a=>a.cancel());
  const step=Number(root.dataset.step),isCurrent=()=>root.isConnected&&Number(root.dataset.step)===step;
- if(effectiveReduced()){const p=path.getPointAtLength(path.getTotalLength());setPoint(el,p);window.LatchlingsSFX?.openingTravel(step,[4,6,7,16].includes(step)?'arrival':'start');return}
+ if(effectiveReduced()){const p=path.getPointAtLength(path.getTotalLength());setPoint(el,p);root.dataset.flightArrived=String(step);window.LatchlingsSFX?.openingTravel(step,[4,6,7,16].includes(step)?'arrival':'start');return}
  const from=Math.max(0,Math.min(.995,startAt)),frames=[],length=path.getTotalLength(),count=Math.max(2,Math.ceil((1-from)*20));
  for(let i=0;i<=count;i++){const t=from+(1-from)*i/count,p=path.getPointAtLength(length*t);frames.push({left:p.x+'px',top:p.y+'px'})}
  if(from>0){const start=path.getPointAtLength(length*from);el.style.left=start.x+'px';el.style.top=start.y+'px'}
  const animation=el.animate(frames,{duration:Math.max(16,duration),easing:'cubic-bezier(.35,.05,.2,1)',fill:'forwards'});
  window.LatchlingsSFX?.openingTravel(step,'start');
- animation.finished.then(()=>{if(isCurrent())window.LatchlingsSFX?.openingTravel(step,'arrival')}).catch(()=>{});
+ animation.finished.then(()=>{if(isCurrent()){root.dataset.flightArrived=String(step);window.LatchlingsSFX?.openingTravel(step,'arrival')}}).catch(()=>{});
 }
 function syncGeometry(root){
  const camera=root.querySelector('.opening-world-camera'),map=root.querySelector('.opening-route-map');if(!camera||!map||root.dataset.homeReady!=='true')return false;
@@ -261,20 +261,21 @@ function syncGeometry(root){
  if(flight){
   const progress=nearestPathProgress(root,flight.spec.path,flight.point);
   if(progress!==null){const point=pathPoint(root,flight.spec.path,progress);setPoint(flight.el,point);travel(root,flight.spec.selector,flight.spec.path,flight.remainingDuration,progress)}
- }
+ }else if(root.dataset.flightArrived===String(step)&&STEP_TRAVEL[step]){const spec=STEP_TRAVEL[step];setPoint(root.querySelector(spec.selector),pathPoint(root,spec.path,1))}
  return true;
 }
 function focusResident(root,name){const frame=root.querySelector('.opening-home-reference'),api=frame?.contentWindow?.LatchlingsCinematicHome;if(!api)return;api.clearFocus();if(name)api.focusResident(name)}
 function applyStep(root,step,previous,fromReady=false){
+ if(previous!==step)delete root.dataset.flightArrived;
  root.dataset.step=String(step);root.dataset.storyAction=ACTIONS[step-1]||ACTIONS[ACTIONS.length-1];
  root.dataset.camera=step<=2?'wide':step===12?'network':step>=18?'puzzle':'home';
  focusResident(root,RESIDENT_FOCUS[step]||'');root.querySelector('.opening-home-reference')?.contentWindow?.LatchlingsModeledHome?.setBeat(step);
  if(!syncGeometry(root))return;
  const basket=root.querySelector('[data-opening-mover="basket"]'),water=root.querySelector('[data-opening-mover="water"]'),play=root.querySelector('[data-opening-mover="play"]');
  if(step===2&&((previous!==2)||fromReady))travel(root,'.opening-route-cargo','#opening-route-working',1300);
- if(step===4&&((previous!==4)||fromReady))travel(root,'[data-opening-mover="basket"]','#opening-route-basket',1250);else if(step>=5)setPoint(basket,moverPoint(root,'basket'));else setPoint(basket,sourcePoint(root,'basket'));
- if(step===6&&((previous!==6)||fromReady))travel(root,'[data-opening-mover="water"]','#opening-route-water',1000);else if(step>=6)setPoint(water,moverPoint(root,'water'));else setPoint(water,sourcePoint(root,'water'));
- if(step===7&&((previous!==7)||fromReady))travel(root,'[data-opening-mover="play"]','#opening-route-play',900);else if(step>=7)setPoint(play,moverPoint(root,'play'));else setPoint(play,sourcePoint(root,'play'));
+ if(step===4){if((previous!==4)||fromReady)travel(root,'[data-opening-mover="basket"]','#opening-route-basket',1250)}else if(step>=5)setPoint(basket,moverPoint(root,'basket'));else setPoint(basket,sourcePoint(root,'basket'));
+ if(step===6){if((previous!==6)||fromReady)travel(root,'[data-opening-mover="water"]','#opening-route-water',1000)}else if(step>=6)setPoint(water,moverPoint(root,'water'));else setPoint(water,sourcePoint(root,'water'));
+ if(step===7){if((previous!==7)||fromReady)travel(root,'[data-opening-mover="play"]','#opening-route-play',900)}else if(step>=7)setPoint(play,moverPoint(root,'play'));else setPoint(play,sourcePoint(root,'play'));
  if(step===15&&((previous!==15)||fromReady))travel(root,'.signal-out','#opening-route-call',1050);
  if(step===16&&((previous!==16)||fromReady))travel(root,'.signal-in','#opening-route-answer',850);
 }
