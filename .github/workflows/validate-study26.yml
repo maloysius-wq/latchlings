@@ -2,7 +2,7 @@ name: Validate expressive sprites and instant slide audio
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['assets/sfx/move-*','sfx400.js','art-v2-board.js','style400-idle-motion.css','game400-b.js','tests/study26-tactile.browser.cjs','.github/workflows/validate-study26.yml']
+    paths: ['assets/sfx/move-*','sfx400.js','art-v2-board.js','style400-idle-motion.css','game400-b.js','game400-a.js','style400-atlas-progression.css','tests/study26-tactile.browser.cjs','.github/workflows/validate-study26.yml']
   workflow_dispatch:
 permissions:
   contents: read

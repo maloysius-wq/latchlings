@@ -81,6 +81,16 @@ jobs:
                   }
                 }
               }
+              if(await page.evaluate(()=>typeof LatchlingsSFX.moveStatus==='function')){
+                await page.waitForFunction(()=>LatchlingsSFX.moveStatus().decoded.length===3);
+                const atlas=await page.evaluate(async()=>{closeModal();screen('levels');chapterView=1;rangeView=0;renderChapter();const t=atlasTraveler(1,[30,40],[50,50],0,0,1000);const img=t.querySelector('.atlas-guide-modeled img');await img.decode();return {src:img.getAttribute('src'),width:img.naturalWidth}});
+                assert.equal(atlas.src,'art-v2/board-lavender-club-curious.webp');assert(atlas.width>0);
+                await page.emulateMedia({reducedMotion:'no-preference'});await startPuzzle(page,20);
+                await page.waitForFunction(()=>document.querySelector('.latchling.selected')?.dataset.blinkReady==='true');
+                const blink=await page.evaluate(()=>{const el=document.querySelector('.latchling.selected'),a=el.getAnimations().find(a=>a.animationName==='latchlingArtBlink');a.pause();const d=a.effect.getTiming().duration,delay=a.effect.getTiming().delay;a.currentTime=delay+d;const before=getComputedStyle(el).backgroundImage;a.currentTime=delay+d*1.47;const after=getComputedStyle(el).backgroundImage;a.play();return before!==after});
+                assert(blink,'public blink frame');
+                await page.emulateMedia({reducedMotion:'reduce'});
+              }
               await page.evaluate(()=>LatchlingsSFX.setEnabled(false));
               assert((await page.evaluate(()=>LatchlingsAmbience.status())).voices.every(v=>v.paused&&v.gain===0));
               await page.evaluate(()=>LatchlingsMusic.setEnabled(false));

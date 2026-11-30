@@ -18,3 +18,9 @@
 @keyframes atlasLandmarkRing{0%{opacity:0;scale:.72}35%{opacity:1}100%{opacity:0;scale:1.28}}
 html[data-motion="reduced"] .atlas-node.reward-working .atlas-prop{animation:none!important;filter:drop-shadow(0 0 8px #fff3a4) drop-shadow(0 0 12px var(--atlas-accent))}
 html[data-motion="reduced"] .atlas-node.reward-working .atlas-island:after{animation:none!important;opacity:.85;scale:1}
+
+/* Study 26: the atlas traveler uses the same baked-crest sprite as the board. */
+#levels .atlas-travel-token:has(.atlas-guide-modeled){filter:none}
+#levels .atlas-guide.atlas-guide-modeled{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;overflow:visible;pointer-events:none}
+#levels .atlas-guide-modeled img{position:absolute;left:50%;bottom:0;width:146%;height:146%;max-width:none;object-fit:contain;object-position:50% 100%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #263b3455)}
+html[data-motion="reduced"] #levels .atlas-guide-modeled{animation:none!important}

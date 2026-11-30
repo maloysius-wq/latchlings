@@ -26,5 +26,11 @@ for(const f of report.files){
  await page.waitForFunction(()=>!animating);assert.equal((await readWallet(page)).coins,before.coins+30);
  await page.evaluate(()=>LatchlingsPrefs.set('motion','reduced'));await startPuzzle(page,20);
  assert.equal(await page.locator('.latchling.selected').evaluate(e=>getComputedStyle(e).animationName),'none');
+ await page.evaluate(()=>{LatchlingsPrefs.set('motion','system');closeModal();screen('levels');chapterView=1;rangeView=0;renderChapter()});
+ for(let ch=1;ch<=8;ch++){
+  const actual=await page.evaluate(async ch=>{const map=document.getElementById('levelGrid');map.querySelectorAll('.atlas-travel-token').forEach(e=>e.remove());chapterView=ch;rangeView=0;renderChapter();const token=atlasTraveler(ch,[30,45],[55,55],0,0,2000);const guide=token.querySelector('.atlas-guide'),img=guide.querySelector('img');await img.decode();const c=STORY.cast[(ch-1)%STORY.cast.length],expected='board-'+c.color+'-'+c.suit+'-'+c.visual.expr;return {key:guide.dataset.artKey,expected,src:img.getAttribute('src'),width:img.naturalWidth,background:getComputedStyle(guide).backgroundImage,shadow:getComputedStyle(guide).boxShadow,legacy:guide.querySelectorAll('.atlas-guide-eyes,.atlas-guide-suit,.atlas-guide-mouth').length,travel:token.getAnimations().length}},ch);
+  assert.equal(actual.key,actual.expected);assert.equal(actual.src,'art-v2/'+actual.key+'.webp');assert(actual.width>0&&actual.travel>0);assert.equal(actual.background,'none');assert.equal(actual.shadow,'none');assert.equal(actual.legacy,0);
+ }
+ console.log('PASS atlas traveler uses the current modeled crest sprite across all eight chapters');
  console.log('PASS sample-trimmed WAVs, decoded buffer start, visible blink and breath, stable hitbox, slide and capture effects, reward and reduced motion');
 },{reducedMotion:'no-preference'}))().catch(e=>{console.error(e);process.exitCode=1});

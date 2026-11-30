@@ -287,7 +287,14 @@ const ATLAS_CURVE_PROFILES=[
 function atlasRouteSpec(ch,range){const idx=(ch-1)*5+range,patternIndex=ATLAS_ROUTE_PLAN[ch-1][range],pattern=ATLAS_ROUTE_PATTERNS[patternIndex],mirror=ch>=5,curve=(idx*3+range*2)%ATLAS_CURVE_PROFILES.length,drift=((idx*7)%5)-2,shear=((((idx*11)%7)-3)*.48);return {pattern,mirror,curve,drift,shear,name:`${pattern.name}${mirror?'-mirrored':''}`}}
 function atlasLayout(ch,range){const spec=atlasRouteSpec(ch,range);return spec.pattern.points.map(([x,y],i)=>{let px=spec.mirror?100-x:x;px+=spec.drift+spec.shear*((52-y)/32)+(((i+ch+range)%4)-1.5)*.34;const py=y+((((i*3+ch*2+range)%5)-2)*.28);return [Math.max(16,Math.min(84,+px.toFixed(2))),Math.max(19,Math.min(85,+py.toFixed(2)))]})}
 function atlasCurve(a,b,i,profile=0){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.max(1,Math.hypot(dx,dy)),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,bend=ATLAS_CURVE_PROFILES[profile][i%9],cx=mx+(-dy/len)*bend,cy=my+(dx/len)*bend;return `M ${a[0]} ${a[1]} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${b[0]} ${b[1]}`}
-function atlasGuideHtml(chapter){if(!STORY||!STORY.cast?.length)return'';const c=STORY.cast[(chapter-1)%STORY.cast.length],color=c.color||'blue';return `<span class="atlas-guide" aria-hidden="true" style="--guide-light:${LIGHT[color]};--guide-color:${COLORS[color]};--guide-dark:${DARK[color]}"><span class="atlas-guide-suit">${suitSvg(c.suit)}</span><span class="atlas-guide-eyes"><i></i><i></i></span><i class="atlas-guide-mouth"></i></span>`}
+function atlasGuideHtml(chapter){
+ if(!STORY||!STORY.cast?.length)return '';
+ const c=STORY.cast[(chapter-1)%STORY.cast.length],color=c.color||'blue',expr=c.visual?.expr||'happy';
+ const assets=window.LatchlingsArtV2Pack?.assets,key='board-'+color+'-'+c.suit+'-'+expr,src=assets?.[key];
+ // Match the gameplay sprite and its baked crest, without reintroducing a second badge.
+ if(src&&/^art-v2\/[a-z0-9-]+\.webp$/.test(src))return `<span class="atlas-guide atlas-guide-modeled" aria-hidden="true" data-art-key="${key}"><img src="${src}" alt="" draggable="false"></span>`;
+ return `<span class="atlas-guide" aria-hidden="true" style="--guide-light:${LIGHT[color]};--guide-color:${COLORS[color]};--guide-dark:${DARK[color]}"><span class="atlas-guide-suit">${suitSvg(c.suit)}</span><span class="atlas-guide-eyes"><i></i><i></i></span><i class="atlas-guide-mouth"></i></span>`;
+}
 function atlasRewardChapter(L){return Math.max(1,Math.min(8,Math.ceil(L/50)))}
 function atlasRewardRange(L){return Math.max(0,Math.min(4,Math.floor(((L-1)%50)/10)))}
 function clearAtlasRewardTimers(){atlasRewardTimers.forEach(clearTimeout);atlasRewardTimers=[]}
