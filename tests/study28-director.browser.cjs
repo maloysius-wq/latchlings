@@ -10,7 +10,14 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
    let missVector;
    for(let i=0;i<ids.length;i++){
     await page.waitForFunction(id=>document.querySelector('#cinematicOverlay').dataset.directedShot===id,ids[i]);
+    let initialDrift;
+    if(i===0&&config.reducedMotion==='no-preference')initialDrift=await page.locator('#od-drifting-home').getAttribute('transform');
     await page.waitForFunction(()=>document.querySelector('.od-scene').dataset.settled==='true',null,{timeout:10000});
+    if(i===0){
+     const landing=await page.locator('.od-scene').evaluate(scene=>{const q=s=>scene.querySelector(s),xy=e=>{const p=new DOMPoint(0,0).matrixTransform(e.getCTM());return [p.x,p.y]},porch=q('#od-world-porch'),target=new DOMPoint(Number(porch.getAttribute('cx')),Number(porch.getAttribute('cy'))).matrixTransform(porch.getCTM()),flight=q('#od-flight-path'),end=flight.getPointAtLength(flight.getTotalLength()).matrixTransform(flight.getCTM());return {target:[target.x,target.y],end:[end.x,end.y],mover:xy(q('#od-mover')),drift:q('#od-drifting-home').getAttribute('transform')};});
+     for(const point of [landing.end,landing.mover])point.forEach((v,j)=>assert(Math.abs(v-landing.target[j])<.1,'successful route must track actual moving porch'));
+     if(initialDrift)assert.notEqual(initialDrift,landing.drift,'ordinary island drift must be visible in normal motion');
+    }
     const state=await page.evaluate(async()=>{
      const q=s=>document.querySelector(s),rect=s=>q(s).getBoundingClientRect().toJSON(),scene=q('.od-scene'),imgs=[...scene.querySelectorAll('image')];
      const decoded=await Promise.all(imgs.map(async e=>{const img=new Image();img.src=e.getAttribute('href');await img.decode();return img.naturalWidth>0}));
