@@ -3,7 +3,7 @@ const {withGame,readWallet,assert}=require('./economy-fixture.cjs');
 const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'../test-artifacts/study28');fs.mkdirSync(out,{recursive:true});
 (async()=>{
  for(const config of [{viewport:{width:390,height:844},reducedMotion:'no-preference'},{viewport:{width:320,height:568},reducedMotion:'reduce'},{viewport:{width:430,height:932},reducedMotion:'reduce'},{viewport:{width:844,height:390},reducedMotion:'reduce'}]){
-  await withGame(async({page})=>{
+  await withGame(async({page,context,url})=>{
    const errors=[];page.on('pageerror',e=>errors.push(e.message));const before=await readWallet(page);
    await page.evaluate(()=>LatchlingsCinematics.show('opening',{directed:true,markSeen:false}));
    const ids=['world','breakfast','water','shortcut','clue','call','answer','model','demo','home'];
@@ -32,6 +32,33 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
     assert.equal(await page.evaluate(()=>LatchlingsSFX.mixStatus().story),0,'live motion preference must retire ongoing cinematic audio');
     await page.locator('#cinematicSkip').click();
     await page.emulateMedia({reducedMotion:'no-preference'});
+   }
+   if(config.viewport.width===320||config.viewport.width===390){
+    const desktop=config.viewport.width===390?await context.newPage():null;
+    let target=page;
+    if(desktop){
+     await desktop.setViewportSize({width:1440,height:1000});await desktop.goto(url+'/');
+     const host=desktop.locator('#phoneGameFrame');await host.waitFor({state:'attached'});
+     target=await (await host.elementHandle()).contentFrame();
+     await target.waitForFunction(()=>window.LatchlingsCinematics&&window.LatchlingsEconomy&&typeof LatchlingsPrefs!=='undefined');
+     await target.evaluate(()=>LatchlingsEconomy.ready);
+     assert.deepEqual(await target.evaluate(()=>[innerWidth,innerHeight]),[390,844]);
+    }
+    const prior=await readWallet(target);
+    await target.evaluate(()=>{LatchlingsPrefs.set('textSize','large');LatchlingsPrefs.set('motion','reduced');LatchlingsCinematics.show('opening',{directed:true,markSeen:false});});
+    for(const id of ids){
+     await target.waitForFunction(id=>document.querySelector('#cinematicOverlay').dataset.directedShot===id,id);
+     await target.waitForFunction(()=>document.querySelector('.od-scene')?.dataset.settled==='true',null,{timeout:10000});
+     const g=await target.evaluate(()=>{const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect().toJSON(),copy=q('.cinematic-copy');return{stage:b('#cinematicStage'),copy:b('.cinematic-copy'),next:b('#cinematicNext'),skip:b('#cinematicSkip'),font:parseFloat(getComputedStyle(q('.od-copy')).fontSize),scroll:copy.scrollHeight,client:copy.clientHeight,w:innerWidth,h:innerHeight}});
+     assert(g.font>=18,JSON.stringify(g));
+     assert(g.stage.height>=190&&g.copy.top>=g.stage.bottom-1,JSON.stringify(g));
+     for(const b of [g.next,g.skip])assert(b.height>=44&&b.width>=44&&b.left>=-1&&b.right<=g.w+1&&b.bottom<=g.h+1,JSON.stringify(g));
+     assert(g.scroll<=g.client+2,'Large Text copy must fit without hidden narrative '+JSON.stringify(g));
+     await (desktop||page).screenshot({path:path.join(out,(desktop?'desktop-preview':'320x568')+'-large-'+id+'.png')});
+     await target.locator('#cinematicNext').click();
+    }
+    const after=await readWallet(target);assert.equal(after.coins,prior.coins);assert.equal(after.energy,prior.energy);assert.deepEqual(after.attempt,prior.attempt);assert.deepEqual(after.receipts,prior.receipts);
+    if(desktop)await desktop.close();
    }
    assert.deepEqual(errors,[]);
   },config);
