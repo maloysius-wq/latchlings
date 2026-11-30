@@ -1,0 +1,16 @@
+/* Native SVG gameplay scenery; all gameplay geometry and tile art remain unchanged. */
+#app.theme-ch1{--vector-world:url("vector-worlds/sunpetal-meadows.svg?v=24");--vector-wide:url("vector-worlds/sunpetal-meadows-wide.svg?v=24");--vector-ground:#719a62}
+#app.theme-ch2{--vector-world:url("vector-worlds/lanternwood-grove.svg?v=24");--vector-wide:url("vector-worlds/lanternwood-grove-wide.svg?v=24");--vector-ground:#345849}
+#app.theme-ch3{--vector-world:url("vector-worlds/lodestone-caverns.svg?v=24");--vector-wide:url("vector-worlds/lodestone-caverns-wide.svg?v=24");--vector-ground:#283e56}
+#app.theme-ch4{--vector-world:url("vector-worlds/masquerade-keep.svg?v=24");--vector-wide:url("vector-worlds/masquerade-keep-wide.svg?v=24");--vector-ground:#a18a97}
+#app.theme-ch5{--vector-world:url("vector-worlds/prism-gardens.svg?v=24");--vector-wide:url("vector-worlds/prism-gardens-wide.svg?v=24");--vector-ground:#71a9a0}
+#app.theme-ch6{--vector-world:url("vector-worlds/copperline-junction.svg?v=24");--vector-wide:url("vector-worlds/copperline-junction-wide.svg?v=24");--vector-ground:#98715b}
+#app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry.svg?v=24");--vector-wide:url("vector-worlds/stormswitch-foundry-wide.svg?v=24");--vector-ground:#3e5c6c}
+#app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown.svg?v=24");--vector-wide:url("vector-worlds/aurora-crown-wide.svg?v=24");--vector-ground:#34556b}
+body[data-screen="game"] #app:before,body[data-screen="game"] #app:after{content:none!important}
+body[data-screen="game"] #chapterMaterialBackdrop{display:none!important}
+body[data-screen="game"] #app{background:var(--vector-ground,#789c78)!important}
+#game.screen{background:var(--vector-ground,#789c78) var(--vector-world) center center/100% 100% no-repeat!important}
+#game.screen .regional-board-vista,#game.screen .theme-flourish,#game.screen .level-props{display:none!important}
+#game.screen .game-top{background-image:linear-gradient(135deg,#fff9eb,#f0e0c3)!important;background-size:100% 100%!important}
+@media(orientation:landscape) and (max-height:520px){#game.screen{background-image:var(--vector-wide)!important}}

@@ -1,0 +1,26 @@
+name: Validate vector chapter worlds
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['vector-worlds/**','style400-vector-worlds.css','index.html','tests/study24-vector.browser.cjs','.github/workflows/validate-study24.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vector:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study24-vector.browser.cjs
+      - run: node tests/study23-static.browser.cjs
+      - run: node tests/active-art-release.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vector-gameplay-captures
+          path: test-artifacts/study24/
