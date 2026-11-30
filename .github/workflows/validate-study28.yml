@@ -2,7 +2,7 @@ name: Validate opening director candidate
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['opening-director400.js','style400-opening-director.css','cinematics400.js','cinematic-dialogue400.js','tests/study28-director.browser.cjs','.github/workflows/validate-study28.yml']
+    paths: ['index.html','opening-director400.js','style400-opening-director.css','cinematics400.js','cinematic-dialogue400.js','tests/study28-director.browser.cjs','.github/workflows/validate-study28.yml']
   workflow_dispatch:
 permissions:
   contents: read
