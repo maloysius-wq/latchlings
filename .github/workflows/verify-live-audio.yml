@@ -21,25 +21,25 @@ jobs:
           base = 'https://maloysius-wq.github.io/latchlings/'
           prefixes = ('assets/', 'title-island-concepts/', 'opening-art/', 'cinematic-art/', 'regional-art/', 'art-v2/', 'vector-worlds/')
           files = [p for p in subprocess.check_output(['git','ls-files'],text=True).splitlines() if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))]
-          def check(p):
+          def check(p, attempt=0):
               try:
-                  url = base + urllib.parse.quote(p) + '?verify=' + '${{ github.sha }}'
+                  url = base + urllib.parse.quote(p) + '?verify=' + '${{ github.sha }}' + '&attempt=' + str(attempt)
                   with urllib.request.urlopen(url, timeout=20) as response:
                       return response.read() == pathlib.Path(p).read_bytes()
               except Exception:
                   return False
           for attempt in range(40):
-              if all(check(p) for p in ('index.html','ambience400.js','sfx400.js','assets/sfx/waykeeper-answer.wav')):
+              if all(check(p, attempt) for p in ('index.html','ambience400.js','sfx400.js','assets/sfx/waykeeper-answer.wav')):
                   break
               time.sleep(15)
           else:
               raise SystemExit('Timed out waiting for exact release')
           with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
               bad = [p for p, ok in zip(files, pool.map(check, files)) if not ok]
-          for retry in range(4):
-              if not bad: break
-              time.sleep(8)
-              bad = [p for p, ok in zip(bad, pool.map(check, bad)) if not ok]
+              for retry in range(4):
+                  if not bad: break
+                  time.sleep(8)
+                  bad = [p for p, ok in zip(bad, pool.map(lambda p: check(p, 40 + retry), bad)) if not ok]
           assert not bad, bad
           print('PASS public exact bytes:', len(files))
           PY
