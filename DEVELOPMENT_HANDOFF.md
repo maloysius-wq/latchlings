@@ -6,6 +6,8 @@ For repository work, GitHub is the canonical path. If GitHub repository function
 
 ## Current state — 2026-11-30
 
+**Study 28 release verification / package gate PARTIAL.** Study 27 public art `46503195618` and audio `46503195530` retries PASS after Pages deployment; earlier director full regression `46506429571` PASS. Sunpetal preview run `46508802555` failed because `tests/production-art.browser.cjs` still required the superseded `oak-frame.webp`. Updated its assertion to require continuous oak SVG, 100% 100% sizing and no-repeat while retaining all object, stone tile and touch target assertions. This is a test-contract repair, not a runtime change. Reverify the exact candidate and package; the latest director and full regression gates remain outstanding. Queue policy and cleanup work are already present; do not launch duplicate runs.
+
 ### Site-first delivery policy — player instruction 2026-11-30
 
 The player explicitly requests implementation on the existing live site, not downloadable builds. For approved implementation work, develop and test as needed on the review branch, then publish verified changes to the existing GitHub Pages site and verify the live runtime. Player review is on the site; do not require ZIP downloads, local launchers, or separate listening approval before publishing software-verified audio. Preserve saves, campaign, controls, economy, and rollback references. Do not bypass failed software checks. Older review-only/download/authorization statements below are historical and superseded by this instruction for approved work.
