@@ -19,7 +19,7 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let root=null,index=0,raf=0,epoch=0,movePlaying=false;
 const reduce=()=>window.LatchlingsPrefs?.reducedMotion?.()||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pic=(src,x,y,w,h,extra='')=>'<image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+extra+'/>';
-const label=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" class="od-label" text-anchor="middle" '+extra+'>'+escape(s)+'</text>';
+const label=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+(extra||'class="od-label"')+' text-anchor="middle">'+escape(s)+'</text>';
 const line=(d,extra='')=>'<path d="'+d+'" class="od-route" '+extra+'/>';
 const marker=(x,y,kind='target')=>'<circle cx="'+x+'" cy="'+y+'" r="18" class="od-'+kind+'"/>';
 const tag=(x,y,s,w=150)=>'<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-17" width="'+w+'" height="32" rx="12" fill="#fff4d9" stroke="#b9a47a"/>'+label(0,5,s)+'</g>';
@@ -59,7 +59,7 @@ function clue(){
 }
 function call(){
  return sky+home(-200,-160,790)+'<ellipse cx="200" cy="295" rx="165" ry="57" fill="#b1bd8c"/><ellipse cx="225" cy="307" rx="95" ry="17" fill="#536f46" opacity=".25"/>'+
- resident('pippa','anticipate',18,153,160)+sprite('call',157,140,216)+tag(232,351,'Waykeeper call',190);
+ resident('pippa','anticipate',18,153,160)+'<g id="od-call-prop">'+sprite('call',157,140,216)+'</g>'+tag(232,351,'Waykeeper call',190);
 }
 function answer(){
  return sky+home(-38,-10,224)+'<path d="M0 290 Q145 245 400 275V400H0Z" fill="#a7bf9c"/>'+line('M114 130 Q242 57 282 250','id="od-flight-path"')+
@@ -90,18 +90,21 @@ function board(demo){
  return {body:s,route:{start:[sx,sy],end:[ex,ey],path:result.path.map(center),length:result.path.length}};
 }
 function finalHome(){
- return sky+home(7,-12,388)+resident('bramble','idle',69,227,98)+resident('pippa','idle',205,220,99)+tag(200,363,'Little Home',154);
+ return sky+home(7,-12,388)+'<g id="od-final-residents">'+resident('bramble','idle',69,227,98)+resident('pippa','idle',205,220,99)+'</g>'+tag(200,363,'Little Home',154);
 }
-function stop(){epoch++;cancelAnimationFrame(raf);raf=0;if(movePlaying){window.LatchlingsSFX?.endMove('edge',false);movePlaying=false}window.LatchlingsSFX?.endStory();}
+function stop(){epoch++;cancelAnimationFrame(raf);raf=0;if(movePlaying){window.LatchlingsSFX?.cancelMoveSound?.();movePlaying=false}window.LatchlingsSFX?.endStory();}
 const smooth=t=>t*t*(3-2*t);
 function timeline(shot,route){
  const scene=root.querySelector('.od-scene'),flight=scene.querySelector('#od-flight-path'),mover=scene.querySelector('#od-mover'),detail=scene.querySelector('#od-miss-detail'),rows=[...scene.querySelectorAll('.od-clue-row')],piece=scene.querySelector('#od-demo-piece'),id=++epoch,start=performance.now();let launched=false,arrived=false;
  function draw(ms,quiet=false){
   if(flight&&mover){
    const t=Math.max(0,Math.min(1,(ms-650)/1550)),pt=flight.getPointAtLength(flight.getTotalLength()*smooth(t));mover.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
-   if(!quiet&&t>0&&!launched){launched=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'launch')}
+   if(!quiet&&t>0&&!launched){launched=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'start')}
    if(t===1){if(detail)detail.setAttribute('opacity','1');if(!quiet&&!arrived){arrived=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'arrival')}}
   }
+  const callProp=scene.querySelector('#od-call-prop'),finalResidents=scene.querySelector('#od-final-residents');
+  if(callProp){const t=Math.max(0,Math.min(1,(ms-400)/650));callProp.setAttribute('transform','translate(0 '+(-8*Math.sin(Math.PI*t))+')')}
+  if(finalResidents){const t=Math.max(0,Math.min(1,(ms-550)/800));finalResidents.setAttribute('transform','translate(0 '+(-4*Math.sin(Math.PI*t))+')')}
   rows.forEach((r,i)=>r.setAttribute('opacity',String(Math.max(.12,Math.min(1,(ms-450-i*650)/300)))));
   if(shot.id==='demo'&&piece&&route){
    const t=Math.max(0,Math.min(1,(ms-1050)/750)),points=[route.start,...route.path],pos=t*(points.length-1),i=Math.min(points.length-2,Math.floor(pos)),p=points[i],q=points[i+1],k=pos-i;
@@ -113,7 +116,7 @@ function timeline(shot,route){
  }
  if(reduce()){draw(shot.duration,true);return}
  draw(0);
- const tick=now=>{if(id!==epoch||!root)return;if(reduce()){draw(shot.duration,true);if(movePlaying){window.LatchlingsSFX?.endMove('nest',true);movePlaying=false}return}const ms=Math.min(shot.duration,now-start);draw(ms);if(ms<shot.duration)raf=requestAnimationFrame(tick);};
+ const tick=now=>{if(id!==epoch||!root)return;if(reduce()){draw(shot.duration,true);if(movePlaying){window.LatchlingsSFX?.cancelMoveSound?.();movePlaying=false}return}const ms=Math.min(shot.duration,now-start);draw(ms);if(ms<shot.duration)raf=requestAnimationFrame(tick);};
  raf=requestAnimationFrame(tick);
 }
 function render(){

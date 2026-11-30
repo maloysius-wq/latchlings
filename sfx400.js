@@ -309,6 +309,7 @@
     moveStatus:()=>({decoded:[...moveBuffers.keys()],media:[...moveMedia].map(([kind,a])=>({kind,ready:a.readyState||0})),context:moveContext?.state||null,errors:[...moveLoadErrors],last:lastMoveStart}),
     scheduleRouteEvents,
     endMove,
+    cancelMoveSound:()=>{stopMove();clearRouteTimers()},
     levelClear: () => play('levelClear', 280),
     levelLose: () => play('levelLose', 115),
     campaignComplete: () => play('campaignComplete'),
