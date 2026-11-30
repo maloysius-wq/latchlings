@@ -1,10 +1,33 @@
-/* Independent sprite breathing: never animate the button transform or bounds. */
+/* Animate sprite pixels, not the interactive button bounds. */
 @property --idle-art-x{syntax:"<percentage>";inherits:false;initial-value:0%}
 @property --idle-art-y{syntax:"<percentage>";inherits:false;initial-value:0%}
 @property --idle-art-bob{syntax:"<percentage>";inherits:false;initial-value:0%}
-@keyframes latchlingArtBreath{0%,100%{--idle-art-x:0%;--idle-art-y:0%;--idle-art-bob:0%}50%{--idle-art-x:-.8%;--idle-art-y:1.7%;--idle-art-bob:2.2%}}
+@keyframes latchlingArtBreath{
+ 0%,100%{--idle-art-x:0%;--idle-art-y:0%;--idle-art-bob:0%}
+ 42%{--idle-art-x:-5%;--idle-art-y:11%;--idle-art-bob:12%}
+ 70%{--idle-art-x:4%;--idle-art-y:-3%;--idle-art-bob:-4%}
+}
+@keyframes latchlingArtBlink{
+ 0%,45%,50%,100%{--sprite-frame:var(--art-v2-image)}
+ 46%,49%{--sprite-frame:var(--blink-frame,var(--art-v2-image))}
+}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-motion="reduced"]) #game.screen.active .latchling[data-art-v2]:not(.selected):not(.hint-focus):not(.shake){
-  animation:latchlingArtBreath 4.6s ease-in-out infinite;animation-delay:var(--idle-delay,0s);
+ html:not([data-motion="reduced"]) #game.screen.active .latchling[data-art-v2]:not(.slide-active):not(.hint-focus):not(.shake){
+  animation:latchlingArtBreath 3.3s ease-in-out infinite,latchlingArtBlink var(--blink-duration,4.8s) steps(1,end) infinite;
+  animation-delay:var(--idle-delay,0s),var(--blink-delay,0s);
  }
 }
+#game .slide-impact{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
+#game .slide-impact i{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;background:#f9e4b6;box-shadow:0 0 0 1px #735d4838;animation:slideDust .22s ease-out both}
+#game .slide-impact.capture i{background:#f9d17f;width:6px;height:6px}
+#game .slide-impact.turn i{background:#e8f3db;width:4px;height:4px}
+#game .slide-impact.switch i{background:#f3c67d}
+#game .slide-impact::after{content:"";position:absolute;left:-10px;top:-10px;width:20px;height:20px;border:2px solid #ffedc7b0;border-radius:50%;animation:slideRing .24s ease-out both}
+#game .slide-impact:not(.capture):not(.anchor):not(.switch):not(.turn)::after{display:none}
+@keyframes slideDust{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+@keyframes slideRing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+#game .motion-glow{height:7px;box-shadow:0 0 5px #fff1c28c;background:linear-gradient(90deg,transparent,#f6e7b67a,#fff4d7e0)}
+@media(prefers-reduced-motion:reduce){#game .slide-impact{display:none!important}}
+html[data-motion="reduced"] #game .slide-impact{display:none!important}
+
+#game .slide-impact::after{animation-delay:var(--effect-delay,0ms)}

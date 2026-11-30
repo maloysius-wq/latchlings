@@ -39,6 +39,29 @@
   const poolIndices = new Map();
   const routeTimers = new Set();
   let activeMove = null;
+  // Persistent media fallback + decoded PCM, prepared before the first slide.
+  const moveMedia=new Map(),moveBuffers=new Map(),moveLoadErrors=new Set();
+  let moveContext=null,moveReady=null,lastMoveStart=null;
+  function prepareMoveAudio(){
+    if(moveReady)return moveReady;
+    for(const [kind,[file,volume]] of Object.entries(MOVE_DEFS)){
+      const media=makeAudio(file,volume);
+      if(typeof HTMLMediaElement!=='undefined'&&media instanceof HTMLMediaElement){media.src=BASE+file+'?v=26';media.load()}
+      moveMedia.set(kind,media);
+    }
+    const native=[...moveMedia.values()].every(a=>typeof HTMLMediaElement!=='undefined'&&a instanceof HTMLMediaElement);
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!native||!C)return moveReady=Promise.resolve();
+    try{moveContext=new C()}catch(_){return moveReady=Promise.resolve()}
+    moveReady=Promise.all(Object.entries(MOVE_DEFS).map(async([kind,[file]])=>{
+      try{const r=await fetch(BASE+file+'?v=26');if(!r.ok)throw Error(file);moveBuffers.set(kind,await moveContext.decodeAudioData(await r.arrayBuffer()))}catch(_){moveLoadErrors.add(kind)}
+    }));
+    return moveReady;
+  }
+  function unlockMoveAudio(){if(!enabled)return;prepareMoveAudio();if(moveContext&&moveContext.state!=='running')moveContext.resume().catch(()=>{})}
+  document.addEventListener('pointerdown',unlockMoveAudio,{capture:true,passive:true});
+  document.addEventListener('keydown',unlockMoveAudio,{capture:true});
+
   let cinematicCue = null;
   let openingStep=null,openingPhases=new Set(),lastOpeningArrival=null;
   const playTokens=new WeakMap();
@@ -124,13 +147,20 @@
     clearRouteTimers();
     window.LatchlingsAmbience?.duck(Math.min(500,220+pathLength*24));
     stopMove(false);
-    const [file, volume] = MOVE_DEFS[moveKind(pathLength)];
-    const audio = makeAudio(file, volume);
-    activeMove = audio;
-    try {
-      const promise = audio.play();
-      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
-    } catch (_) {}
+    prepareMoveAudio();
+    const kind=moveKind(pathLength),[file,volume]=MOVE_DEFS[kind],gain=volume*SFX_OUTPUT_SCALE,buffer=moveBuffers.get(kind);
+    if(moveContext?.state==='running'&&buffer){
+      try{
+        const source=moveContext.createBufferSource(),amp=moveContext.createGain();
+        source.buffer=buffer;amp.gain.value=gain;source.connect(amp);amp.connect(moveContext.destination);
+        const voice={volume:gain,paused:false,pause(){if(this.paused)return;this.paused=true;try{source.stop()}catch(_){}},currentTime:0};
+        source.onended=()=>{voice.paused=true;source.disconnect();amp.disconnect();if(activeMove===voice)activeMove=null};
+        activeMove=voice;source.start(0);lastMoveStart={kind,backend:'buffer',at:performance.now(),duration:buffer.duration};return;
+      }catch(_){}
+    }
+    // Older browsers / a first gesture before decoding finishes: reuse preloaded media.
+    const audio=moveMedia.get(kind);if(!audio)return;activeMove=audio;
+    try{audio.currentTime=0;const promise=audio.play();lastMoveStart={kind,backend:'media',at:performance.now(),duration:audio.duration||null};if(promise?.catch)promise.catch(()=>{})}catch(_){}
   }
 
   function stopMove(reset = true) {
@@ -142,10 +172,11 @@
     activeMove = null;
   }
 
+  function slideDuration(pathLength){return Math.min(360,190+pathLength*22)}
   function scheduleRouteEvents(events, pathLength, reduced=false) {
     if (!enabled || document.hidden || !Array.isArray(events) || !events.length || !pathLength) return;
     if(reduced){const types=new Set(events.map(e=>e?.type));if(types.has('switch'))play('boardSwitch');if(types.has('turn'))play('turn');return}
-    const duration = Math.min(300, 145 + pathLength * 16);
+    const duration = slideDuration(pathLength);
     events.forEach(event => {
       if (!event || !event.step) return;
       const fraction = Math.max(0, Math.min(1, event.step / pathLength));
@@ -261,6 +292,7 @@
     if (document.hidden) stopEverything();
   });
 
+  prepareMoveAudio();
   window.LatchlingsSFX = {
     uiTap: () => play('uiTap'),
     uiBack: () => play('uiBack'),
@@ -272,6 +304,9 @@
     cycleLatchling: () => play('cycleLatchling'),
     invalidMove: () => play('invalid'),
     startMove,
+    slideDuration,
+    prepareMoveAudio,
+    moveStatus:()=>({decoded:[...moveBuffers.keys()],media:[...moveMedia].map(([kind,a])=>({kind,ready:a.readyState||0})),context:moveContext?.state||null,errors:[...moveLoadErrors],last:lastMoveStart}),
     scheduleRouteEvents,
     endMove,
     levelClear: () => play('levelClear', 280),

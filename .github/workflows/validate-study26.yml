@@ -1,0 +1,24 @@
+name: Validate expressive sprites and instant slide audio
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['assets/sfx/move-*','sfx400.js','art-v2-board.js','style400-idle-motion.css','game400-b.js','tests/study26-tactile.browser.cjs','.github/workflows/validate-study26.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tactile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study26-tactile.browser.cjs
+      - run: node tests/study25-motion.browser.cjs
+      - run: node tests/study18-tactile.browser.cjs
+      - run: node tests/study19-sync.browser.cjs
+      - run: node tests/active-art-release.browser.cjs
+      - run: node tests/economy-attempt.browser.cjs

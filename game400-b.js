@@ -84,7 +84,45 @@ function simulateState(lev,statePositions,stateMask,pi,d){
 }
 function simulate(pi,d){return simulateState(LEVELS[currentLevel-1],positions,doorMask,pi,d)}
 async function moveSelected(d){return window.LatchlingsEconomy.moveSelected(d)}
-function animateMove(el,from,res,n){return new Promise(resolve=>{if(effectiveReducedMotion()){if(window.LatchlingsSFX)window.LatchlingsSFX.endMove(res.reason,res.capture);resolve();return}if(!el){if(window.LatchlingsSFX)window.LatchlingsSFX.endMove(res.reason,res.capture);resolve();return}const layer=document.getElementById('pieceLayer'),rect=layer.getBoundingClientRect(),cell=rect.width/n;const make=(rc)=>({transform:`translate(${(rc[1]-from[1])*cell}px,${(rc[0]-from[0])*cell}px)`});const keyframes=[make(from)];let prevDir=null;for(let i=0;i<res.path.length;i++){const a=i?res.path[i-1]:from,b=res.path[i],dir=(b[0]-a[0])+','+(b[1]-a[1]);const next=i+1<res.path.length?res.path[i+1]:null,nextDir=next?(next[0]-b[0])+','+(next[1]-b[1]):dir;if(i===res.path.length-1||nextDir!==dir)keyframes.push(make(b));prevDir=dir}if(keyframes.length===1)keyframes.push(make([res.r,res.c]));const duration=Math.min(300,145+res.path.length*16);drawTrail(from,[res.r,res.c],n,res.path);const anim=el.animate(keyframes,{duration,easing:'cubic-bezier(.18,.78,.2,1.04)',fill:'forwards'});anim.onfinish=()=>{if(window.LatchlingsSFX)window.LatchlingsSFX.endMove(res.reason,res.capture);if(res.capture){el.animate([{transform:keyframes[keyframes.length-1].transform+' scale(1)'},{transform:keyframes[keyframes.length-1].transform+' scale(1.13)',offset:.45},{transform:keyframes[keyframes.length-1].transform+' scale(.15)',opacity:0}],{duration:190,easing:'ease-out',fill:'forwards'}).onfinish=resolve}else{el.animate([{transform:keyframes[keyframes.length-1].transform+' scale(1)'},{transform:keyframes[keyframes.length-1].transform+' scale(1.06)'},{transform:keyframes[keyframes.length-1].transform+' scale(1)'}],{duration:105,easing:'ease-out'}).onfinish=resolve}}})}
+// Decorative reaction on the actual route cell. Never changes state or intercepts input.
+function slideImpact(r,c,n,kind,dr=0,dc=0,delay=0){
+ if(effectiveReducedMotion())return;
+ const layer=document.getElementById('pieceLayer'),cell=layer.getBoundingClientRect().width/n;
+ const mark=document.createElement('span');mark.className='slide-impact '+kind;mark.setAttribute('aria-hidden','true');
+ mark.style.left=((c+.5+dc*.29)*cell)+'px';mark.style.top=((r+.5+dr*.29)*cell)+'px';
+ for(let i=0;i<7;i++){const dot=document.createElement('i'),angle=(i/7)*Math.PI*2,dist=cell*(.24+(i%3)*.055);dot.style.setProperty('--dx',Math.round(Math.cos(angle)*dist)+'px');dot.style.setProperty('--dy',Math.round(Math.sin(angle)*dist)+'px');dot.style.animationDelay=delay+'ms';mark.appendChild(dot)}
+ if(delay)mark.style.setProperty('--effect-delay',delay+'ms');layer.appendChild(mark);setTimeout(()=>mark.remove(),delay+300);
+}
+function animateMove(el,from,res,n){
+ return new Promise(resolve=>{
+  const sfx=window.LatchlingsSFX;
+  if(effectiveReducedMotion()||!el){sfx?.endMove(res.reason,res.capture);resolve();return}
+  el.classList.add('slide-active');
+  const layer=document.getElementById('pieceLayer'),cell=layer.getBoundingClientRect().width/n;
+  const path=res.path,points=[from,...path],duration=sfx?.slideDuration(path.length)||Math.min(360,190+path.length*22);
+  const at=(rc,sx=1,sy=1)=>`translate(${(rc[1]-from[1])*cell}px,${(rc[0]-from[0])*cell}px) scale(${sx},${sy})`;
+  const frames=[{transform:at(from),offset:0}];
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],horizontal=a[0]===b[0],last=i===path.length;
+   // Stretch along motion; each turn stays on the original route.
+   const middle=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   frames.push({transform:at(middle,horizontal?1.13:.91,horizontal?.91:1.13),offset:(i-.5)/path.length});
+   frames.push({transform:at(b,last?1:horizontal?1.08:.95,last?1:horizontal?.95:1.08),offset:i/path.length});
+  }
+  drawTrail(from,[res.r,res.c],n,path);
+  for(const event of res.events||[]){const point=path[event.step-1];if(point)slideImpact(point[0],point[1],n,event.type,0,0,Math.round(duration*event.step/path.length))}
+  const anim=el.animate(frames,{duration,easing:'linear',fill:'forwards'});
+  anim.finished.then(()=>{
+   sfx?.endMove(res.reason,res.capture);
+   const prev=points[points.length-2],dr=res.r-prev[0],dc=res.c-prev[1],horizontal=dc!==0;
+   slideImpact(res.r,res.c,n,res.capture?'capture':res.reason,dr,dc);
+   const end=[res.r,res.c],impact=res.capture?
+    [{transform:at(end)},{transform:at(end,1.19,1.12),offset:.38},{transform:at(end,.12,.12),opacity:0}]:
+    [{transform:at(end)},{transform:at(end,horizontal?.78:1.18,horizontal?1.18:.78),offset:.27},{transform:at(end,horizontal?1.08:.94,horizontal?.94:1.08),offset:.64},{transform:at(end)}];
+   el.animate(impact,{duration:res.capture?230:195,easing:'ease-out',fill:'forwards'}).finished.then(resolve,resolve);
+  },()=>{sfx?.endMove(res.reason,res.capture);resolve()});
+ });
+}
 function drawTrail(a,b,n,path){if(effectiveReducedMotion())return;const layer=document.getElementById('pieceLayer'),rect=layer.getBoundingClientRect(),cell=rect.width/n;const pts=[a].concat(path||[b]);if(pts.length<2)return;for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];const x1=(p0[1]+.5)*cell,y1=(p0[0]+.5)*cell,x2=(p1[1]+.5)*cell,y2=(p1[0]+.5)*cell,len=Math.hypot(x2-x1,y2-y1),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,t=document.createElement('div');t.className='motion-glow';t.style.left=x1+'px';t.style.top=y1+'px';t.style.width=(len+2)+'px';t.style.transform=`rotate(${ang}deg)`;t.style.animationDelay=(i*7)+'ms';layer.appendChild(t);setTimeout(()=>t.remove(),320)}}
 function shakeSelected(){if(effectiveReducedMotion())return;const el=document.querySelector(`.latchling[data-pi="${selected}"]`);if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 function starsFor(lev){if(movesUsed<=lev.optimal)return 3;if(movesUsed<=lev.optimal+1)return 2;return 1}
