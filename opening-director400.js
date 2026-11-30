@@ -23,12 +23,12 @@ const label=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+(extra||'class="od-la
 const line=(d,extra='')=>'<path d="'+d+'" class="od-route" '+extra+'/>';
 const marker=(x,y,kind='target')=>'<circle cx="'+x+'" cy="'+y+'" r="18" class="od-'+kind+'"/>';
 const tag=(x,y,s,w=150)=>'<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-17" width="'+w+'" height="32" rx="12" fill="#fff4d9" stroke="#b9a47a"/>'+label(0,5,s)+'</g>';
-const sky='<rect width="400" height="400" fill="url(#od-sky)"/><circle cx="330" cy="56" r="65" fill="#fff3c8" opacity=".32"/><path d="M0 235 Q70 196 144 237T290 237T400 224V400H0Z" fill="#b2cdc1" opacity=".53"/><path d="M0 294 Q80 255 156 290T320 281T400 265V400H0Z" fill="#a2bdb1" opacity=".4"/><path d="M0 84Q30 58 60 83T122 78M261 131Q297 109 332 130T400 123" stroke="#fff6e5" stroke-width="18" stroke-linecap="round" fill="none" opacity=".45"/>';
-const defs='<defs><linearGradient id="od-sky" x2="0" y2="1"><stop stop-color="#8fb9c5"/><stop offset=".62" stop-color="#d8e3ca"/><stop offset="1" stop-color="#f2e6c6"/></linearGradient><linearGradient id="od-grass" x2="0" y2="1"><stop stop-color="#bdcf91"/><stop offset="1" stop-color="#739d65"/></linearGradient><radialGradient id="od-vignette"><stop offset=".65" stop-color="#243c32" stop-opacity="0"/><stop offset="1" stop-color="#243c32" stop-opacity=".13"/></radialGradient><marker id="od-demo-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53755e"/></marker><marker id="od-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#9d573f"/></marker></defs>';
+const sky='<rect x="-600" y="-600" width="1600" height="1600" fill="url(#od-sky)"/><circle cx="330" cy="56" r="65" fill="#fff3c8" opacity=".32"/><path d="M-600 235H-144Q-70 196 0 235Q70 196 144 237T290 237T400 224Q470 196 544 237H1000V1000H-600Z" fill="#b2cdc1" opacity=".53"/><path d="M-600 294H-160Q-80 255 0 294Q80 255 156 290T320 281T400 265Q480 255 556 290H1000V1000H-600Z" fill="#a2bdb1" opacity=".4"/><path d="M0 84Q30 58 60 83T122 78M261 131Q297 109 332 130T400 123" stroke="#fff6e5" stroke-width="18" stroke-linecap="round" fill="none" opacity=".45"/>';
+const defs='<defs><clipPath id="od-framing"><rect width="400" height="400"/></clipPath><linearGradient id="od-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400"><stop stop-color="#8fb9c5"/><stop offset=".62" stop-color="#d8e3ca"/><stop offset="1" stop-color="#f2e6c6"/></linearGradient><linearGradient id="od-grass" x2="0" y2="1"><stop stop-color="#bdcf91"/><stop offset="1" stop-color="#739d65"/></linearGradient><radialGradient id="od-vignette"><stop offset=".65" stop-color="#243c32" stop-opacity="0"/><stop offset="1" stop-color="#243c32" stop-opacity=".13"/></radialGradient><marker id="od-demo-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#53755e"/></marker><marker id="od-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#9d573f"/></marker></defs>';
 const resident=(n,pose,x,y,w)=>pic(HOME+n+'-'+pose+'.webp',x,y,w,w,'class="od-resident"');
 const sprite=(prop,x,y,w)=>pic(PROPS+prop+'.webp',x,y,w,w);
 const home=(x,y,w)=>pic(HOME+'home.webp',x,y,w,w);
-const frame=body=>'<svg class="od-scene" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="presentation">'+defs+body+'<rect width="400" height="400" fill="url(#od-vignette)" pointer-events="none"/></svg>';
+const frame=body=>{const outdoor=body.startsWith(sky);return '<svg class="od-scene" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="presentation">'+defs+(outdoor?sky:'<rect x="-600" y="-600" width="1600" height="1600" fill="#d8e1c7"/>')+'<g clip-path="url(#od-framing)">'+(outdoor?body.slice(sky.length):body)+'</g></svg>';};
 function world(){
  return sky+pic(PROPS+'bakery.webp',-16,22,224,224)+home(164,155,245)+
  line('M113 145 Q200 87 244 270','id="od-flight-path"')+
@@ -94,7 +94,7 @@ function board(demo){
  return {body:s,route:{start:[sx,sy],end:[ex,ey],path:result.path.map(center),length:result.path.length}};
 }
 function finalHome(){
- return sky+home(7,-12,388)+'<g id="od-final-residents">'+resident('bramble','idle',69,227,98)+resident('pippa','idle',205,220,99)+'</g>'+tag(200,363,'Little Home',154);
+ return sky+home(7,-12,388)+'<g id="od-final-residents">'+resident('bramble','idle',81,180,91)+resident('pippa','idle',207,176,91)+'</g>'+tag(200,363,'Little Home',154);
 }
 function stop(){epoch++;cancelAnimationFrame(raf);raf=0;if(movePlaying){window.LatchlingsSFX?.cancelMoveSound?.();movePlaying=false}window.LatchlingsSFX?.endStory();}
 const smooth=t=>t*t*(3-2*t);
@@ -114,7 +114,7 @@ function timeline(shot,route){
    const t=Math.max(0,Math.min(1,(ms-1050)/750)),points=[route.start,...route.path],pos=t*(points.length-1),i=Math.min(points.length-2,Math.floor(pos)),p=points[i],q=points[i+1],k=pos-i;
    const scale=t===1?.83:1;piece.setAttribute('transform','translate('+(p[0]+(q[0]-p[0])*k)+' '+(p[1]+(q[1]-p[1])*k)+') scale('+scale+')');
    if(t>0&&!launched&&!quiet){launched=true;movePlaying=true;window.LatchlingsSFX?.startMove(route.length)}
-   if(t===1){scene.dataset.arrived='true';scene.querySelector('#od-demo-arrow')?.setAttribute('opacity','.22');if(!arrived&&!quiet){arrived=true;window.LatchlingsSFX?.endMove('nest',true);movePlaying=false;}}
+   if(t===1){scene.dataset.arrived='true';scene.querySelector('#od-demo-arrow')?.setAttribute('opacity','.72');if(!arrived&&!quiet){arrived=true;window.LatchlingsSFX?.endMove('nest',true);movePlaying=false;}}
   }
   scene.dataset.elapsed=String(Math.round(ms));if(ms>=shot.duration){scene.dataset.settled='true';}
  }
