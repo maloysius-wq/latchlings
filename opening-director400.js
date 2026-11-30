@@ -29,11 +29,15 @@ const resident=(n,pose,x,y,w)=>pic(HOME+n+'-'+pose+'.webp',x,y,w,w,'class="od-re
 const sprite=(prop,x,y,w)=>pic(PROPS+prop+'.webp',x,y,w,w);
 const home=(x,y,w)=>pic(HOME+'home.webp',x,y,w,w);
 const frame=body=>{const outdoor=body.startsWith(sky);return '<svg class="od-scene" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="presentation">'+defs+(outdoor?sky:'<rect x="-600" y="-600" width="1600" height="1600" fill="#d8e1c7"/>')+'<g clip-path="url(#od-framing)">'+(outdoor?body.slice(sky.length):body)+'</g></svg>';};
+const worldHome={x:164,y:155,size:245};
+function worldPorch(){return [worldHome.x+anchors.breakfast[0]*worldHome.size,worldHome.y+anchors.breakfast[1]*worldHome.size]}
 function world(){
- return sky+pic(PROPS+'bakery.webp',-16,22,224,224)+home(164,155,245)+
- line('M113 145 Q200 87 244 270','id="od-flight-path"')+
+ const [px,py]=worldPorch();
+ return sky+pic(PROPS+'bakery.webp',-16,22,224,224)+
+ '<g id="od-drifting-home">'+home(worldHome.x,worldHome.y,worldHome.size)+tag(289,371,'Little Home',140)+'<circle id="od-world-porch" cx="'+px+'" cy="'+py+'" r="7" fill="#fdf4d3" stroke="#77885e" stroke-width="2"/></g>'+
+ line('M113 145 Q200 87 '+px+' '+py,'id="od-flight-path"')+
  '<g id="od-mover">'+sprite('mail',-30,-30,60)+'</g>'+
- tag(98,40,'Bakery Perch',146)+tag(289,371,'Little Home',140);
+ tag(98,40,'Bakery Perch',146);
 }
 // Close-ups crop the *same* registered home model instead of replacing landmarks.
 // The crop translates the canonical asset anchor to the selected composition.
@@ -106,6 +110,14 @@ const smooth=t=>t*t*(3-2*t);
 function timeline(shot,route){
  const scene=root.querySelector('.od-scene'),flight=scene.querySelector('#od-flight-path'),mover=scene.querySelector('#od-mover'),detail=scene.querySelector('#od-miss-detail'),rows=[...scene.querySelectorAll('.od-clue-row')],piece=scene.querySelector('#od-demo-piece'),id=++epoch,start=performance.now();let launched=false,arrived=false;
  function draw(ms,quiet=false){
+  // The opening establishes ordinary island drift, with a successful route
+  // tracking the registered porch instead of a fixed screen-space endpoint.
+  const island=scene.querySelector('#od-drifting-home');
+  if(island&&flight){
+   const t=smooth(Math.max(0,Math.min(1,ms/shot.duration))),dx=-8+16*t,dy=3-6*t,[px,py]=worldPorch();
+   island.setAttribute('transform','translate('+dx+' '+dy+')');
+   flight.setAttribute('d','M113 145 Q'+(200+dx*.5)+' '+(87+dy*.5)+' '+(px+dx)+' '+(py+dy));
+  }
   if(flight&&mover){
    const t=Math.max(0,Math.min(1,(ms-650)/1550)),pt=flight.getPointAtLength(flight.getTotalLength()*smooth(t));mover.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
    if(!quiet&&t>0&&!launched){launched=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'start')}
