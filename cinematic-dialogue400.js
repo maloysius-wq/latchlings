@@ -41,7 +41,7 @@ let scheduled=false,processing=false;
 function postProcess(){
  scheduled=false;if(processing)return;
  const id=API.active,index=API.beat,lineIndex=Math.max(0,Number(API.line)||0),c=API.CINEMATICS[id],beat=c&&c.beats[index],line=beat&&beat.lines&&beat.lines[lineIndex],overlay=document.getElementById('cinematicOverlay'),stage=document.getElementById('cinematicStage'),lines=document.getElementById('cinematicLines');
- if(!id||!beat||!line||!overlay||!stage||!lines)return;if(overlay.dataset.cinematic!==id||overlay.dataset.visual!==beat.visual)return;
+ if(!id||!beat||!line||!overlay||!stage||!lines||overlay.dataset.directed==='true')return;if(overlay.dataset.cinematic!==id||overlay.dataset.visual!==beat.visual)return;
  processing=true;
  try{
   const speaker=line[0],text=line[1],groups=CAST[speaker]?[[speaker,[text]]]:[],narration=speaker==='Narrator'?[text]:[],copy=lines.closest('.cinematic-copy'),turnKey=`${id}:${index+1}:${lineIndex+1}`;
