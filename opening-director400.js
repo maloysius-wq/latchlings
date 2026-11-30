@@ -88,6 +88,9 @@ function board(demo){
   const distance=Math.hypot(ex-sx,ey-sy),ux=(ex-sx)/distance,uy=(ey-sy)/distance,gap=Math.min(cell*.55,distance*.25);
   s+='<path id="od-demo-arrow" d="M'+(sx+ux*gap)+' '+(sy+uy*gap)+' L'+(ex-ux*gap)+' '+(ey-uy*gap)+'" stroke="#53755e" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" fill="none" marker-end="url(#od-demo-arrowhead)" opacity=".9"/>';
  }
+ // Model annotations are not puzzle cells: identify the witnessed start and matching destination.
+ const annotation=(id,word,cx,cy)=>'<g id="'+id+'" pointer-events="none"><rect x="'+(cx-cell*.98)+'" y="'+(cy-12)+'" width="'+(cell*.66)+'" height="24" rx="8" fill="#fff4d9" stroke="#a38a63"/>'+label(cx-cell*.65,cy+4,word,'class="od-board-annotation"')+'<path d="M'+(cx-cell*.32)+' '+cy+' h'+(cell*.09)+'" stroke="#6b795e" stroke-width="2" stroke-linecap="round"/></g>';
+ s+=annotation('od-start-label','Start',sx,sy)+annotation('od-home-label','Home',ex,ey);
  const key='board-'+piece.color+'-'+piece.suit+'-'+(piece.expression||'happy');
  const file=window.LatchlingsArtV2Pack?.assets[key]||ART+'board-'+piece.color+'-'+piece.suit+'-happy.webp';
  s+='<g id="od-demo-piece" transform="translate('+sx+' '+sy+')" data-origin="'+start.join(',')+'" data-end="'+result.r+','+result.c+'">'+pic(file,-cell*.57,-cell*.57,cell*1.14,cell*1.14)+'</g>';
