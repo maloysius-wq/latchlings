@@ -2,7 +2,7 @@
 const {withGame,readWallet,assert}=require('./economy-fixture.cjs');
 const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'../test-artifacts/study28');fs.mkdirSync(out,{recursive:true});
 (async()=>{
- for(const config of [{viewport:{width:390,height:844},reducedMotion:'no-preference'},{viewport:{width:320,height:568},reducedMotion:'reduce'},{viewport:{width:844,height:390},reducedMotion:'reduce'}]){
+ for(const config of [{viewport:{width:390,height:844},reducedMotion:'no-preference'},{viewport:{width:320,height:568},reducedMotion:'reduce'},{viewport:{width:430,height:932},reducedMotion:'reduce'},{viewport:{width:844,height:390},reducedMotion:'reduce'}]){
   await withGame(async({page})=>{
    const errors=[];page.on('pageerror',e=>errors.push(e.message));const before=await readWallet(page);
    await page.evaluate(()=>LatchlingsCinematics.show('opening',{directed:true,markSeen:false}));
@@ -13,17 +13,27 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
     const state=await page.evaluate(async()=>{
      const q=s=>document.querySelector(s),rect=s=>q(s).getBoundingClientRect().toJSON(),scene=q('.od-scene'),imgs=[...scene.querySelectorAll('image')];
      const decoded=await Promise.all(imgs.map(async e=>{const img=new Image();img.src=e.getAttribute('href');await img.decode();return img.naturalWidth>0}));
-     return {stage:rect('#cinematicStage'),copy:rect('.cinematic-copy'),footer:rect('.cinematic-footer'),next:rect('#cinematicNext'),skip:rect('#cinematicSkip'),label:q('#cinematicNext').textContent,decoded:decoded.every(Boolean),scene:rect('.od-scene'),arrived:scene.dataset.arrived,pieceTransform:q('#od-demo-piece')?.getAttribute('transform'),nestX:q('#od-demo-nest')?.getAttribute('x'),nestY:q('#od-demo-nest')?.getAttribute('y'),nestW:q('#od-demo-nest')?.getAttribute('width'),endpoint:q('#od-demo-piece')?.getAttribute('data-end'),origin:q('#od-demo-piece')?.getAttribute('data-origin'),level:window.LEVELS[0],landscape:innerWidth>innerHeight};
+     return {stage:rect('#cinematicStage'),copy:rect('.cinematic-copy'),footer:rect('.cinematic-footer'),next:rect('#cinematicNext'),skip:rect('#cinematicSkip'),label:q('#cinematicNext').textContent,decoded:decoded.every(Boolean),scene:rect('.od-scene'),arrived:scene.dataset.arrived,pieceTransform:q('#od-demo-piece')?.getAttribute('transform'),arrow:q('#od-demo-arrow')?.getAttribute('d'),arrowMarker:q('#od-demo-arrow')?.getAttribute('marker-end'),nestX:q('#od-demo-nest')?.getAttribute('x'),nestY:q('#od-demo-nest')?.getAttribute('y'),nestW:q('#od-demo-nest')?.getAttribute('width'),endpoint:q('#od-demo-piece')?.getAttribute('data-end'),origin:q('#od-demo-piece')?.getAttribute('data-origin'),level:window.LEVELS[0],landscape:innerWidth>innerHeight};
     });
     assert(state.decoded);assert(state.next.height>=44&&state.skip.height>=44);assert(state.stage.height>=190,JSON.stringify(state));assert(state.footer.top>=state.stage.bottom-1);if(!state.landscape)assert(state.copy.top>=state.stage.bottom-1);else assert(state.copy.left>=state.stage.right-1);
     if(i===5)assert.equal(state.label,'Send the Call');if(i===6)assert.equal(state.label,'Answer');
-    if(i===8){assert.equal(state.arrived,'true');assert.equal(state.endpoint,state.level.nests[0].join(','));assert.equal(state.origin,state.level.pieces[0].pos.join(','));const xy=state.pieceTransform.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);assert(Math.abs(xy[0]-Number(state.nestX)-Number(state.nestW)/2)<.01&&Math.abs(xy[1]-Number(state.nestY)-Number(state.nestW)/2)<.01);}
+    if(i===8){assert.equal(state.arrived,'true');assert.equal(state.arrowMarker,'url(#od-demo-arrowhead)');const arrow=state.arrow.match(/[-\d.]+/g).map(Number);assert.equal(arrow.length,4);assert.equal(arrow[0],arrow[2]);assert(arrow[1]>arrow[3],'Level 1 direction must point up toward the nest');assert.equal(state.endpoint,state.level.nests[0].join(','));assert.equal(state.origin,state.level.pieces[0].pos.join(','));const xy=state.pieceTransform.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);assert(Math.abs(xy[0]-Number(state.nestX)-Number(state.nestW)/2)<.01&&Math.abs(xy[1]-Number(state.nestY)-Number(state.nestW)/2)<.01);}
     await page.screenshot({path:path.join(out,config.viewport.width+'x'+config.viewport.height+'-'+String(i+1).padStart(2,'0')+'-'+ids[i]+'.png')});
     await page.locator('#cinematicNext').click();
    }
-   assert.equal(await page.evaluate(()=>LatchlingsCinematics.active),null);const after=await readWallet(page);assert.equal(after.coins,before.coins);assert.deepEqual(after.attempt,before.attempt);assert.deepEqual(after.receipts,before.receipts);
+   assert.equal(await page.evaluate(()=>LatchlingsCinematics.active),null);const after=await readWallet(page);assert.equal(after.coins,before.coins);assert.equal(after.energy,before.energy);assert.deepEqual(after.attempt,before.attempt);assert.deepEqual(after.receipts,before.receipts);
    await page.evaluate(()=>LatchlingsCinematics.show('opening',{directed:true,markSeen:false}));await page.locator('#cinematicSkip').click();assert.equal(await page.evaluate(()=>LatchlingsCinematics.active),null);
-   await page.evaluate(()=>{LatchlingsCinematics.show('opening',{directed:true,markSeen:false});for(let i=0;i<9;i++)LatchlingsCinematics.next();});assert.equal(await page.locator('#cinematicOverlay').getAttribute('data-directed-shot'),'home');await page.locator('#cinematicSkip').click();assert.deepEqual(errors,[]);
+   await page.evaluate(()=>{LatchlingsCinematics.show('opening',{directed:true,markSeen:false});for(let i=0;i<9;i++)LatchlingsCinematics.next();});assert.equal(await page.locator('#cinematicOverlay').getAttribute('data-directed-shot'),'home');await page.locator('#cinematicSkip').click();
+   if(config.reducedMotion==='no-preference'){
+    await page.evaluate(()=>LatchlingsCinematics.show('opening',{directed:true,markSeen:false}));
+    await page.waitForFunction(()=>Number(document.querySelector('.od-scene')?.dataset.elapsed)>750);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>document.querySelector('.od-scene')?.dataset.settled==='true');
+    assert.equal(await page.evaluate(()=>LatchlingsSFX.mixStatus().story),0,'live motion preference must retire ongoing cinematic audio');
+    await page.locator('#cinematicSkip').click();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+   }
+   assert.deepEqual(errors,[]);
   },config);
  }
  console.log('PASS ten directed shots, decoded source artwork, fixed navigation, authentic model arrival, reduced motion, skip/replay and no save mutation');
