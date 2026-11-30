@@ -28,3 +28,52 @@ jobs:
           curl -fsS "https://maloysius-wq.github.io/latchlings/art-v2-board.js?release=$GITHUB_SHA" -o /tmp/live-adapter
           cmp /tmp/live-adapter art-v2-board.js
           echo "PASS exact live release asset bytes"
+      - name: Check all published runtime files against source
+        run: |
+          python - <<'PY'
+          import concurrent.futures, pathlib, subprocess, urllib.request, urllib.parse, os, time
+          base='https://maloysius-wq.github.io/latchlings/'
+          sha=os.environ['GITHUB_SHA']
+          prefixes=('assets/','title-island-concepts/','opening-art/','cinematic-art/','regional-art/','art-v2/')
+          paths=[p for p in subprocess.check_output(['git','ls-files'],text=True).splitlines() if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))]
+          def check(p):
+              expected=pathlib.Path(p).read_bytes()
+              for attempt in range(4):
+                  try:
+                      with urllib.request.urlopen(base+urllib.parse.quote(p)+'?release='+sha,timeout=25) as r:
+                          if r.read()==expected: return
+                  except Exception: pass
+                  time.sleep(2)
+              raise RuntimeError('Live mismatch: '+p)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+              list(pool.map(check, paths))
+          print('PASS all',len(paths),'public runtime files byte-identical')
+          PY
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Public browser smoke on isolated browser context
+        run: |
+          node - <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch({headless:true});try{
+            const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('https://maloysius-wq.github.io/latchlings/?release='+process.env.GITHUB_SHA);
+            await page.waitForFunction(()=>window.LatchlingsArtV2Pack&&window.LatchlingsCinematicArtPack&&window.LatchlingsOpeningArt&&window.LatchlingsRegionalArtPack&&document.body.dataset.screen==='home');
+            await page.evaluate(()=>LatchlingsEconomy.ready);
+            await page.frameLocator('#homeTitleFrame').locator('html[data-home-art="v2"]').waitFor({state:'attached'});
+            await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
+            await page.waitForFunction(()=>document.querySelector('.cin-opening-continuous')?.dataset.modeledHome==='true');
+            await page.evaluate(()=>{LatchlingsCinematics.finish(true);LatchlingsStoryTheme.close(false);startLevel(1,'campaign',{fresh:true});LatchlingsStoryTheme.close(false)});
+            await page.locator('.latchling[data-pi="0"]').waitFor();
+            assert(await page.locator('.latchling[data-pi="0"]').evaluate(e=>getComputedStyle(e).backgroundImage.includes('board-blue-spade-')));
+            const [pi,dir]=await page.evaluate(()=>LEVELS[0].solution[0]);
+            await page.locator('.latchling[data-pi="'+pi+'"]').click();
+            await page.locator('.dpad-hit[data-dir="'+dir+'"]').click();
+            await page.waitForFunction(async()=>{const w=await LatchlingsEconomy.read();return w.coins===30&&w.energy===19});
+            await page.reload();await page.evaluate(()=>LatchlingsEconomy.ready);
+            assert.equal(await page.evaluate(async()=>(await LatchlingsEconomy.read()).coins),30);
+            assert.deepEqual(errors,[]);
+            console.log('PASS public modeled Home, Opening, active board, real D-pad clear and persisted reward');
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
