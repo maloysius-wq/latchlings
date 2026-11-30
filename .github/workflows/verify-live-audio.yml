@@ -71,6 +71,14 @@ jobs:
                 await startPuzzle(page,20);
                 const g=await page.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return{left:b('#resetLevelBtn').right,padL:b('.dpad').left,padR:b('.dpad').right,right:b('#hintBtn').left,tip:getComputedStyle(document.querySelector('#mechanicNote')).display}});
                 assert(g.left+4<=g.padL&&g.padR+4<=g.right&&g.tip==='none');
+                if(await page.evaluate(()=>getComputedStyle(document.querySelector('#game')).backgroundImage.includes('vector-worlds/'))) {
+                  const names=['sunpetal-meadows','lanternwood-grove','lodestone-caverns','masquerade-keep','prism-gardens','copperline-junction','stormswitch-foundry','aurora-crown'];
+                  for(let i=0;i<8;i++){
+                    await startPuzzle(page,i*50+1);
+                    const bg=await page.evaluate(async()=>{const src=getComputedStyle(document.querySelector('#game')).backgroundImage.match(/url\("([^"]+)"\)/)[1];const image=new Image();image.src=src;await image.decode();return src});
+                    assert(bg.includes(names[i]+'.svg'),bg);
+                  }
+                }
               }
               await page.evaluate(()=>LatchlingsSFX.setEnabled(false));
               assert((await page.evaluate(()=>LatchlingsAmbience.status())).voices.every(v=>v.paused&&v.gain===0));
