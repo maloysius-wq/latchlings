@@ -4,7 +4,13 @@
 
 For repository work, GitHub is the canonical path. If GitHub repository functions are not already loaded, the first tool action for a repository task must be connector/plugin discovery for `GitHub`. Read this file through the GitHub connector before using a local checkout. If the wrong route is attempted first, recover immediately through GitHub and continue the original request without asking the user to repeat the plugin instruction. See `AGENTS.md` and `.github/REPOSITORY_ACCESS_PREFLIGHT.md`.
 
-## Current state — 2026-11-28
+## Current state — 2026-11-30
+
+### Site-first delivery policy — player instruction 2026-11-30
+
+The player explicitly requests implementation on the existing live site, not downloadable builds. For approved implementation work, develop and test as needed on the review branch, then publish verified changes to the existing GitHub Pages site and verify the live runtime. Player review is on the site; do not require ZIP downloads, local launchers, or separate listening approval before publishing software-verified audio. Preserve saves, campaign, controls, economy, and rollback references. Do not bypass failed software checks. Older review-only/download/authorization statements below are historical and superseded by this instruction for approved work.
+
+**Study 22 IN PROGRESS — authorized audio publication.** Publish exact tested Study 19 runtime `c8c70f26cbe8dada8c524559abd4d47a7ad92e73` (both full regressions PASS), through the current review head. Previous main `541f0dd342b1a7570c170aeb1c3b632cdaea463d` (runtime `a08921489a936a3389724203943c32e80242bd0a`) is rollback reference. Verify unchanged runtime against tested source, fast-forward main, confirm Pages and public runtime/audio browser checks. Physical-device listening remains unverified; player will assess on live site.
 
 ### Latchlings 2.0 visual overhaul — LIVE (2026-11-30)
 
