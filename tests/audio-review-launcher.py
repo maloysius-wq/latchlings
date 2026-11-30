@@ -5,6 +5,9 @@ source=pathlib.Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory(prefix="Latchlings listening review ") as directory:
     root=pathlib.Path(directory)/"Extracted game"
     shutil.copytree(source,root)
+    if sys.platform=="win32":
+        batch=subprocess.run(["cmd.exe","/d","/c","START-LATCHLINGS.cmd","--help"],cwd=root,capture_output=True,text=True,timeout=20)
+        assert batch.returncode==0 and "Launch the isolated Latchlings audio review" in batch.stdout,batch
     proc=subprocess.Popen([sys.executable,str(root/"launch-review.py"),"--no-browser","--port","0"],cwd=directory,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try:
         line=proc.stdout.readline().strip()

@@ -4,6 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sys
+import socket
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +21,15 @@ class ReviewHandler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
 
+class LocalReviewServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR permits a competing process to bind the same port.
+    # Exclusive binding protects the local save origin and the intended server.
+    allow_reuse_address = sys.platform != 'win32'
+    def server_bind(self):
+        if sys.platform == 'win32':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
 def main():
     parser = argparse.ArgumentParser(description="Launch the isolated Latchlings audio review.")
     parser.add_argument("--port", type=int, default=8765, help="Local port (default 8765; 0 for an unused port)")
@@ -32,7 +42,7 @@ def main():
         return 1
     handler = partial(ReviewHandler, directory=str(ROOT))
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+        server = LocalReviewServer(("127.0.0.1", args.port), handler)
     except OSError as exc:
         print(f"Could not open local port {args.port}: {exc}. Close the previous review server or choose --port 8766.", file=sys.stderr)
         return 1
