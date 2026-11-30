@@ -1,5 +1,5 @@
 /* Optional modeled/illustrated art pack. Do not modify hit geometry or layout. */
-#game #board.art-v2-board{background-image:var(--art-v2-wood)!important;background-size:128px!important}
+#game #board.art-v2-board{background-image:var(--art-v2-wood)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 #game #board.art-v2-board .cell{background-image:var(--art-v2-stone)!important;background-size:cover!important}
 #game #board.art-v2-board [data-art-v2]{background-image:var(--art-v2-image)!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;background-color:transparent!important}
 #game #board.art-v2-board .latchling[data-art-v2]{border-color:transparent!important;box-shadow:none!important;overflow:visible!important;border-radius:50%}

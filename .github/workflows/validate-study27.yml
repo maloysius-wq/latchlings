@@ -1,0 +1,28 @@
+name: Validate continuous board material
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['art-v2/continuous-oak.svg','art-v2-board.js','style400-continuous-material.css','tests/study27-material.browser.cjs','tests/opening-frame-readiness.browser.cjs','.github/workflows/validate-study27.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  material:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/opening-frame-readiness.browser.cjs
+      - run: node tests/study27-material.browser.cjs
+      - run: node tests/opening-board-header.browser.cjs
+      - run: node tests/study23-static.browser.cjs
+      - run: node tests/study26-tactile.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study27-material-captures
+          path: test-artifacts/study27/

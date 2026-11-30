@@ -16,14 +16,14 @@
   const key='board-'+p.color+'-'+p.suit+'-'+(expr==='sleepy'?'happy':'sleepy'),file=safe(key);
   if(!file)return;readyFrame(file).then(ok=>{if(ok&&el.isConnected){el.style.setProperty('--blink-frame','url("'+file+'")');el.dataset.blinkReady='true'}});
  }
- const rock=safe('rock'),stone=safe('stone-tile'),wood=safe('oak-frame');
+ const rock=safe('rock'),stone=safe('stone-tile'),wood='art-v2/continuous-oak.svg?v=27';
  if(!rock||!stone||!wood)return;
  board.classList.add('art-v2-board');board.style.setProperty('--art-v2-stone','url("'+stone+'")');board.style.setProperty('--art-v2-wood','url("'+wood+'")');
  const cell=(r,c)=>board.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
  function refresh(lev,positions,mask){
   if(!lev||!Array.isArray(positions))return;
   board.dataset.denseArt=String(lev.size>=7||lev.pieces.length>=4);const chapter=Math.ceil(lev.id/50),tints=['#f2efd8','#b8c5a8','#b8c9ce','#d7c2d6','#c6dfc7','#e4c6a3','#b4cad0','#c8c9e3'];
-  board.style.setProperty('background-image','var(--board-chapter-motif,none),url("'+wood+'")','important');board.style.setProperty('background-size','var(--board-motif-size,72px 72px),128px','important');board.style.setProperty('background-blend-mode','soft-light,normal','important');
+  board.style.setProperty('background-image','url("'+wood+'")','important');board.style.setProperty('background-size','100% 100%','important');board.style.setProperty('background-repeat','no-repeat','important');board.style.setProperty('background-position','center','important');board.style.setProperty('background-blend-mode','normal','important');
   board.querySelectorAll('.cell').forEach(el=>{el.style.setProperty('background-image','var(--cell-range-pattern,none),url("'+stone+'")','important');el.style.setProperty('background-size','var(--cell-range-size,100% 100%),cover','important');el.style.setProperty('background-color',tints[chapter-1]||tints[0],'important');el.style.setProperty('background-blend-mode','soft-light,multiply','important')});
   board.querySelectorAll('.latchling[data-pi]').forEach(el=>{const i=Number(el.dataset.pi),p=lev.pieces[i];if(!p)return;const expr=[...el.classList].find(x=>x.startsWith('expr-'))?.slice(5)||'happy';set(el,'board-'+p.color+'-'+p.suit+'-'+expr);blinkFrame(el,p,expr)});
   for(const [r,c] of lev.rocks||[])set(cell(r,c)?.querySelector('.rock'),'rock');

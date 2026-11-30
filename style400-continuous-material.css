@@ -1,0 +1,11 @@
+/* Shared, single-sheet veneer. Never repeat wood behind route models. */
+:root{--waykeeper-veneer:url("art-v2/continuous-oak.svg?v=27")}
+#game #board.art-v2-board{background-image:var(--waykeeper-veneer)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important}
+.cin-opening-continuous .opening-board-model,.cinematic-overlay .cin-demo-board,.cinematic-overlay .cin-keepsake-board,.cinematic-overlay .cin-helper-story,.cinematic-overlay .cin-drawer{
+ background-image:var(--waykeeper-veneer)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important;
+}
+.cinematic-overlay:is([data-visual="map-mismatch"],[data-visual="map-drawer"],[data-visual="dated-maps"],[data-visual="map-sequence"],[data-visual="automation"]) .cinematic-stage{
+ background-image:linear-gradient(115deg,#fff0cb18,#52321b19),var(--waykeeper-veneer)!important;background-size:100% 100%,100% 100%!important;background-repeat:no-repeat!important;background-position:center!important
+}
+/* Map paper is paper, not another wooden surface. */
+.cinematic-overlay .cin-map-sheet{background-image:linear-gradient(145deg,#fff7e2,#e7d3ac)!important;background-repeat:no-repeat!important;background-size:100% 100%!important}

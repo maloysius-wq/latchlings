@@ -6,10 +6,10 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const browser=await chromium.launch({channel:process.env.CI?undefined:'chrome',headless:true});try{
  const page=await browser.newPage({viewport:{width:430,height:932},reducedMotion:'reduce'});await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'networkidle'});
  await page.setViewportSize({width:320,height:568});await page.evaluate(()=>{LatchlingsPrefs.set('textSize','large');LatchlingsCinematics.show('opening',{markSeen:false});});
- await page.waitForFunction(()=>document.querySelector('.cin-opening-continuous')?.dataset.geometryReady==='true');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await waitForOpeningFramePaint(page);
  // Hold the previous painted scale while the parent flag is already true. This
  // makes the observed cross-document paint race deterministic, not CPU dependent.
- await page.evaluate(()=>{const root=document.querySelector('.cin-opening-continuous'),f=root.querySelector('.opening-home-reference'),scene=f.contentDocument.querySelector('#c2 .scene');const fit=Math.min(.76,Math.max(.1,(f.clientWidth-12)/350),Math.max(.1,(f.clientHeight-12)/350));scene.style.setProperty('transform','translate(-50%,-50%) scale(.76)','important');window.__frameRestore=()=>scene.style.setProperty('transform',`translate(-50%,-50%) scale(${fit})`,'important');});
+ await page.evaluate(()=>{const root=document.querySelector('.cin-opening-continuous'),f=root.querySelector('.opening-home-reference'),scene=f.contentDocument.querySelector('#c2 .scene');const width=scene.getBoundingClientRect().width;scene.style.setProperty('scale',String(266/width),'important');window.__frameRestore=()=>scene.style.removeProperty('scale');});
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const stale=await page.evaluate(()=>{const f=document.querySelector('.opening-home-reference');return f.contentDocument.querySelector('#c2 .scene').getBoundingClientRect().width;});assert(Math.abs(stale-266)<1,'fixture must actually show the stale painted scale');
  await page.evaluate(()=>setTimeout(window.__frameRestore,250));await waitForOpeningFramePaint(page);
