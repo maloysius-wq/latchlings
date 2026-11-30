@@ -26,3 +26,13 @@ html:not([data-motion="reduced"]) #app.theme-ch6{--vector-world:url("vector-worl
 html:not([data-motion="reduced"]) #app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry-motion.svg?v=25");--vector-wide:url("vector-worlds/stormswitch-foundry-wide-motion.svg?v=25")}
 html:not([data-motion="reduced"]) #app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown-motion.svg?v=25");--vector-wide:url("vector-worlds/aurora-crown-wide-motion.svg?v=25")}
 }
+
+/* Explicit reduced-motion override, including live preference changes. */
+html[data-motion="reduced"] #app.theme-ch1{--vector-world:url("vector-worlds/sunpetal-meadows.svg?v=24")!important;--vector-wide:url("vector-worlds/sunpetal-meadows-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch2{--vector-world:url("vector-worlds/lanternwood-grove.svg?v=24")!important;--vector-wide:url("vector-worlds/lanternwood-grove-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch3{--vector-world:url("vector-worlds/lodestone-caverns.svg?v=24")!important;--vector-wide:url("vector-worlds/lodestone-caverns-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch4{--vector-world:url("vector-worlds/masquerade-keep.svg?v=24")!important;--vector-wide:url("vector-worlds/masquerade-keep-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch5{--vector-world:url("vector-worlds/prism-gardens.svg?v=24")!important;--vector-wide:url("vector-worlds/prism-gardens-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch6{--vector-world:url("vector-worlds/copperline-junction.svg?v=24")!important;--vector-wide:url("vector-worlds/copperline-junction-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry.svg?v=24")!important;--vector-wide:url("vector-worlds/stormswitch-foundry-wide.svg?v=24")!important}
+html[data-motion="reduced"] #app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown.svg?v=24")!important;--vector-wide:url("vector-worlds/aurora-crown-wide.svg?v=24")!important}
