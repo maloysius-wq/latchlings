@@ -61,6 +61,13 @@ jobs:
               await page.waitForFunction(()=>{const a=LatchlingsAmbience.status(),m=LatchlingsMusic.status();return a.unlocked&&a.voices.every(v=>!v.paused&&v.gain>0)&&m.unlocked&&!m.paused&&m.switchingTo===null},undefined,{timeout:20000});
               const media=await page.evaluate(async()=>Promise.all([...Object.values(LatchlingsAmbiencePack).flatMap(a=>[a.ogg,a.mp3]),'assets/sfx/ceramic-seat.wav','assets/sfx/map-paper.wav','assets/sfx/route-restored.wav','assets/sfx/waykeeper-answer.wav','assets/sfx/waykeeper-dial.wav'].map(src=>new Promise((resolve,reject)=>{const a=new Audio(),timer=setTimeout(()=>reject(Error('decode '+src)),20000);a.onloadeddata=()=>{clearTimeout(timer);resolve(a.duration);a.src=''};a.onerror=()=>{clearTimeout(timer);reject(Error('media '+src))};a.src=src;a.load()}))));
               assert.equal(media.length,19);assert(media.every(n=>n>0));
+              if(await page.evaluate(()=>typeof LatchlingsAmbience.loopPCM==='function')) {
+                assert((await page.evaluate(()=>LatchlingsAmbience.status().voices)).every(v=>v.loop&&!v.loop.fallback&&v.loop.fade>0&&v.loop.duration<v.loop.originalDuration));
+                assert(await page.evaluate(()=>Math.max(...Object.values(LatchlingsAmbience.profiles).flatMap(p=>p.map(v=>v[1])))<=.0264));
+                await startPuzzle(page,20);
+                const g=await page.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();return{left:b('#resetLevelBtn').right,padL:b('.dpad').left,padR:b('.dpad').right,right:b('#hintBtn').left,tip:getComputedStyle(document.querySelector('#mechanicNote')).display}});
+                assert(g.left+4<=g.padL&&g.padR+4<=g.right&&g.tip==='none');
+              }
               await page.evaluate(()=>LatchlingsSFX.setEnabled(false));
               assert((await page.evaluate(()=>LatchlingsAmbience.status())).voices.every(v=>v.paused&&v.gain===0));
               await page.evaluate(()=>LatchlingsMusic.setEnabled(false));

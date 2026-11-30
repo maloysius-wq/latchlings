@@ -17,7 +17,7 @@ const assert=require('node:assert/strict'),{withGame}=require('./economy-fixture
  const settle=async(key)=>t.waitForFunction(key=>{const a=LatchlingsAmbience.status(),p=LatchlingsAmbience.profiles[key];return a.profile===key&&a.voices.every((v,i)=>v.key===p[i][0]&&Math.abs(v.gain-p[i][1])<.001&&!v.paused)},key);
  for(const [id,visual,n,key] of [['opening','opening-continuous',15,'call'],['across-drift','porch',0,'5'],['old-maps','automation',0,'maps'],['homeward','homeward-network',0,'reunion']]){
  await t.evaluate(([id,v,n])=>LatchlingsAmbience.scene(id,v,n),[id,visual,n]);await settle(key)}
- await t.evaluate(()=>LatchlingsAmbience.duck(800));await t.waitForFunction(()=>LatchlingsAmbience.status().voices[0].gain<.04);await settle('reunion');
+ await t.evaluate(()=>LatchlingsAmbience.duck(800));await t.waitForFunction(()=>LatchlingsAmbience.status().voices[0].gain<LatchlingsAmbience.profiles.reunion[0][1]*.7);await settle('reunion');
  await t.evaluate(()=>{LatchlingsAmbience.scene('opening','opening-continuous',1);LatchlingsAmbience.scene('old-maps','automation');LatchlingsAmbience.scene('homeward','homeward-network')});await settle('reunion');
  await t.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});assert((await t.evaluate(()=>LatchlingsAmbience.status())).voices.every(v=>v.paused&&v.gain===0));
  await t.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))});await settle('reunion');

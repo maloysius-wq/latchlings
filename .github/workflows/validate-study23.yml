@@ -1,0 +1,40 @@
+name: Validate static gameplay and ambience polish
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['style400-static-layout.css','tests/study23-static.browser.cjs','tests/study17-ambience.browser.cjs','tests/study18-tactile.browser.cjs','.github/workflows/validate-study23.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study23-static.browser.cjs
+      - run: node tests/large-text-gameplay.browser.cjs
+      - run: node tests/mechanic-inspector.browser.cjs
+      - run: node tests/phone-viewport.browser.cjs --large-text
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study23-level20-captures
+          path: test-artifacts/study23/
+  audio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study17-ambience.browser.cjs
+      - run: node tests/study18-tactile.browser.cjs
+      - run: node tests/active-art-release.browser.cjs
+      - run: node tests/economy-attempt.browser.cjs

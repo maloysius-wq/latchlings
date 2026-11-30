@@ -11,6 +11,7 @@ const assert=require('node:assert/strict'),{withGame,startPuzzle}=require('./eco
  for(let ch=1;ch<=8;ch++){
   await startPuzzle(page,(ch-1)*50+1);
   await page.waitForFunction(ch=>{const a=LatchlingsAmbience.status(),p=LatchlingsAmbience.profiles[String(ch)];return a.profile===String(ch)&&a.voices.every((v,i)=>v.key===p[i][0]&&!v.paused&&Math.abs(v.gain-p[i][1])<.001)},ch,{timeout:15000});
+  assert((await page.evaluate(()=>LatchlingsAmbience.status().voices)).every(v=>v.loop&&!v.loop.fallback&&v.loop.fade>0&&v.loop.duration<v.loop.originalDuration),'every native region layer must have processed loop boundaries');
  }
  await page.evaluate(()=>LatchlingsSFX.setEnabled(false));
  const t=await context.newPage();await t.addInitScript(()=>{window.trace=[];window.Audio=class{constructor(src=''){this.src=src;this.paused=true;this.volume=0;this.currentTime=0}canPlayType(){return 'probably'}play(){this.paused=false;trace.push(['play',this.src,this.volume]);return Promise.resolve()}pause(){this.paused=true;trace.push(['pause',this.src])}}});
