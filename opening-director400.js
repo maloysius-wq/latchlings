@@ -58,7 +58,7 @@ function errand(kind){
  marker(...MISS.target)+line('M65 100 Q160 127 '+MISS.landing.join(' '),'id="od-flight-path"')+
  '<g id="od-mover">'+sprite(prop,-37,-37,74)+'</g>'+
  '<g id="od-miss-detail" opacity="0">'+marker(...MISS.landing,'miss')+'<path d="M'+MISS.target.map((v,i)=>v+delta[i]*.23).join(' ')+' L'+MISS.target.map((v,i)=>v+delta[i]*.77).join(' ')+'" class="od-offset" marker-end="url(#od-arrow)"/>'+tag(246,309,'Missed',94)+'</g>'+
- tag(150,180,dest,124)+'<g id="od-errand-residents">'+groundedResident(person,errandFeet[kind],kind==='shortcut'?82:104)+(kind==='shortcut'?groundedResident('tansy',[105,288],72):'')+'</g>';
+ tag(150,180,dest,124)+'<g id="od-errand-residents">'+groundedResident(person,errandFeet[kind],kind==='shortcut'?82:104)+(kind==='shortcut'?groundedResident('tansy',[111,252],72):'')+'</g>';
 }
 function clue(){
  let s=sky+'<rect x="14" y="14" width="372" height="372" rx="22" fill="#f7ebd1" stroke="#b49d74" stroke-width="2"/>';
