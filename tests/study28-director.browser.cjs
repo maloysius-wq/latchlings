@@ -25,6 +25,11 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
     });
     assert(await page.locator('#cinematicBeat').isVisible(),'shot-specific heading must be visible');
     assert(state.decoded);assert(state.next.height>=44&&state.skip.height>=44);assert(state.stage.height>=190,JSON.stringify(state));assert(state.footer.top>=state.stage.bottom-1);if(!state.landscape)assert(state.copy.top>=state.stage.bottom-1);else assert(state.copy.left>=state.stage.right-1);
+    if(i>=1&&i<=3){
+     const actors=await page.locator('.od-grounded-resident').evaluateAll(es=>es.map(e=>({name:e.dataset.name,pose:e.querySelector('.od-reaction').dataset.pose,foot:[Number(e.dataset.footX),Number(e.dataset.footY)],shadow:!!e.querySelector('ellipse')})));
+     assert.deepEqual(actors.map(a=>a.name),i===1?['bramble']:i===2?['pippa']:['pip','tansy']);
+     assert(actors.every(a=>a.pose==='settle'&&a.shadow&&a.foot.every(v=>v>0&&v<400)));
+    }
     if(i>=1&&i<=4){
      const vectors=await page.locator('.od-scene').evaluate(scene=>{const groups=scene.querySelectorAll('.od-clue-row');return [...(groups.length?groups:[scene])].map(g=>{const a=g.querySelector('.od-target'),b=g.querySelector('.od-miss'),p=g.querySelector('.od-offset');const xy=e=>['cx','cy'].map(k=>Number(e.getAttribute(k)));const [x,y]=xy(a),[u,v]=xy(b),n=p.getAttribute('d').match(/[-\d.]+/g).map(Number);return {delta:[u-x,v-y],arrow:[n[2]-n[0],n[3]-n[1]]};});});
      if(!missVector)missVector=vectors[0].delta;
@@ -83,7 +88,7 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
  await withGame(async({page,url})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.evaluate(()=>{localStorage.setItem('latchlings_cinematics_seen_v1','{}');localStorage.setItem('latchlings_story_cards_seen_v1','{}');});
-  await require('./browser-game-ready.cjs').openGame(page,url+'/?opening=director');
+  await require('./browser-game-ready.cjs').openGame(page,url+'/');
   const before=await readWallet(page);
   await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
   await page.locator('#cinematicOverlay.show[data-directed-shot="world"]').waitFor({state:'visible'});

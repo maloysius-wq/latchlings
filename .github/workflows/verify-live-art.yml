@@ -79,8 +79,16 @@ jobs:
             await page.evaluate(()=>LatchlingsEconomy.ready);
             await page.frameLocator('#homeTitleFrame').locator('html[data-home-art="v2"]').waitFor({state:'attached'});
             await page.frameLocator('#homeTitleFrame').locator('#c2 .play').click();
-            await page.waitForFunction(()=>document.querySelector('.cin-opening-continuous')?.dataset.modeledHome==='true');
-            await page.evaluate(()=>{LatchlingsCinematics.finish(true);LatchlingsStoryTheme.close(false);startLevel(1,'campaign',{fresh:true});LatchlingsStoryTheme.close(false)});
+            const shots=['world','breakfast','water','shortcut','clue','call','answer','model','demo','home'];
+            for(const id of shots){
+              await page.waitForFunction(id=>document.querySelector('#cinematicOverlay')?.dataset.directedShot===id,id);
+              if(id==='demo')assert.equal(await page.locator('.od-scene').getAttribute('data-arrived'),'true');
+              await page.locator('#cinematicNext').click();
+            }
+            await page.locator('#storyCardOverlay.show').waitFor({state:'visible'});
+            await page.locator('#storyCardClose').click();
+            assert(await page.evaluate(()=>currentLevel===1&&movesUsed===0&&JSON.stringify(positions)===JSON.stringify(LEVELS[0].pieces.map(p=>p.pos))));
+            assert.deepEqual(await page.evaluate(async()=>{const w=await LatchlingsEconomy.read();return [w.energy,w.coins]}),[20,0]);
             await page.locator('.latchling[data-pi="0"]').waitFor();
             assert(await page.locator('.latchling[data-pi="0"]').evaluate(e=>getComputedStyle(e).backgroundImage.includes('board-blue-spade-')));
             const [pi,dir]=await page.evaluate(()=>LEVELS[0].solution[0]);

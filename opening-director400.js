@@ -28,7 +28,7 @@ const defs='<defs><clipPath id="od-framing"><rect width="400" height="400"/></cl
 const resident=(n,pose,x,y,w)=>pic(HOME+n+'-'+pose+'.webp',x,y,w,w,'class="od-resident"');
 const sprite=(prop,x,y,w)=>pic(PROPS+prop+'.webp',x,y,w,w);
 const home=(x,y,w)=>pic(HOME+'home.webp',x,y,w,w);
-const frame=body=>{const outdoor=body.startsWith(sky);return '<svg class="od-scene" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="presentation">'+defs+(outdoor?sky:'<rect x="-600" y="-600" width="1600" height="1600" fill="#d8e1c7"/>')+'<g clip-path="url(#od-framing)">'+(outdoor?body.slice(sky.length):body)+'</g></svg>';};
+const frame=body=>{const outdoor=body.startsWith(sky);return '<svg class="od-scene" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="presentation">'+defs+(outdoor?sky:'<rect x="-600" y="-600" width="1600" height="1600" fill="#d8e1c7"/>')+'<g'+(body.includes('id="od-errand-residents"')?'':' clip-path="url(#od-framing)"')+'>'+(outdoor?body.slice(sky.length):body)+'</g></svg>';};
 const worldHome={x:164,y:155,size:245};
 function worldPorch(){return [worldHome.x+anchors.breakfast[0]*worldHome.size,worldHome.y+anchors.breakfast[1]*worldHome.size]}
 function world(){
@@ -41,17 +41,24 @@ function world(){
 }
 // Close-ups crop the *same* registered home model instead of replacing landmarks.
 // The crop translates the canonical asset anchor to the selected composition.
-const anchors={breakfast:[.32874077,.45623176],water:[.6285184,.59079974],shortcut:[.679,.647]};
+const anchors={breakfast:[.32874077,.45623176],water:[.6285184,.59079974],shortcut:[.586,.632]};
 const MISS=Object.freeze({target:[150,218],landing:[236,265]});
 const delta=MISS.landing.map((v,i)=>v-MISS.target[i]);
+// The feet registration is from the committed modeled-resident pack. These
+// contact points were selected on the visible grassy surface in the review frames.
+const errandFeet={breakfast:[65,315],water:[57,265],shortcut:[55,255]};
+function groundedResident(name,feet,w){
+ const [fx,fy]=feet,x=-w*.4997418831626419,y=-w*.9139908850193024;
+ return '<g class="od-grounded-resident" data-name="'+name+'" data-foot-x="'+fx+'" data-foot-y="'+fy+'" transform="translate('+fx+' '+fy+')"><ellipse rx="'+(w*.29)+'" ry="'+(w*.075)+'" fill="#344a32" opacity=".25"/><g class="od-reaction" data-pose="anticipate">'+resident(name,'anticipate',x,y,w)+'</g></g>';
+}
 const misses={breakfast:['basket','Porch','Bramble','bramble'],water:['watering','Garden','Pippa','pippa'],shortcut:['shortcut','Play rock','Pip','pip']};
 function errand(kind){
  const [prop,dest,_,person]=misses[kind],a=anchors[kind],w=680,x=150-a[0]*w,y=218-a[1]*w;
- return sky+home(x,y,w)+ '<rect y="315" width="400" height="85" fill="#d5e1b0" opacity=".20"/>'+
+ return sky+home(x,y,w)+
  marker(...MISS.target)+line('M65 100 Q160 127 '+MISS.landing.join(' '),'id="od-flight-path"')+
  '<g id="od-mover">'+sprite(prop,-37,-37,74)+'</g>'+
  '<g id="od-miss-detail" opacity="0">'+marker(...MISS.landing,'miss')+'<path d="M'+MISS.target.map((v,i)=>v+delta[i]*.23).join(' ')+' L'+MISS.target.map((v,i)=>v+delta[i]*.77).join(' ')+'" class="od-offset" marker-end="url(#od-arrow)"/>'+tag(246,309,'Missed',94)+'</g>'+
- tag(150,180,dest,124)+resident(person,'settle',10,274,104);
+ tag(150,180,dest,124)+'<g id="od-errand-residents">'+groundedResident(person,errandFeet[kind],kind==='shortcut'?82:104)+(kind==='shortcut'?groundedResident('tansy',[105,288],72):'')+'</g>';
 }
 function clue(){
  let s=sky+'<rect x="14" y="14" width="372" height="372" rx="22" fill="#f7ebd1" stroke="#b49d74" stroke-width="2"/>';
@@ -122,6 +129,12 @@ function timeline(shot,route){
    const t=Math.max(0,Math.min(1,(ms-650)/1550)),pt=flight.getPointAtLength(flight.getTotalLength()*smooth(t));mover.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
    if(!quiet&&t>0&&!launched){launched=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'start')}
    if(t===1){if(detail)detail.setAttribute('opacity','1');if(!quiet&&!arrived){arrived=true;window.LatchlingsSFX?.openingTravel(index===0?2:index===1?4:index===2?6:index===3?7:15,'arrival')}}
+  }
+  for(const actor of scene.querySelectorAll('.od-grounded-resident')){
+   const reaction=actor.querySelector('.od-reaction'),pose=ms<2200?'anticipate':'settle';
+   if(reaction.dataset.pose!==pose){reaction.dataset.pose=pose;reaction.querySelector('image').setAttribute('href',HOME+actor.dataset.name+'-'+pose+'.webp')}
+   const t=Math.max(0,Math.min(1,(ms-2200)/450)),pulse=Math.sin(Math.PI*t);
+   reaction.setAttribute('transform','scale('+(1+.035*pulse)+' '+(1-.06*pulse)+')');
   }
   const callProp=scene.querySelector('#od-call-prop'),finalResidents=scene.querySelector('#od-final-residents');
   if(callProp){const t=Math.max(0,Math.min(1,(ms-400)/650));callProp.setAttribute('transform','translate(0 '+(-8*Math.sin(Math.PI*t))+')')}
