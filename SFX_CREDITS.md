@@ -117,3 +117,7 @@ Five additional unmodified WAVs from the credited Kenney Interface Sounds pack, 
 - `assets/sfx/waykeeper-answer.wav`: `pluck_002.wav`, Kenney CC0.
 - `assets/sfx/map-paper.wav`: `scratch_003.wav`, Kenney CC0.
 - `assets/sfx/route-restored.wav`: `confirmation_004.wav`, Kenney CC0.
+
+## Study 19 measured balance and animation-linked cues (review)
+
+No new recordings or audio transformations. Based on Study 18 RMS/peak report, quieter gain for hint, confirm, restored-route and campaign cues; slightly stronger quiet Waykeeper reply and long travel. Environmental beds raised modestly within existing .09-per-voice ceiling. One-shot budget .34, maximum travel .126; full-scale linear ceiling .886 (theoretical only). Opening flights emit travel/arrival cues from real animation lifecycle; reduced motion emits immediate semantic arrival; canceled/reprojected flights cannot repeat a phase. All preference keys and unified ordinary landing remain unchanged. Actual device listening and acoustic balance are not established by these measurements.

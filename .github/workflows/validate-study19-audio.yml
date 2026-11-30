@@ -1,0 +1,67 @@
+name: Validate and Package Study 19 Audio Review
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['sfx400.js','ambience400.js','opening-cinematic400.js','tests/study19-sync.browser.cjs','tools/measure-audio-mix.py','.github/workflows/validate-study19-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study19-audio
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python tools/measure-audio-mix.py
+      - run: node tests/study19-sync.browser.cjs
+      - run: node tests/study18-tactile.browser.cjs
+      - run: node tests/study17-ambience.browser.cjs
+      - run: node tests/study16-audio.browser.cjs
+      - run: node tests/active-art-release.browser.cjs
+      - run: node tests/opening-world-coherence.browser.cjs
+      - run: node tests/cinematics-regression.browser.cjs
+      - run: node tests/economy-attempt.browser.cjs
+      - name: Package exact runtime and verify isolated browser
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess, shutil
+          out=pathlib.Path('test-artifacts/audio-review')
+          out.mkdir(parents=True,exist_ok=True)
+          prefixes=('assets/','title-island-concepts/','opening-art/','cinematic-art/','regional-art/','art-v2/')
+          files=[p for p in subprocess.check_output(['git','ls-files'],text=True).splitlines() if p.startswith(prefixes) or ('/' not in p and p.endswith(('.html','.js','.css')))]
+          for p in files:
+              target=out/p
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(p,target)
+              assert target.read_bytes()==subprocess.check_output(['git','show','HEAD:'+p]),p
+          for p in ['SFX_CREDITS.md','MUSIC_CREDITS.md','tools/audio-review-readme.md']:
+              shutil.copyfile(p,out/('README-AUDIO.md' if p.endswith('readme.md') else p))
+          shutil.copyfile('test-artifacts/study19/mix-measurements.json',out/'mix-measurements.json')
+          (out/'VERIFIED-SOURCE.txt').write_text(subprocess.check_output(['git','rev-parse','HEAD'],text=True))
+          print('PASS byte-matched',len(files),'runtime files')
+          PY
+          cp -r tests test-artifacts/audio-review/
+          node test-artifacts/audio-review/tests/study19-sync.browser.cjs
+          node test-artifacts/audio-review/tests/active-art-release.browser.cjs
+          rm -r test-artifacts/audio-review/tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latchlings-study19-audio-review
+          path: test-artifacts/audio-review/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study19-mix-measurements
+          path: test-artifacts/study19/
+      - name: Full exact-source regression
+        run: npm test

@@ -4,18 +4,18 @@
  // looping media elements exist; changing a layer fades it out before replacement.
  const pack=window.LatchlingsAmbiencePack||{};
  const profiles=Object.freeze({
-  home:[['birds',.065],['brook',.025]],
-  1:[['birds',.048],['brook',.036]],
-  2:[['crickets',.044],['birds',.020]],
-  3:[['brook',.052],['hearth',.016]],
-  4:[['hearth',.045],['crickets',.022]],
-  5:[['brook',.055],['birds',.014]],
-  6:[['workroom',.058],['hearth',.019]],
-  7:[['storm',.053],['workroom',.022]],
-  8:[['rain',.040],['crickets',.014]],
-  call:[['birds',.025],['rain',.018]],
-  maps:[['workroom',.030],['hearth',.026]],
-  reunion:[['birds',.058],['brook',.030]]
+  home:[['birds',.088],['brook',.042]],
+  1:[['birds',.072],['brook',.047]],
+  2:[['crickets',.062],['birds',.030]],
+  3:[['brook',.065],['hearth',.020]],
+  4:[['hearth',.050],['crickets',.035]],
+  5:[['brook',.075],['birds',.025]],
+  6:[['workroom',.080],['hearth',.022]],
+  7:[['storm',.068],['workroom',.035]],
+  8:[['rain',.060],['crickets',.026]],
+  call:[['birds',.036],['rain',.025]],
+  maps:[['workroom',.045],['hearth',.030]],
+  reunion:[['birds',.078],['brook',.042]]
  });
  const slots=[0,1].map(()=>({audio:null,key:null,target:null,gain:0,starting:false,epoch:0}));
  let unlocked=false,cinematic=null,visual=null,step=0,frame=0,duckUntil=0,duckTimer=0,lastProfile=null,lastTick=0;

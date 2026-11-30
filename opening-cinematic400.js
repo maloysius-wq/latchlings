@@ -202,11 +202,14 @@ function effectiveReduced(){return matchMedia('(prefers-reduced-motion: reduce)'
 function travel(root,selector,pathSelector,duration,startAt=0){
  const el=root.querySelector(selector),path=root.querySelector(pathSelector);if(!el||!path||!path.getTotalLength())return;
  el.getAnimations().forEach(a=>a.cancel());
- if(effectiveReduced()){const p=path.getPointAtLength(path.getTotalLength());setPoint(el,p);return}
+ const step=Number(root.dataset.step),isCurrent=()=>root.isConnected&&Number(root.dataset.step)===step;
+ if(effectiveReduced()){const p=path.getPointAtLength(path.getTotalLength());setPoint(el,p);window.LatchlingsSFX?.openingTravel(step,[4,6,7,16].includes(step)?'arrival':'start');return}
  const from=Math.max(0,Math.min(.995,startAt)),frames=[],length=path.getTotalLength(),count=Math.max(2,Math.ceil((1-from)*20));
  for(let i=0;i<=count;i++){const t=from+(1-from)*i/count,p=path.getPointAtLength(length*t);frames.push({left:p.x+'px',top:p.y+'px'})}
  if(from>0){const start=path.getPointAtLength(length*from);el.style.left=start.x+'px';el.style.top=start.y+'px'}
- el.animate(frames,{duration:Math.max(16,duration),easing:'cubic-bezier(.35,.05,.2,1)',fill:'forwards'});
+ const animation=el.animate(frames,{duration:Math.max(16,duration),easing:'cubic-bezier(.35,.05,.2,1)',fill:'forwards'});
+ window.LatchlingsSFX?.openingTravel(step,'start');
+ animation.finished.then(()=>{if(isCurrent())window.LatchlingsSFX?.openingTravel(step,'arrival')}).catch(()=>{});
 }
 function syncGeometry(root){
  const camera=root.querySelector('.opening-world-camera'),map=root.querySelector('.opening-route-map');if(!camera||!map||root.dataset.homeReady!=='true')return false;

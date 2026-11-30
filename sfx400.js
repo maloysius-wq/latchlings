@@ -8,10 +8,10 @@
     uiTap: ['ui-tap.wav', 0.22, 3],
     uiBack: ['ui-back.wav', 0.24, 2],
     uiOpen: ['ui-open.wav', 0.22, 2],
-    uiConfirm: ['ui-confirm.wav', 0.28, 2],
+    uiConfirm: ['ui-confirm.wav', 0.18, 2],
     screenSwipe: ['screen-swipe.wav', 0.18, 2],
     nextLevel: ['next-level.wav', 0.16, 2],
-    hint: ['hint.wav', 0.30, 2],
+    hint: ['hint.wav', 0.16, 2],
     selectLatchling: ['select-latchling.wav', 0.30, 3],
     cycleLatchling: ['cycle-latchling.wav', 0.26, 3],
     invalid: ['invalid.wav', 0.28, 2],
@@ -20,18 +20,18 @@
     capture: ['capture.wav', 0.14, 3],
     levelClear: ['level-clear.wav', 0.12, 2],
     levelLose: ['level-lose.wav', 0.30, 2],
-    campaignComplete: ['campaign-complete.wav', 0.42, 2],
+    campaignComplete: ['campaign-complete.wav', 0.28, 2],
     stopSoft: ['stop-soft.wav', 0.26, 3],
     ceramicSeat: ['ceramic-seat.wav', 0.075, 2],
     waykeeperDial: ['waykeeper-dial.wav', 0.19, 2],
-    waykeeperAnswer: ['waykeeper-answer.wav', 0.20, 2],
+    waykeeperAnswer: ['waykeeper-answer.wav', 0.24, 2],
     mapPaper: ['map-paper.wav', 0.16, 2],
-    routeRestored: ['route-restored.wav', 0.18, 2]
+    routeRestored: ['route-restored.wav', 0.13, 2]
   };
   const MOVE_DEFS = {
-    short: ['move-short.wav', 0.17],
-    medium: ['move-medium.wav', 0.17],
-    long: ['move-long.wav', 0.17]
+    short: ['move-short.wav', 0.15],
+    medium: ['move-medium.wav', 0.16],
+    long: ['move-long.wav', 0.21]
   };
 
   let enabled = loadEnabled();
@@ -40,11 +40,13 @@
   const routeTimers = new Set();
   let activeMove = null;
   let cinematicCue = null;
+  let openingStep=null,openingPhases=new Set(),lastOpeningArrival=null;
+  const playTokens=new WeakMap();
   const storyVoices=new Set();
   let oneShots=[];
-  const ONE_SHOT_BUDGET=.40,MAX_ONE_SHOTS=4;
+  const ONE_SHOT_BUDGET=.34,MAX_ONE_SHOTS=4;
   function pruneVoices(){oneShots=oneShots.filter(a=>!a.paused&&!a.ended)}
-  function retire(a){try{a.pause();a.currentTime=0}catch(_){}storyVoices.delete(a);oneShots=oneShots.filter(v=>v!==a)}
+  function retire(a){playTokens.set(a,(playTokens.get(a)||0)+1);try{a.pause();a.currentTime=0}catch(_){}storyVoices.delete(a);oneShots=oneShots.filter(v=>v!==a)}
   function stopStoryVoices(){for(const a of [...storyVoices])retire(a);storyVoices.clear()}
   function claimVoice(a,key){pruneVoices();oneShots=oneShots.filter(v=>v!==a);storyVoices.delete(a);const gain=DEFINITIONS[key][1]*SFX_OUTPUT_SCALE;while(oneShots.length>=MAX_ONE_SHOTS||oneShots.reduce((n,v)=>n+v.volume,0)+gain>ONE_SHOT_BUDGET){if(!oneShots.length)break;retire(oneShots[0])}a.volume=gain;oneShots.push(a)}
 
@@ -99,8 +101,9 @@
       audio.pause();
       audio.currentTime = 0;
       claimVoice(audio,key);
+      const token=(playTokens.get(audio)||0)+1;playTokens.set(audio,token);
       const promise = audio.play();
-      if (promise && typeof promise.catch === 'function') promise.catch(() => retire(audio));
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {if(playTokens.get(audio)===token)retire(audio)});
       return audio;
     } catch (_) {retire(audio)}
   }
@@ -168,9 +171,7 @@
     stopMove();
     clearRouteTimers();
     stopStoryVoices();oneShots=[];
-    pools.forEach(pool => pool.forEach(audio => {
-      try { audio.pause(); audio.currentTime = 0; } catch (_) {}
-    }));
+    pools.forEach(pool => pool.forEach(retire));
   }
 
   function setEnabled(next) {
@@ -238,13 +239,23 @@
   // No narration, no synthetic tones, no playback-rate/pitch changes.
   const openingCues={4:'screenSwipe',5:'stopSoft',6:'stopSoft',7:'screenSwipe',13:'waykeeperDial',15:'screenSwipe',16:'waykeeperAnswer',18:'mapPaper',21:'routeRestored'};
   const sceneCues={'porch-reconnect':'routeRestored','map-drawer':'mapPaper','dated-maps':'mapPaper','automation':'waykeeperDial','brand-new-route':'routeRestored','signals':'waykeeperAnswer','living-network':'boardSwitch','homeward-network':'routeRestored'};
-  function storyCue(id,visual,step,line){
+  const openingFlights={2:{start:'screenSwipe'},4:{start:'screenSwipe',arrival:'stopSoft'},6:{start:'screenSwipe',arrival:'stopSoft'},7:{start:'screenSwipe',arrival:'stopSoft'},15:{start:'screenSwipe'},16:{arrival:'waykeeperAnswer'}};
+  function storyPlay(key){if(key){const a=play(key);if(a)storyVoices.add(a)}}
+  function storyCue(id,visual,step,line,motionDriven=false){
     const identity=id+':'+visual+':'+step+':'+line;
     if(cinematicCue===identity)return;
     cinematicCue=identity;
     stopStoryVoices();
-    const key=id==='opening'?openingCues[step]:line===0?sceneCues[visual]:null;
-    if(key){const a=play(key);if(a)storyVoices.add(a)}
+    openingStep=id==='opening'&&motionDriven?step:null;openingPhases=new Set();
+    if(openingStep!==null&&openingFlights[step])return;
+    const key=id==='opening'?(motionDriven&&step===5&&lastOpeningArrival===4?null:openingCues[step]):line===0?sceneCues[visual]:null;
+    storyPlay(key);
+  }
+  function openingTravel(step,phase){
+    if(openingStep!==step||openingPhases.has(phase)||!cinematicCue)return;
+    openingPhases.add(phase);
+    if(phase==='arrival')lastOpeningArrival=step;
+    storyPlay(openingFlights[step]?.[phase]);
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopEverything();
@@ -268,10 +279,10 @@
     campaignComplete: () => play('campaignComplete'),
     isEnabled: () => enabled,
     setEnabled,
-    storyCue,
+    storyCue,openingTravel,
     routeRestored:()=>play('routeRestored'),
     mixStatus:()=>{pruneVoices();return {oneShots:oneShots.map(a=>({src:a.src,volume:a.volume})),move:activeMove&&!activeMove.paused?activeMove.volume:0,story:storyVoices.size}},
-    endStory:()=>{cinematicCue=null;stopStoryVoices()},
+    endStory:()=>{cinematicCue=null;openingStep=null;openingPhases.clear();lastOpeningArrival=null;stopStoryVoices()},
     stopAll: stopEverything
   };
 })();

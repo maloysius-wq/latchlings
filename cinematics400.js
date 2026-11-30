@@ -278,10 +278,10 @@ function renderTurn(){
  nextBtn.textContent=lastBeat&&lastLine?c.finalLabel:(lastLine?'Next scene':'Continue');
  if(activeId==='opening'&&window.LatchlingsOpeningScene){
   const step=CINEMATICS.opening.beats.slice(0,activeIndex).reduce((n,beat)=>n+beat.lines.length,0)+activeLine+1;
+  window.LatchlingsSFX?.storyCue(activeId,b.visual,step,activeLine,true);
   window.LatchlingsOpeningScene.sync(document.getElementById('cinematicStage'),step,{character,suitSvg});
   nextBtn.textContent=window.LatchlingsOpeningScene.buttonLabel(step);
   o.dataset.openingStep=String(step);
-  window.LatchlingsSFX?.storyCue(activeId,b.visual,step,activeLine);
  } else window.LatchlingsSFX?.storyCue(activeId,b.visual,activeIndex,activeLine);
  window.LatchlingsAmbience?.scene(activeId,b.visual,Number(o.dataset.openingStep)||0);
  const copy=document.querySelector('.cinematic-copy');if(copy)copy.scrollTop=0;
