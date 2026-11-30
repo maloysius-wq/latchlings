@@ -77,6 +77,7 @@
       routeTimers.add(timer);
       return;
     }
+    if (['capture','levelClear','campaignComplete','uiConfirm','boardSwitch'].includes(key)) window.LatchlingsAmbience?.duck(420);
     const pool = getPool(key);
     if (!pool.length) return;
     const index = poolIndices.get(key) || 0;
@@ -104,6 +105,7 @@
   function startMove(pathLength) {
     if (!enabled || document.hidden) return;
     clearRouteTimers();
+    window.LatchlingsAmbience?.duck(Math.min(500,220+pathLength*24));
     stopMove(false);
     const [file, volume] = MOVE_DEFS[moveKind(pathLength)];
     const audio = makeAudio(file, volume);
@@ -159,6 +161,7 @@
     saveEnabled();
     if (!enabled) stopEverything();
     updateSettingsButton();
+    window.LatchlingsAmbience?.sync();
   }
 
   function updateSettingsButton() {

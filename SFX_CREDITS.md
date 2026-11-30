@@ -95,3 +95,15 @@ Although not legally required under CC0, a credits page may include:
 ## Study 16 cinematic cues (review)
 
 Existing shipping recordings are reused sparingly at semantic story events (route travel, missed landing, call, response, map reveal, machinery, reconnection). Cues are keyed to actual dialogue turns, not timers or resize events. No newly sourced recording or runtime synthesis is introduced. Music uses existing credited chapter tracks; mute preferences remain independent.
+
+## Study 17 recorded environmental ambience (review)
+
+Seven CC0 field-recording derivatives imported from the same public archive used for music, pinned to `f298bf5d4fa9a0f1552ce8ca437ea1d940b42d4f`. Exact original recording IDs, credits, license references and archive blob hashes are in `tools/ambience-sources.json`. The original archive's seamless Ogg loops are retained; MP3 compatibility copies are transcoded without speed or pitch changes. The two-layer mixer uses ordinary gain, looping and pause controls only. Ambience obeys Sound Effects mute; music remains independent. The original unified soft-stop and travel recordings remain unchanged. Low-level ambience ducks under salient feedback to leave the recorded tactile cues audible.
+
+- birds: resaural, Freesound 634511, CC0 1.0, https://freesound.org/s/634511/
+- brook: cher1101, Freesound 671883, CC0 1.0, https://freesound.org/s/671883/
+- crickets: felixblume, Freesound 479041, CC0 1.0, https://freesound.org/s/479041/
+- hearth: uniuniversal, Freesound 620007, CC0 1.0, https://freesound.org/s/620007/
+- workroom: AlexLane, Freesound 459843, CC0 1.0, https://freesound.org/s/459843/
+- storm: nickmaysoundmusic, Freesound 513251, CC0 1.0, https://freesound.org/s/513251/
+- rain: joedeshon, Freesound 430765, CC0 1.0, https://freesound.org/s/430765/

@@ -1,0 +1,69 @@
+{
+  "repository": "euuuuuuan/todak-public",
+  "revision": "f298bf5d4fa9a0f1552ce8ca437ea1d940b42d4f",
+  "sources": [
+    {
+      "key": "birds",
+      "file": "assets/ambience/birds_dawn.ogg",
+      "gitBlob": "45604edef97c82c1882edba5c888a33d5869a77c",
+      "id": "634511",
+      "creator": "resaural",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/634511/"
+    },
+    {
+      "key": "brook",
+      "file": "assets/ambience/stream_brook.ogg",
+      "gitBlob": "a694ca43849744a8b6746f72a27ea54d13b3bff7",
+      "id": "671883",
+      "creator": "cher1101",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/671883/"
+    },
+    {
+      "key": "crickets",
+      "file": "assets/ambience/crickets.ogg",
+      "gitBlob": "72cfe2ae567a1236cf07d17f4dbbccb07a0c8230",
+      "id": "479041",
+      "creator": "felixblume",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/479041/"
+    },
+    {
+      "key": "hearth",
+      "file": "assets/ambience/fire_hearth.ogg",
+      "gitBlob": "668eb4f1f6c8f3f525c81fe38afd6909114f3daa",
+      "id": "620007",
+      "creator": "uniuniversal",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/620007/"
+    },
+    {
+      "key": "workroom",
+      "file": "assets/ambience/kitchen_room.ogg",
+      "gitBlob": "6fa1f6c04b6b18d53704ce96f4e5eb412d6a2dfc",
+      "id": "459843",
+      "creator": "AlexLane",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/459843/"
+    },
+    {
+      "key": "storm",
+      "file": "assets/ambience/storm_far.ogg",
+      "gitBlob": "336e2633e6379a3a59887b1cd080579b99707a2b",
+      "id": "513251",
+      "creator": "nickmaysoundmusic",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/513251/"
+    },
+    {
+      "key": "rain",
+      "file": "assets/ambience/rain_soft.ogg",
+      "gitBlob": "302b063048de64dd1042c0e0794e78bf3036068f",
+      "id": "430765",
+      "creator": "joedeshon",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/s/430765/"
+    }
+  ]
+}
