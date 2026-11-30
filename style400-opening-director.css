@@ -3,7 +3,7 @@
 #cinematicOverlay[data-directed="true"] .cinematic-head{grid-area:head;min-height:48px;padding:4px 12px;background:#fff4db}
 #cinematicOverlay[data-directed="true"] .cinematic-stage{grid-area:scene;min-height:0!important;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#94bfcb,#e3e6cf)}
 #cinematicOverlay[data-directed="true"] .cinematic-stage::before,#cinematicOverlay[data-directed="true"] .cinematic-stage::after{display:none!important}
-#cinematicOverlay[data-directed="true"] .od-scene{display:block;width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden}
+#cinematicOverlay[data-directed="true"] .od-scene{display:block;width:100%;height:100%;max-height:100%;min-height:0;overflow:visible}
 #cinematicOverlay[data-directed="true"] .cinematic-copy{grid-area:copy;min-height:0;max-height:40vh;padding:10px 16px 12px;overflow:auto;background:#fff2d6}
 #cinematicOverlay[data-directed="true"] .cinematic-counter{font-size:11px;color:#766144}
 #cinematicOverlay[data-directed="true"] .cinematic-copy h2{font-size:12px!important;line-height:1.25;color:#66725e;font-family:system-ui;font-weight:700;margin:2px 0}
@@ -24,3 +24,13 @@
 html[data-text-size="large"] #cinematicOverlay[data-directed="true"] .od-copy{font-size:18px}
 @media(max-height:620px) and (orientation:portrait){#cinematicOverlay[data-directed="true"] .cinematic-copy{padding:6px 12px;max-height:43vh}#cinematicOverlay[data-directed="true"] .cinematic-copy h3{font-size:19px}#cinematicOverlay[data-directed="true"] .cinematic-head{min-height:44px}}
 @media(orientation:landscape) and (max-height:620px){#cinematicOverlay[data-directed="true"] .cinematic-shell{width:min(1080px,100%);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"head head" "scene copy" "footer footer";grid-template-rows:auto minmax(0,1fr) auto!important}#cinematicOverlay[data-directed="true"] .cinematic-copy{max-height:none;justify-content:center}}
+
+/* The legacy opening hides beat titles and reserves a fixed copy grid; the director owns its own hierarchy. */
+#cinematicOverlay[data-directed="true"] .cinematic-copy{display:flex;flex-direction:column;justify-content:center;gap:2px}
+#cinematicOverlay[data-directed="true"] #cinematicBeat{display:block!important;font:800 clamp(18px,4.5vw,24px)/1.12 Georgia,serif;margin:2px 0 4px;color:#294c3c}
+#cinematicOverlay[data-directed="true"] .od-copy{margin:0}
+@media(max-height:620px){
+ #cinematicOverlay[data-directed="true"] #cinematicTitle{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0;padding:0}
+ #cinematicOverlay[data-directed="true"] #cinematicBeat{font-size:17px;margin:1px 0 2px}
+ #cinematicOverlay[data-directed="true"] .cinematic-copy{gap:1px}
+}
