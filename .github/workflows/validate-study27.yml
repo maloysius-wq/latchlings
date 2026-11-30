@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: validate-study27-${{ github.event.pull_request.number || github.ref }}
+  group: validate-study27-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
 
 jobs:

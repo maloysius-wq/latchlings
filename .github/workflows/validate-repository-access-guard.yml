@@ -17,7 +17,7 @@ on:
       - '.github/workflows/validate-repository-access-guard.yml'
 
 concurrency:
-  group: validate-repository-access-guard-${{ github.event.pull_request.number || github.ref }}
+  group: validate-repository-access-guard-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
 
 jobs:

@@ -19,7 +19,7 @@ on:
       - '.github/workflows/queue-cleanup-once.yml'
 
 concurrency:
-  group: validate-game-${{ github.event.pull_request.number || github.ref }}
+  group: validate-game-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
 
 jobs:
