@@ -1,0 +1,22 @@
+name: Validate Study 16 Audio
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['music400.js','sfx400.js','cinematics400.js','tests/study16-audio.browser.cjs','.github/workflows/validate-study16-audio.yml']
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study16-audio.browser.cjs
+      - run: node tests/active-art-release.browser.cjs
+      - run: node tests/opening-world-coherence.browser.cjs
+      - run: node tests/cinematics-regression.browser.cjs
+      - run: node tests/economy-attempt.browser.cjs

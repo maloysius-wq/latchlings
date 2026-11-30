@@ -91,3 +91,7 @@ https://gamesounds.xyz/?dir=Kenney%27s%20Sound%20Pack/Foley%20Sounds/Woosh
 Although not legally required under CC0, a credits page may include:
 
 `Sound effects by Kenney (kenney.nl), used under CC0.`
+
+## Study 16 cinematic cues (review)
+
+Existing shipping recordings are reused sparingly at semantic story events (route travel, missed landing, call, response, map reveal, machinery, reconnection). Cues are keyed to actual dialogue turns, not timers or resize events. No newly sourced recording or runtime synthesis is introduced. Music uses existing credited chapter tracks; mute preferences remain independent.

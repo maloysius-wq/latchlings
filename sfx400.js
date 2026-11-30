@@ -34,6 +34,7 @@
   const poolIndices = new Map();
   const routeTimers = new Set();
   let activeMove = null;
+  let cinematicCue = null;
 
   function loadEnabled() {
     try {
@@ -67,7 +68,7 @@
   }
 
   function play(key, delay = 0) {
-    if (!enabled) return;
+    if (!enabled || document.hidden) return;
     if (delay > 0) {
       const timer = setTimeout(() => {
         routeTimers.delete(timer);
@@ -101,7 +102,7 @@
   }
 
   function startMove(pathLength) {
-    if (!enabled) return;
+    if (!enabled || document.hidden) return;
     clearRouteTimers();
     stopMove(false);
     const [file, volume] = MOVE_DEFS[moveKind(pathLength)];
@@ -213,8 +214,19 @@
     observer.observe(modalNode, {childList: true, subtree: true});
   }
 
+  // Reuse the existing licensed recordings for sparse, action-specific story cues.
+  // No narration, no synthetic tones, no playback-rate/pitch changes.
+  const openingCues={4:'screenSwipe',5:'stopSoft',6:'stopSoft',7:'screenSwipe',13:'uiOpen',15:'screenSwipe',16:'uiConfirm',18:'uiOpen',21:'capture'};
+  const sceneCues={'porch-reconnect':'uiConfirm','map-drawer':'uiOpen','automation':'boardSwitch','brand-new-route':'uiConfirm','signals':'uiOpen','living-network':'boardSwitch','homeward-network':'capture'};
+  function storyCue(id,visual,step,line){
+    const identity=id+':'+visual+':'+step+':'+line;
+    if(cinematicCue===identity)return;
+    cinematicCue=identity;
+    const key=id==='opening'?openingCues[step]:line===0?sceneCues[visual]:null;
+    if(key)play(key);
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopMove();
+    if (document.hidden) stopEverything();
   });
 
   window.LatchlingsSFX = {
@@ -235,6 +247,8 @@
     campaignComplete: () => play('campaignComplete'),
     isEnabled: () => enabled,
     setEnabled,
+    storyCue,
+    endStory:()=>{cinematicCue=null;stopEverything()},
     stopAll: stopEverything
   };
 })();

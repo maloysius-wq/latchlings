@@ -28,6 +28,10 @@
   let requestedKey = 'title';
   let transitionToken = 0;
   let fadeFrame = 0;
+  let fadeResolve = null;
+  let switchingTo = null;
+  let cinematicId = null;
+  let retryPlayback = false;
 
   function loadEnabled() {
     try {
@@ -65,6 +69,7 @@
   }
 
   function desiredTrackKey() {
+    if (cinematicId) return ({opening:'1','across-drift':'5','old-maps':'6',homeward:'8'})[cinematicId] || 'title';
     if (atlasRewardScreenActive()) return atlasChapterKey() || (/^[1-8]$/.test(requestedKey) ? requestedKey : '1');
     if (activeScreenId() !== 'game') return 'title';
     return String(Math.max(1, Math.min(8, Math.ceil(displayedLevel() / 50))));
@@ -73,6 +78,7 @@
   function cancelFade() {
     if (fadeFrame) cancelAnimationFrame(fadeFrame);
     fadeFrame = 0;
+    if (fadeResolve) { const done=fadeResolve; fadeResolve=null; done(false); }
   }
 
   function clampVolume(value) {
@@ -85,97 +91,90 @@
     const from = audio.volume;
     const clamped = clampVolume(target);
     return new Promise(resolve => {
+      fadeResolve=resolve;
       function step(now) {
-        if (token !== transitionToken) { resolve(false); return; }
+        if (token !== transitionToken) { fadeFrame=0; fadeResolve=null; resolve(false); return; }
         const t = Math.max(0, Math.min(1, (now - start) / Math.max(1, duration)));
         audio.volume = clampVolume(from + (clamped - from) * t);
         if (t < 1) fadeFrame = requestAnimationFrame(step);
-        else { fadeFrame = 0; resolve(true); }
+        else { fadeFrame = 0; fadeResolve=null; resolve(true); }
       }
       fadeFrame = requestAnimationFrame(step);
     });
   }
 
+  const canPlay = () => enabled && unlocked && !document.hidden;
   async function beginCurrentTrack(token, fadeMs = FADE_MS) {
-    if (token !== transitionToken || !enabled || !unlocked) return;
+    if (token !== transitionToken || !canPlay()) return;
     try {
       await audio.play();
       if (token !== transitionToken) return;
+      if (!canPlay()) { audio.pause(); return; }
+      retryPlayback=false;
       await fadeTo(TARGET_VOLUME, fadeMs, token);
     } catch (_) {
-      // Browsers may still block playback until a later user gesture.
-      // The next pointer/key interaction retries through unlockAudio().
+      if (token === transitionToken) retryPlayback=true;
     }
   }
 
   async function switchTrack(key, immediate = false) {
     requestedKey = key;
-    const fadeMs = atlasRewardScreenActive() ? ATLAS_FADE_MS : FADE_MS;
-    if (!TRACKS[key] || !enabled || !unlocked) return;
-    if (currentKey === key && audio.src) {
-      if (audio.paused) beginCurrentTrack(transitionToken, fadeMs);
-      return;
-    }
-
-    const token = ++transitionToken;
-    if (!immediate && currentKey && !audio.paused) await fadeTo(0, fadeMs, token);
-    if (token !== transitionToken) return;
-
-    audio.pause();
-    audio.src = TRACKS[key];
-    audio.currentTime = 0;
-    audio.volume = immediate ? TARGET_VOLUME : 0;
-    currentKey = key;
-    await beginCurrentTrack(token, fadeMs);
-  }
-
-  function syncMusic(immediate = false) {
-    const key = desiredTrackKey();
-    requestedKey = key;
-    if (!enabled || !unlocked) return;
-    switchTrack(key, immediate);
-  }
-
-  function unlockAudio() {
-    if (unlocked) {
-      if (enabled && audio.paused) syncMusic();
-      return;
-    }
-    unlocked = true;
-
-    // Prime this single media element inside the actual gesture. The screen
-    // may change during the ensuing click, so sync again on the next task.
-    audio.src = TRACKS.title;
-    audio.loop = true;
-    audio.volume = 0;
-    const priming = audio.play();
-    if (priming && typeof priming.then === 'function') {
-      priming.then(() => {
+    if (!TRACKS[key] || !canPlay()) return;
+    if (switchingTo === key && !immediate) return;
+    if (currentKey === key && !switchingTo && !audio.paused && !retryPlayback) return;
+    const token=++transitionToken;
+    cancelFade();
+    switchingTo=key;
+    const fadeMs=atlasRewardScreenActive()?ATLAS_FADE_MS:FADE_MS;
+    try {
+      // A reselected current track cancels a pending departure and fades back up
+      // without resetting its playhead.
+      if (currentKey!==key || !audio.src) {
+        if (!immediate && currentKey && !audio.paused) await fadeTo(0,fadeMs,token);
+        if (token!==transitionToken || !canPlay()) return;
         audio.pause();
-        audio.currentTime = 0;
-        currentKey = null;
-        setTimeout(() => syncMusic(true), 0);
-      }).catch(() => {
-        currentKey = null;
-      });
-    } else {
-      setTimeout(() => syncMusic(true), 0);
+        audio.src=TRACKS[key];
+        audio.currentTime=0;
+        audio.volume=immediate?TARGET_VOLUME:0;
+        currentKey=key;
+      }
+      await beginCurrentTrack(token,fadeMs);
+    } finally {
+      if(token===transitionToken) switchingTo=null;
     }
   }
-
+  function syncMusic(immediate=false) {
+    const key=desiredTrackKey();
+    requestedKey=key;
+    if(canPlay()) void switchTrack(key,immediate);
+  }
+  function unlockAudio() {
+    // Start on the actual gesture, including same-origin Little Home controls.
+    // No muted priming playback or delayed pause can race with a new scene.
+    const first=!unlocked;
+    unlocked=true;
+    if(canPlay()&&(first||audio.paused||retryPlayback)) syncMusic(true);
+  }
+  function suspendPlayback() {
+    ++transitionToken;
+    cancelFade();
+    switchingTo=null;
+    retryPlayback=false;
+    audio.pause();
+    audio.volume=0;
+  }
   function setEnabled(next) {
-    enabled = !!next;
+    enabled=!!next;
     saveEnabled();
-    if (!enabled) {
-      ++transitionToken;
-      cancelFade();
-      audio.pause();
-      audio.volume = 0;
-    } else if (unlocked) {
-      currentKey = null;
-      syncMusic(true);
-    }
+    if(!enabled) suspendPlayback();
+    else if(unlocked) syncMusic(true);
     updateSettingsButton();
+  }
+  function setCinematic(id) {
+    const next=id||null;
+    if(cinematicId===next) return;
+    cinematicId=next;
+    syncMusic();
   }
 
   function updateSettingsButton() {
@@ -227,17 +226,29 @@
   document.addEventListener('pointerdown', unlockAudio, {passive: true});
   document.addEventListener('keydown', unlockAudio, {passive: true});
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      audio.pause();
-    } else if (enabled && unlocked) {
-      syncMusic();
-    }
+  const boundHomeDocuments=new WeakSet();
+  function bindHomeGesture(){
+    try {
+      const doc=document.getElementById('homeTitleFrame')?.contentDocument;
+      if(!doc||boundHomeDocuments.has(doc))return;
+      boundHomeDocuments.add(doc);
+      doc.addEventListener('pointerdown',unlockAudio,{passive:true});
+      doc.addEventListener('keydown',unlockAudio,{passive:true});
+    }catch(_){}
+  }
+  const homeFrame=document.getElementById('homeTitleFrame');
+  homeFrame?.addEventListener('load',bindHomeGesture);
+  bindHomeGesture();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)suspendPlayback();
+    else if(enabled&&unlocked)syncMusic(true);
   });
 
   // Expose a tiny debug surface without coupling the puzzle engine to audio.
   window.LatchlingsMusic = {
     sync: syncMusic,
+    setCinematic,
+    status:()=>({enabled,unlocked,requestedKey,currentKey,switchingTo,paused:audio.paused,volume:audio.volume,retryPlayback}),
     isEnabled: () => enabled,
     setEnabled,
     current: () => currentKey,
