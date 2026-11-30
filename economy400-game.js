@@ -167,7 +167,7 @@
    try{
     move=await api.prepareMove({pi,dir,generation});if(generation!==moveRequestSerial){await api.cancelMove(move);return;}
     const res=move.result,el=document.querySelector(`.latchling[data-pi="${pi}"]`);
-    root.LatchlingsSFX?.startMove(res.path.length);root.LatchlingsSFX?.scheduleRouteEvents(res.events,res.path.length);
+    root.LatchlingsSFX?.startMove(res.path.length);root.LatchlingsSFX?.scheduleRouteEvents(res.events,res.path.length,effectiveReducedMotion());
     await animateMove(el,move.from,res,lev.size);
     if(generation!==moveRequestSerial){await api.cancelMove(move);return;}
     let next=pi;

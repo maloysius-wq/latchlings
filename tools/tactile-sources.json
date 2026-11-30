@@ -1,0 +1,33 @@
+{
+  "repository": "Calinou/kenney-interface-sounds",
+  "revision": "4596a49eaf5a533948d49a47467f606bcdea70ff",
+  "license": "CC0-1.0",
+  "licenseBlob": "1fc5acf8243a8ac899403e7297f8c5efdc4258f2",
+  "sources": [
+    {
+      "key": "ceramic-seat",
+      "file": "addons/kenney_interface_sounds/glass_002.wav",
+      "gitBlob": "e0509e02585f8b44cd2cdb032df7173e0364c9ed"
+    },
+    {
+      "key": "waykeeper-dial",
+      "file": "addons/kenney_interface_sounds/toggle_004.wav",
+      "gitBlob": "239226df825a93812c951458c01136b8cc58fdd1"
+    },
+    {
+      "key": "waykeeper-answer",
+      "file": "addons/kenney_interface_sounds/pluck_002.wav",
+      "gitBlob": "88d319300afa92441bb161c6c5e9a435504401c6"
+    },
+    {
+      "key": "map-paper",
+      "file": "addons/kenney_interface_sounds/scratch_003.wav",
+      "gitBlob": "c0b13b0426eb7a659a2b16f09469cb16dfd3d8cd"
+    },
+    {
+      "key": "route-restored",
+      "file": "addons/kenney_interface_sounds/confirmation_004.wav",
+      "gitBlob": "4aa7f6599f0b3291308dc23b39eb555a85dee478"
+    }
+  ]
+}

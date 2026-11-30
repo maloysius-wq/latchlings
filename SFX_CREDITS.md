@@ -107,3 +107,13 @@ Seven CC0 field-recording derivatives imported from the same public archive used
 - workroom: AlexLane, Freesound 459843, CC0 1.0, https://freesound.org/s/459843/
 - storm: nickmaysoundmusic, Freesound 513251, CC0 1.0, https://freesound.org/s/513251/
 - rain: joedeshon, Freesound 430765, CC0 1.0, https://freesound.org/s/430765/
+
+## Study 18 tactile and scene feedback (review)
+
+Five additional unmodified WAVs from the credited Kenney Interface Sounds pack, pinned to `4596a49eaf5a533948d49a47467f606bcdea70ff`. Exact blob IDs and license hash are in `tools/tactile-sources.json`. These are prerecorded/pre-rendered sound assets selected for material-like cues, not claims of field-recorded ceramic/paper. The ceramic-style seating accent accompanies the existing capture cue only; the unified non-capture soft-stop remains unchanged. A single continuous travel sound remains per snap; normal gate/rail passages remain silent. The new route-restoration cue is keyed to the actual Atlas destination reveal and once per reward. Cinematic dialogue advance cancels its previous cue; no generic Next click sound competes with it. Reduced Motion delivers distinct switch/turn feedback without delayed timers. Four-voice one-shot budget .40 plus travel .102, music .24 and two ambience slots capped at .09 each; conservative modeled maximum .922 of full scale, not an acoustic listening measurement.
+
+- `assets/sfx/ceramic-seat.wav`: `glass_002.wav`, Kenney CC0.
+- `assets/sfx/waykeeper-dial.wav`: `toggle_004.wav`, Kenney CC0.
+- `assets/sfx/waykeeper-answer.wav`: `pluck_002.wav`, Kenney CC0.
+- `assets/sfx/map-paper.wav`: `scratch_003.wav`, Kenney CC0.
+- `assets/sfx/route-restored.wav`: `confirmation_004.wav`, Kenney CC0.

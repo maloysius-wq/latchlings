@@ -21,7 +21,12 @@
     levelClear: ['level-clear.wav', 0.12, 2],
     levelLose: ['level-lose.wav', 0.30, 2],
     campaignComplete: ['campaign-complete.wav', 0.42, 2],
-    stopSoft: ['stop-soft.wav', 0.26, 3]
+    stopSoft: ['stop-soft.wav', 0.26, 3],
+    ceramicSeat: ['ceramic-seat.wav', 0.075, 2],
+    waykeeperDial: ['waykeeper-dial.wav', 0.19, 2],
+    waykeeperAnswer: ['waykeeper-answer.wav', 0.20, 2],
+    mapPaper: ['map-paper.wav', 0.16, 2],
+    routeRestored: ['route-restored.wav', 0.18, 2]
   };
   const MOVE_DEFS = {
     short: ['move-short.wav', 0.17],
@@ -35,6 +40,13 @@
   const routeTimers = new Set();
   let activeMove = null;
   let cinematicCue = null;
+  const storyVoices=new Set();
+  let oneShots=[];
+  const ONE_SHOT_BUDGET=.40,MAX_ONE_SHOTS=4;
+  function pruneVoices(){oneShots=oneShots.filter(a=>!a.paused&&!a.ended)}
+  function retire(a){try{a.pause();a.currentTime=0}catch(_){}storyVoices.delete(a);oneShots=oneShots.filter(v=>v!==a)}
+  function stopStoryVoices(){for(const a of [...storyVoices])retire(a);storyVoices.clear()}
+  function claimVoice(a,key){pruneVoices();oneShots=oneShots.filter(v=>v!==a);storyVoices.delete(a);const gain=DEFINITIONS[key][1]*SFX_OUTPUT_SCALE;while(oneShots.length>=MAX_ONE_SHOTS||oneShots.reduce((n,v)=>n+v.volume,0)+gain>ONE_SHOT_BUDGET){if(!oneShots.length)break;retire(oneShots[0])}a.volume=gain;oneShots.push(a)}
 
   function loadEnabled() {
     try {
@@ -77,7 +89,7 @@
       routeTimers.add(timer);
       return;
     }
-    if (['capture','levelClear','campaignComplete','uiConfirm','boardSwitch'].includes(key)) window.LatchlingsAmbience?.duck(420);
+    if (['capture','levelClear','campaignComplete','uiConfirm','boardSwitch','waykeeperAnswer','routeRestored'].includes(key)) window.LatchlingsAmbience?.duck(420);
     const pool = getPool(key);
     if (!pool.length) return;
     const index = poolIndices.get(key) || 0;
@@ -86,9 +98,11 @@
     try {
       audio.pause();
       audio.currentTime = 0;
+      claimVoice(audio,key);
       const promise = audio.play();
-      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
-    } catch (_) {}
+      if (promise && typeof promise.catch === 'function') promise.catch(() => retire(audio));
+      return audio;
+    } catch (_) {retire(audio)}
   }
 
   function clearRouteTimers() {
@@ -125,8 +139,9 @@
     activeMove = null;
   }
 
-  function scheduleRouteEvents(events, pathLength) {
-    if (!enabled || !Array.isArray(events) || !events.length || !pathLength) return;
+  function scheduleRouteEvents(events, pathLength, reduced=false) {
+    if (!enabled || document.hidden || !Array.isArray(events) || !events.length || !pathLength) return;
+    if(reduced){const types=new Set(events.map(e=>e?.type));if(types.has('switch'))play('boardSwitch');if(types.has('turn'))play('turn');return}
     const duration = Math.min(300, 145 + pathLength * 16);
     events.forEach(event => {
       if (!event || !event.step) return;
@@ -143,6 +158,7 @@
     if (!enabled) return;
     if (capture || reason === 'nest') {
       play('capture');
+      play('ceramicSeat');
       return;
     }
     play('stopSoft');
@@ -151,6 +167,7 @@
   function stopEverything() {
     stopMove();
     clearRouteTimers();
+    stopStoryVoices();oneShots=[];
     pools.forEach(pool => pool.forEach(audio => {
       try { audio.pause(); audio.currentTime = 0; } catch (_) {}
     }));
@@ -195,7 +212,7 @@
 
   function classifyButton(button) {
     if (!button || button.disabled) return null;
-    if (button.matches('.dpad-hit, .latchling, #cycleLatchlingBtn, #hintBtn, #loseHintBtn')) return null;
+    if (button.matches('.dpad-hit, .latchling, #cycleLatchlingBtn, #hintBtn, #loseHintBtn, #cinematicNext')) return null;
     const id = button.id || '';
     if (['levelsBack', 'rulesClose', 'settingsClose', 'cancelReset', 'resumeBtn'].includes(id)) return 'uiBack';
     if (['settingsBtn', 'pauseBtn'].includes(id) || button.dataset.nav === 'about') return 'uiOpen';
@@ -219,14 +236,15 @@
 
   // Reuse the existing licensed recordings for sparse, action-specific story cues.
   // No narration, no synthetic tones, no playback-rate/pitch changes.
-  const openingCues={4:'screenSwipe',5:'stopSoft',6:'stopSoft',7:'screenSwipe',13:'uiOpen',15:'screenSwipe',16:'uiConfirm',18:'uiOpen',21:'capture'};
-  const sceneCues={'porch-reconnect':'uiConfirm','map-drawer':'uiOpen','automation':'boardSwitch','brand-new-route':'uiConfirm','signals':'uiOpen','living-network':'boardSwitch','homeward-network':'capture'};
+  const openingCues={4:'screenSwipe',5:'stopSoft',6:'stopSoft',7:'screenSwipe',13:'waykeeperDial',15:'screenSwipe',16:'waykeeperAnswer',18:'mapPaper',21:'routeRestored'};
+  const sceneCues={'porch-reconnect':'routeRestored','map-drawer':'mapPaper','dated-maps':'mapPaper','automation':'waykeeperDial','brand-new-route':'routeRestored','signals':'waykeeperAnswer','living-network':'boardSwitch','homeward-network':'routeRestored'};
   function storyCue(id,visual,step,line){
     const identity=id+':'+visual+':'+step+':'+line;
     if(cinematicCue===identity)return;
     cinematicCue=identity;
+    stopStoryVoices();
     const key=id==='opening'?openingCues[step]:line===0?sceneCues[visual]:null;
-    if(key)play(key);
+    if(key){const a=play(key);if(a)storyVoices.add(a)}
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopEverything();
@@ -251,7 +269,9 @@
     isEnabled: () => enabled,
     setEnabled,
     storyCue,
-    endStory:()=>{cinematicCue=null;stopEverything()},
+    routeRestored:()=>play('routeRestored'),
+    mixStatus:()=>{pruneVoices();return {oneShots:oneShots.map(a=>({src:a.src,volume:a.volume})),move:activeMove&&!activeMove.paused?activeMove.volume:0,story:storyVoices.size}},
+    endStory:()=>{cinematicCue=null;stopStoryVoices()},
     stopAll: stopEverything
   };
 })();
