@@ -55,6 +55,7 @@ jobs:
             const browser=await chromium.launch({headless:true});
             try {
               const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+              await context.addInitScript(()=>{if(localStorage.getItem('latchlings_cinematics_seen_v1')===null)localStorage.setItem('latchlings_cinematics_seen_v1',JSON.stringify({opening:1,'across-drift':1,'old-maps':1,homeward:1}));if(localStorage.getItem('latchlings_story_cards_seen_v1')===null)localStorage.setItem('latchlings_story_cards_seen_v1',JSON.stringify(Object.fromEntries(Array.from({length:400},(_,i)=>[i+1,1]))));});
               const page=await context.newPage();
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));

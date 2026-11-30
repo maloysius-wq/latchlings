@@ -1,0 +1,23 @@
+name: Validate living vector worlds
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['vector-worlds/**','style400-idle-motion.css','style400-static-layout.css','style400-vector-worlds.css','art-v2-board.js','tests/study25-motion.browser.cjs','.github/workflows/validate-study25.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study25-motion.browser.cjs
+      - run: node tests/study23-static.browser.cjs
+      - run: node tests/large-text-gameplay.browser.cjs
+      - run: node tests/mechanic-inspector.browser.cjs
+      - run: node tests/study24-vector.browser.cjs

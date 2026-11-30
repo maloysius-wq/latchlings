@@ -14,3 +14,15 @@ body[data-screen="game"] #app{background:var(--vector-ground,#789c78)!important}
 #game.screen .regional-board-vista,#game.screen .theme-flourish,#game.screen .level-props{display:none!important}
 #game.screen .game-top{background-image:linear-gradient(135deg,#fff9eb,#f0e0c3)!important;background-size:100% 100%!important}
 @media(orientation:landscape) and (max-height:520px){#game.screen{background-image:var(--vector-wide)!important}}
+
+/* SVG image documents use original static assets for either reduced-motion preference. */
+@media(prefers-reduced-motion:no-preference){
+html:not([data-motion="reduced"]) #app.theme-ch1{--vector-world:url("vector-worlds/sunpetal-meadows-motion.svg?v=25");--vector-wide:url("vector-worlds/sunpetal-meadows-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch2{--vector-world:url("vector-worlds/lanternwood-grove-motion.svg?v=25");--vector-wide:url("vector-worlds/lanternwood-grove-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch3{--vector-world:url("vector-worlds/lodestone-caverns-motion.svg?v=25");--vector-wide:url("vector-worlds/lodestone-caverns-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch4{--vector-world:url("vector-worlds/masquerade-keep-motion.svg?v=25");--vector-wide:url("vector-worlds/masquerade-keep-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch5{--vector-world:url("vector-worlds/prism-gardens-motion.svg?v=25");--vector-wide:url("vector-worlds/prism-gardens-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch6{--vector-world:url("vector-worlds/copperline-junction-motion.svg?v=25");--vector-wide:url("vector-worlds/copperline-junction-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry-motion.svg?v=25");--vector-wide:url("vector-worlds/stormswitch-foundry-wide-motion.svg?v=25")}
+html:not([data-motion="reduced"]) #app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown-motion.svg?v=25");--vector-wide:url("vector-worlds/aurora-crown-wide-motion.svg?v=25")}
+}

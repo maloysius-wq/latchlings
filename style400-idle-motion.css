@@ -1,0 +1,10 @@
+/* Independent sprite breathing: never animate the button transform or bounds. */
+@property --idle-art-x{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --idle-art-y{syntax:"<percentage>";inherits:false;initial-value:0%}
+@property --idle-art-bob{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes latchlingArtBreath{0%,100%{--idle-art-x:0%;--idle-art-y:0%;--idle-art-bob:0%}50%{--idle-art-x:-.8%;--idle-art-y:1.7%;--idle-art-bob:2.2%}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion="reduced"]) #game.screen.active .latchling[data-art-v2]:not(.selected):not(.hint-focus):not(.shake){
+  animation:latchlingArtBreath 4.6s ease-in-out infinite;animation-delay:var(--idle-delay,0s);
+ }
+}

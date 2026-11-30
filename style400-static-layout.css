@@ -39,3 +39,13 @@ html[data-text-size="large"] #game.screen.active #mechanicInspector:not([hidden]
  #game.screen.active{--pad-size:148px;--side-size:54px;--control-gap:6px;--header-height:48px;--rail-height:64px;--feedback-height:36px;max-width:100%;grid-template-columns:minmax(0,1fr) minmax(268px,340px);grid-template-rows:var(--header-height) var(--rail-height) minmax(0,1fr) var(--feedback-height);grid-template-areas:"top top" "story controls" "board controls" "note controls";gap:4px 8px}
  #game.screen.active .controls{padding:0!important;align-self:stretch;align-content:center}
 }
+
+/* Center between story and controls without overlapping feedback; preserve compact cell legibility. */
+@media(orientation:portrait){
+ #game.screen.active #board{
+  --center-room:calc(var(--feedback-height) + 2px);
+  --center-size:min(100cqw,100cqh,480px,max(222px,calc(100cqh - var(--center-room))));
+  width:var(--center-size)!important;height:var(--center-size)!important;
+  top:min(calc((100cqh - var(--center-size))/2),calc(var(--center-room)/2));
+ }
+}
