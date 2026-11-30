@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "d04cb28ba2503fccc0c70b90a5de1530e9e893f8",
+  "method": "Sample-level 1.5% relative peak threshold, no inserted padding, 1/3 ms nonzero edge tapers",
+  "files": [
+    {
+      "file": "assets/sfx/move-short.wav",
+      "rate": 44100,
+      "originalFrames": 14467,
+      "removedLeadFrames": 538,
+      "removedTailFrames": 9589,
+      "retainedFrames": 4340,
+      "thresholdRelativePeak": 0.015,
+      "edgeTaperMs": [
+        1,
+        3
+      ]
+    },
+    {
+      "file": "assets/sfx/move-medium.wav",
+      "rate": 44100,
+      "originalFrames": 13184,
+      "removedLeadFrames": 458,
+      "removedTailFrames": 8813,
+      "retainedFrames": 3913,
+      "thresholdRelativePeak": 0.015,
+      "edgeTaperMs": [
+        1,
+        3
+      ]
+    },
+    {
+      "file": "assets/sfx/move-long.wav",
+      "rate": 44100,
+      "originalFrames": 21794,
+      "removedLeadFrames": 449,
+      "removedTailFrames": 16975,
+      "retainedFrames": 4370,
+      "thresholdRelativePeak": 0.015,
+      "edgeTaperMs": [
+        1,
+        3
+      ]
+    }
+  ]
+}
