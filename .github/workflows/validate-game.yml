@@ -1,8 +1,26 @@
 name: Validate Game
 
 on:
+  workflow_dispatch:
   push:
+    branches-ignore: ['ci/queue-cleanup-*']
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/REPOSITORY_ACCESS_PREFLIGHT.md'
+      - '.github/workflows/validate-repository-access-guard.yml'
+      - '.github/workflows/queue-cleanup-once.yml'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/REPOSITORY_ACCESS_PREFLIGHT.md'
+      - '.github/workflows/validate-repository-access-guard.yml'
+      - '.github/workflows/queue-cleanup-once.yml'
+
+concurrency:
+  group: validate-game-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
 
 jobs:
   test:
