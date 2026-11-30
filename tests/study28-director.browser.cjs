@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
    const errors=[];page.on('pageerror',e=>errors.push(e.message));const before=await readWallet(page);
    await page.evaluate(()=>LatchlingsCinematics.show('opening',{directed:true,markSeen:false}));
    const ids=['world','breakfast','water','shortcut','clue','call','answer','model','demo','home'];
+   let missVector;
    for(let i=0;i<ids.length;i++){
     await page.waitForFunction(id=>document.querySelector('#cinematicOverlay').dataset.directedShot===id,ids[i]);
     await page.waitForFunction(()=>document.querySelector('.od-scene').dataset.settled==='true',null,{timeout:10000});
@@ -17,6 +18,12 @@ const fs=require('node:fs'),path=require('node:path'),out=path.join(__dirname,'.
     });
     assert(await page.locator('#cinematicBeat').isVisible(),'shot-specific heading must be visible');
     assert(state.decoded);assert(state.next.height>=44&&state.skip.height>=44);assert(state.stage.height>=190,JSON.stringify(state));assert(state.footer.top>=state.stage.bottom-1);if(!state.landscape)assert(state.copy.top>=state.stage.bottom-1);else assert(state.copy.left>=state.stage.right-1);
+    if(i>=1&&i<=4){
+     const vectors=await page.locator('.od-scene').evaluate(scene=>{const groups=scene.querySelectorAll('.od-clue-row');return [...(groups.length?groups:[scene])].map(g=>{const a=g.querySelector('.od-target'),b=g.querySelector('.od-miss'),p=g.querySelector('.od-offset');const xy=e=>['cx','cy'].map(k=>Number(e.getAttribute(k)));const [x,y]=xy(a),[u,v]=xy(b),n=p.getAttribute('d').match(/[-\\d.]+/g).map(Number);return {delta:[u-x,v-y],arrow:[n[2]-n[0],n[3]-n[1]]};});});
+     if(!missVector)missVector=vectors[0].delta;
+     assert.equal(vectors.length,i===4?3:1);
+     for(const v of vectors){const expected=missVector.map(n=>n*(i===4?.95:1));v.delta.forEach((n,j)=>assert(Math.abs(n-expected[j])<.001));assert(v.arrow[0]>0&&v.arrow[1]>0);assert(Math.abs(v.arrow[0]*missVector[1]-v.arrow[1]*missVector[0])<.001,'comparison arrow must reflect actual miss direction');}
+    }
     if(i===5)assert.equal(state.label,'Send the Call');if(i===6)assert.equal(state.label,'Answer');
     if(i===8){assert.equal(state.arrived,'true');assert.equal(state.arrowMarker,'url(#od-demo-arrowhead)');const arrow=state.arrow.match(/[-\d.]+/g).map(Number);assert.equal(arrow.length,4);assert.equal(arrow[0],arrow[2]);assert(arrow[1]>arrow[3],'Level 1 direction must point up toward the nest');assert.equal(state.endpoint,state.level.nests[0].join(','));assert.equal(state.origin,state.level.pieces[0].pos.join(','));const xy=state.pieceTransform.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);assert(Math.abs(xy[0]-Number(state.nestX)-Number(state.nestW)/2)<.01&&Math.abs(xy[1]-Number(state.nestY)-Number(state.nestW)/2)<.01);}
     await page.screenshot({path:path.join(out,config.viewport.width+'x'+config.viewport.height+'-'+String(i+1).padStart(2,'0')+'-'+ids[i]+'.png')});
