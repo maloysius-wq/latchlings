@@ -3,8 +3,9 @@ on:
   push:
     branches: [latchlings-2-art-overhaul]
     paths: ['opening-cinematic400.js','style400-opening-cinematic.css','title-island-concepts/modeled-home.*','tools/build-opening-art.cjs','tests/modeled-opening.browser.cjs','tests/opening-continuous.browser.cjs','.github/workflows/validate-modeled-opening.yml','index.html','cinematic-dialogue400.js','style400-cinematics-dialogue.css']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: modeled-opening
   cancel-in-progress: true
@@ -19,6 +20,7 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: node tools/build-opening-art.cjs
+        if: github.event_name == 'workflow_dispatch'
       - uses: actions/upload-artifact@v4
         with:
           name: study10-opening-art
@@ -37,10 +39,6 @@ jobs:
         with:
           name: study10-opening-screens
           path: test-artifacts/study10-opening/
-      - name: Commit verified new neighbor art
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add opening-art
-          git diff --cached --quiet || git commit -m "Install verified modeled Opening neighbor art"
-          git push origin HEAD:refs/heads/latchlings-2-art-overhaul
+      - name: Verify ordinary validation did not mutate approved assets
+        if: github.event_name != 'workflow_dispatch'
+        run: git diff --exit-code -- opening-art

@@ -3,8 +3,9 @@ on:
   push:
     branches: [latchlings-2-art-overhaul]
     paths: ['title-island-concepts/index.html','title-island-concepts/modeled-home.*','tests/modeled-home.browser.cjs','tools/install-modeled-home.cjs','.github/workflows/validate-modeled-home.yml']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   review:
@@ -17,12 +18,14 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: sunpetal-offline-review
           run-id: 46197187769
           github-token: ${{ github.token }}
           path: test-artifacts/sunpetal-slice
       - run: node tools/install-modeled-home.cjs
+        if: github.event_name == 'workflow_dispatch'
       - run: node tests/modeled-home.browser.cjs
       - run: node tests/home-short-phone.browser.cjs
       - run: node tests/opening-world-coherence.browser.cjs
@@ -33,10 +36,6 @@ jobs:
         with:
           name: study09-home-screens
           path: test-artifacts/study09-home/
-      - name: Commit tested Home pack to review branch
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add title-island-concepts/home-art
-          git diff --cached --quiet || git commit -m "Install verified modeled Little Home assets"
-          git push origin HEAD:refs/heads/latchlings-2-art-overhaul
+      - name: Verify ordinary validation did not mutate approved assets
+        if: github.event_name != 'workflow_dispatch'
+        run: git diff --exit-code -- title-island-concepts/home-art

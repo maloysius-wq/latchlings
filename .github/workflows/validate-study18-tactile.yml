@@ -5,7 +5,7 @@ on:
     paths: ['sfx400.js','tools/tactile-sources.json','tools/import-tactile.py','tools/measure-audio-mix.py','tests/study18-tactile.browser.cjs','.github/workflows/validate-study18-tactile.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: study18-tactile
   cancel-in-progress: true
@@ -21,6 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python tools/import-tactile.py
+        if: github.event_name == 'workflow_dispatch'
       - run: python tools/measure-audio-mix.py
       - run: node tests/study18-tactile.browser.cjs
       - run: node tests/study17-ambience.browser.cjs
@@ -35,9 +36,6 @@ jobs:
           path: |
             test-artifacts/study18/
             assets/sfx/
-      - name: Install validated tactile recordings
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/sfx
-          if ! git diff --cached --quiet; then git commit -m "Install verified Study 18 tactile recordings"; git push origin HEAD:refs/heads/latchlings-2-art-overhaul; fi
+      - name: Verify ordinary validation did not mutate approved assets
+        if: github.event_name != 'workflow_dispatch'
+        run: git diff --exit-code -- assets/sfx

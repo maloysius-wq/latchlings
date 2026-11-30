@@ -1,0 +1,37 @@
+name: Verify Audio Review Launcher
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['tools/launch-review.py','tools/START-LATCHLINGS.cmd','tools/verify-audio-review.py','tools/audio-review-readme.md','tests/audio-review-launcher.py','.github/workflows/verify-audio-review-launcher.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: latchlings-study19-audio-review
+          run-id: 46456641145
+          github-token: ${{ github.token }}
+          path: test-artifacts/audio-launcher
+      - run: python tools/verify-audio-review.py test-artifacts/audio-launcher
+      - run: python tests/audio-review-launcher.py test-artifacts/audio-launcher
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'windows-latest'
+        with:
+          name: latchlings-audio-review-with-launcher
+          path: test-artifacts/audio-launcher/
