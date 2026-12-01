@@ -1,0 +1,75 @@
+/* Study 30 — Storybook Cottage. Presentation only; existing hit regions and layout remain authoritative. */
+:root{--cottage-paper:#fff4d9;--cottage-ink:#304b36;--cottage-walnut:#795b3e;--cottage-rim:#ba9865;--cottage-green:#385e43;--cottage-cream:linear-gradient(145deg,#fff9e8,#f0dfba);--cottage-leaf:linear-gradient(175deg,#64844f,#365b42);--cottage-depth:0 3px 0 #9b794f70,0 6px 12px #493c3020,inset 0 1px 1px #fff9;--cottage-type:Georgia,"Times New Roman",serif;--cottage-sprig:url("assets/ui/cottage-sprig.svg")}
+body{--focus-ring:#9b512e}
+#app .game-title,#app .story-journal-heading h1,#app .story-screen-card h2,#app .story-role-card strong,#app .story-current-chapter strong,#modal h2,#storyCardTitle,#cinematicOverlay .cinematic-copy h2,#app .ending-hero h1{font-family:var(--cottage-type)!important;letter-spacing:-.02em}
+#game .game-top,#story .story-topbar{background:var(--cottage-cream);border:1px solid var(--cottage-rim);border-radius:18px 13px 20px 15px;box-shadow:var(--cottage-depth);color:var(--cottage-ink)}
+#game .game-title,#game .moves-box strong,#story .game-title{color:var(--cottage-ink)}
+#game .moves-box{background:#e6ebcb;border-color:#9ba875;border-radius:15px 12px 16px 10px}
+#game .moves-box span{color:#405b3c}
+#game .iconbtn,#story .iconbtn,.atlas-round-btn,#storyCardClose,.cinematic-skip{background:var(--cottage-cream);border-color:var(--cottage-rim);box-shadow:var(--cottage-depth);color:var(--cottage-ink)}
+#game .iconbtn svg,#story .iconbtn svg,.story-card-trigger svg{stroke:var(--cottage-ink)}
+#game #storyRailSlot .story-level-rail{background:var(--cottage-cream);border:1px solid var(--cottage-rim);border-radius:19px 12px 17px 10px;box-shadow:inset 0 0 0 3px #fff9e4aa,0 3px 6px #523d2920}
+#game #storyRailSlot .story-rail-main p{color:#4a5741}
+#game #storyRailSlot .story-rail-main strong,#game #storyRailSlot .story-rail-main h2{color:var(--cottage-ink);font-family:var(--cottage-type)}
+#game.screen.active .controls .side-action{background:var(--cottage-cream);border:1px solid var(--cottage-rim);border-radius:46% 42% 45% 40%!important;color:var(--cottage-ink);box-shadow:var(--cottage-depth)}
+#game .side-action svg{color:var(--cottage-ink)}
+#game .dpad-edge{fill:#56724b;stroke:#38573c}
+#game .dpad-face{stroke:#ae8b57}
+#game .dpad-inner{stroke:#fff2d4;stroke-width:2;stroke-dasharray:3 3}
+#game .dpad-arrow,#game .dpad-cycle .cycle-ring{stroke:#38543c}
+#game .dpad-cycle .cycle-tip,#game .dpad-cycle circle{fill:#38543c}
+#game .dpad-cycle{background:linear-gradient(145deg,#e4edc4,#adbd85);border-color:#7d925e;box-shadow:0 4px 0 #78905b,0 6px 9px #344b3028,inset 0 2px #fff7}
+#game .dpad button.dpad-cycle:active{box-shadow:0 2px 0 #78905b,0 3px 4px #344b3028}
+#mechanicNote[data-feedback="blocked"],#mechanicInspector:not([hidden]){background:var(--cottage-paper);border-color:var(--cottage-rim);color:#4a4434;border-radius:12px 15px 10px 14px}
+#home .economy-wallet-row{background:#b9d7d5}
+.economy-wallet-button{background:var(--cottage-cream);border-color:var(--cottage-rim);border-radius:24px 19px 21px 17px;color:var(--cottage-ink);box-shadow:var(--cottage-depth)}
+.economy-balance+ .economy-balance{border-left:1px solid #bda27980;padding-left:8px}
+#story .story-journal-shell{background:linear-gradient(90deg,#e9d1a8 0,#fff8e6 9px,#fff4d9 55%,#f1dfba);border:1px solid var(--cottage-rim);border-radius:9px 21px 24px 10px;box-shadow:inset 5px 0 0 #c7a57550,0 4px 0 #b99d71,0 8px 18px #3e4d3128}
+#story .story-journal-heading{background:var(--cottage-sprig) right 4px top 4px/40px 20px no-repeat}
+#story .story-journal-heading h1{color:var(--cottage-ink)}
+#story .story-journal-heading p{color:#53624b}
+#story .story-section-tab{border-radius:12px 12px 3px 3px;background:var(--cottage-cream);border-color:var(--cottage-rim);color:#514b37;box-shadow:inset 0 2px #fff9}
+#story .story-section-tab[aria-selected=true]{background:var(--cottage-leaf);border-color:#486b43;color:#fff8e9;box-shadow:inset 0 1px #fff4,0 2px 0 #365b42}
+#story .story-current-chapter,#story .story-role-card,#story .cinematic-library-card{background:linear-gradient(120deg,#fff9e8,#f4e5c5);border-color:#cbb184;border-radius:16px 10px 18px 12px;box-shadow:inset 0 0 0 2px #fff9e4}
+#story .story-current-chapter strong,#story .story-role-card strong,#story .cinematic-library-card strong{color:var(--cottage-ink)}
+#story .story-person-copy,#story .story-character-copy{color:#4a5945}
+#levels .atlas-title-lockup{color:#2c4a39;text-shadow:0 1px #fff5da}
+#levels .atlas-chapter-head{background:var(--cottage-cream);border-color:var(--cottage-rim);border-radius:19px 12px 20px 14px;color:var(--cottage-ink);box-shadow:var(--cottage-depth)}
+#levels .atlas-chapter-medallion{border-radius:50%;border-color:#b79b64}
+#levels .atlas-waypoint-tab{background:var(--cottage-cream);border:1px solid #b79b6477;border-radius:10px 10px 4px 4px;color:#3f5238}
+#levels .atlas-waypoint-tab.active{background:var(--cottage-leaf);color:#fff9e8;border-color:#486b43}
+#levels .atlas-level-number{background:var(--cottage-cream);color:#3c4b35;border-color:#a98a5c}
+#levels .atlas-route-caption{background:#34503de8;color:#fff7df;border-radius:13px 9px 12px 8px}
+#levels .atlas-continue,.story-card-continue,.cinematic-next,#modal .primary-small,#complete .primary-btn{background:var(--cottage-leaf)!important;color:#fffaf0!important;border:1px solid #c8bd83!important;border-radius:26px 22px 25px 20px!important;box-shadow:0 3px 0 #34503d,0 5px 9px #35432b30,inset 0 0 0 3px #f7ebc233!important;text-shadow:0 1px 1px #203d2c;font-family:var(--cottage-type)!important}
+#levels .atlas-continue:active,.story-card-continue:active,.cinematic-next:active,#modal .primary-small:active{box-shadow:0 1px 0 #34503d,inset 0 0 0 3px #f7ebc233!important}
+#modal{background:var(--cottage-cream);border:1px solid #b89460;border-radius:28px 20px 30px 23px;box-shadow:0 0 0 3px #f8e8c1,0 0 0 4px #a88c65,0 20px 48px #243c2c50,inset 0 0 0 5px #fff9e4; color:var(--cottage-ink)}
+#modal h2{color:var(--cottage-ink)}
+#modal p{color:#4c5944}
+#modal .secondary-small,#complete .secondary-btn{background:var(--cottage-cream);color:var(--cottage-ink);border:1px solid var(--cottage-rim);border-radius:19px 14px 20px 15px;box-shadow:var(--cottage-depth)}
+#modal .settings-actions button[aria-pressed]{text-align:left;padding-inline:14px 42px;position:relative}
+#modal .settings-actions button[aria-pressed]::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:30px;height:18px;background:radial-gradient(circle at 9px 50%,#fff9e5 0 6px,transparent 6.5px),#b8ab92;border:1px solid #8e8266;border-radius:12px;pointer-events:none}
+#modal .settings-actions button[aria-pressed="true"]::after{background:radial-gradient(circle at 21px 50%,#fff9e5 0 6px,transparent 6.5px),#58764a;border-color:#405d3d}
+#modal .economy-wallet-summary,#modal .story-beat-result,#modal .legend-icon,#modal .home-memory-choice{background:#f3e6c7;border-color:#cfb78c;border-radius:13px 9px 15px 11px;color:var(--cottage-ink)}
+#modal .win-stars{filter:drop-shadow(0 2px 1px #946e3440)}
+#storyCardPanel{background:var(--cottage-cream);border:1px solid #b89460;border-radius:27px 20px 29px 23px;box-shadow:0 0 0 3px #f8e8c1,0 0 0 4px #a88c65,0 20px 48px #243c2c50}
+#storyCardTitle{color:var(--cottage-ink)}
+#storyCardPanel .story-card-line{background:#fff9e7;border:1px solid #cfb385;border-radius:18px 12px 19px 10px;box-shadow:inset 0 0 0 2px #f3e5c7}
+#storyCardPanel .story-card-line strong,#storyCardPanel .story-card-line em{color:#40543b}
+#storyCardPanel .story-card-goal,#storyCardPanel .story-card-objective{background:#e8edce;border-color:#a9b580}
+#storyCardPanel .story-card-goal span,#storyCardPanel .story-card-objective span{color:#40543b}
+#cinematicOverlay .cinematic-shell{border-color:#b89969;box-shadow:0 0 0 2px #f9e7c1,0 20px 50px #203a3355;border-radius:23px 18px 26px 19px}
+#cinematicOverlay .cinematic-head{background:var(--cottage-cream);border-bottom-color:#c4a879}
+#cinematicOverlay .cinematic-kind,#cinematicOverlay .cinematic-chapter{color:#5f674a}
+#cinematicOverlay .cinematic-copy{background:var(--cottage-cream);color:var(--cottage-ink)}
+#cinematicOverlay .cinematic-footer{background:#f3e4c2;border-color:#cfb486;box-shadow:none}
+#cinematicOverlay[data-directed="true"] .cinematic-copy{margin:0 7px;border:1px solid #c1a16d;border-radius:17px 13px 21px 14px;background:var(--cottage-sprig) right 7px top 6px/36px 18px no-repeat,var(--cottage-cream);box-shadow:inset 0 0 0 3px #fff9e5,0 3px 5px #543f2920}
+#cinematicOverlay[data-directed="true"] .cinematic-shell{background:#f3e4c2}
+#cinematicOverlay[data-directed="true"] .od-copy strong{display:table;padding:1px 9px 2px;border-radius:7px 2px 8px 3px;background:#e8cfa0;color:#57442b;letter-spacing:.045em}
+#cinematicOverlay[data-directed="true"] .od-copy{color:#354b36}
+#cinematicOverlay[data-directed="true"] #cinematicBeat{color:var(--cottage-ink)}
+#cinematicOverlay[data-directed="true"] .cinematic-progress i{border-radius:50%}
+#cinematicOverlay .cinematic-next:focus-visible,#modal button:focus-visible,#storyCardPanel button:focus-visible{outline:3px solid #9b512e;outline-offset:2px}
+#complete .ending-hero{background:var(--cottage-cream);border-color:var(--cottage-rim);border-radius:25px 18px 28px 20px}
+@media(max-height:620px){#cinematicOverlay[data-directed="true"] .cinematic-copy{margin:0 3px;background:var(--cottage-cream)}#cinematicOverlay[data-directed="true"] .od-copy strong{padding:0 7px} }
+@media(orientation:landscape) and (max-height:620px){#cinematicOverlay[data-directed="true"] .cinematic-copy{margin:0 6px 0 0}}
+/* Reduced motion remains governed by the shipping preferences. No new animations. */
