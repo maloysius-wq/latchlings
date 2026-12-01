@@ -1,0 +1,27 @@
+name: Validate Sunpetal diorama integration
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['assets/diorama/**','style400-diorama.css','art-v2-board.js','tests/study35-diorama.browser.cjs','.github/workflows/validate-study35.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study35-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  diorama:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study35-diorama.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sunpetal-diorama-real-game
+          path: test-artifacts/study35/
