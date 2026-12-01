@@ -15,7 +15,7 @@ body{--focus-ring:#9b512e}
 #game .side-action svg{color:var(--cottage-ink)}
 #game .dpad-edge{fill:#56724b;stroke:#38573c}
 #game .dpad-face{stroke:#ae8b57}
-#game .dpad-inner{stroke:#fff2d4;stroke-width:2;stroke-dasharray:3 3}
+#game .dpad-inner{stroke:#fff2d4;stroke-width:2;stroke-dasharray:none}
 #game .dpad-arrow,#game .dpad-cycle .cycle-ring{stroke:#38543c}
 #game .dpad-cycle .cycle-tip,#game .dpad-cycle circle{fill:#38543c}
 #game .dpad-cycle{background:linear-gradient(145deg,#e4edc4,#adbd85);border-color:#7d925e;box-shadow:0 4px 0 #78905b,0 6px 9px #344b3028,inset 0 2px #fff7}
@@ -124,3 +124,21 @@ body{--focus-ring:#9b512e}
  #modal:has(.win-stars) .win-stars{margin-block:4px}
  #modal .economy-wallet-summary{max-width:420px;margin-inline:auto}
 }
+
+/* Study 31: two illustrated resource medallions, one existing wallet action. */
+#home .economy-wallet-row{background:#86c8e9;padding: max(3px,env(safe-area-inset-top)) 8px 3px}
+#homeWalletBtn,#atlasWalletBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 6px;background:transparent;border:0;box-shadow:none;border-radius:24px;min-height:44px;height:auto}
+#homeWalletBtn .economy-balance,#atlasWalletBtn .economy-balance{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;background:var(--cottage-cream);border:1px solid #b59560;border-radius:24px;box-shadow:0 2px 0 #8c6e4240,inset 0 1px #fff9;min-width:86px;text-align:left;line-height:1}
+#homeWalletBtn .wallet-energy{background:linear-gradient(140deg,#f2f4d2,#e0e7ba)}
+#homeWalletBtn .wallet-coins{background:linear-gradient(140deg,#fff3ce,#eed8a1)}
+.economy-balance img{width:30px;height:30px;flex:none;display:block}
+.wallet-stat{display:grid;gap:2px;min-width:0}
+.wallet-label{font-size:9px;letter-spacing:.05em;font-weight:800;text-transform:uppercase;color:#4f563b}
+.economy-wallet-button .wallet-stat b{font-size:15px;font-weight:850;color:#304831;font-variant-numeric:tabular-nums;line-height:1.05}
+#atlasWalletBtn{width:100%;gap:3px;padding:2px}
+#atlasWalletBtn .economy-balance{min-width:0;flex:1;padding:3px 4px;gap:3px}
+#atlasWalletBtn .economy-balance img{width:22px;height:22px}
+#atlasWalletBtn .wallet-stat b{font-size:12px}
+#atlasWalletBtn .wallet-label{font-size:8px}
+@media(max-width:360px){#atlasWalletBtn .wallet-label{display:none}#atlasWalletBtn .economy-balance img{width:19px;height:19px}#atlasWalletBtn .economy-balance{padding:3px}}
+html[data-text-size="large"] #homeWalletBtn .wallet-stat b{font-size:17px}
