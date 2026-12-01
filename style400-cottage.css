@@ -174,3 +174,34 @@ html[data-text-size="large"] #homeWalletBtn .wallet-stat b{font-size:17px}
 html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:16px}
 @media(max-width:360px){.cottage-hud .hud-line,.cottage-hud #homeWalletBtn,.cottage-hud #atlasWalletBtn{gap:3px}.cottage-hud .hud-stat{padding:3px 4px 3px 2px;gap:3px}.cottage-hud .hud-stat img{width:23px;height:23px}.cottage-hud .hud-stars{min-width:55px}.cottage-hud .hud-label{font-size:8px}}
 @media(max-width:340px){html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:14px}}
+
+/* Study 34: three exactly equal grid tracks, with the existing two-resource wallet
+   button spanning two tracks. Its two children use the identical gap and widths. */
+.cottage-hud .hud-line{--hud-gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:var(--hud-gap)}
+.cottage-hud .hud-stat,.cottage-hud .hud-stars{width:100%;min-width:0;box-sizing:border-box;justify-content:center}
+.cottage-hud #homeWalletBtn,.cottage-hud #atlasWalletBtn{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hud-gap);width:100%;min-width:0}
+.cottage-hud .hud-menu-toggle{margin-left:0}
+.cottage-hud .hud-stat-copy{min-width:0;overflow:hidden}
+.cottage-hud .hud-stat b{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.cottage-hud .hud-line{--hud-gap:3px}}
+/* A single fresh sky painting per chapter. Remove the entire earlier background
+   stack: textured tiling, animated cloud blobs, map pseudo-elements, scene props. */
+#levels[data-atlas-landscape]{background:var(--atlas-landscape-base)!important}
+#levels[data-atlas-landscape]::before{background:var(--atlas-landscape) center center/cover no-repeat!important;transition:none!important}
+#levels[data-atlas-landscape]::after,#levels[data-atlas-landscape] .atlas-shell::before,#levels[data-atlas-landscape] .atlas-shell::after,#levels[data-atlas-landscape] .atlas-map::before,#levels[data-atlas-landscape] .atlas-map::after{content:none!important;display:none!important}
+#levels[data-atlas-landscape] .atlas-map{background:transparent!important;box-shadow:none}
+#levels[data-atlas-landscape] .atlas-scene{display:none!important}
+#levels[data-atlas-landscape] .atlas-scenery{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#levels[data-atlas-landscape] .atlas-scenery img{position:absolute;width:clamp(90px,32%,174px);height:auto;object-fit:contain;opacity:.31;filter:saturate(.75) contrast(.83) drop-shadow(0 5px 7px #17334435)}
+#levels[data-atlas-landscape] .atlas-scenery[data-side="left"] img{left:-12%;top:43%}
+#levels[data-atlas-landscape] .atlas-scenery[data-side="right"] img{right:-12%;top:35%}
+#levels[data-atlas-landscape] .atlas-route.future{stroke:rgba(246,250,232,.48)}
+#levels[data-atlas-landscape="prism"] .atlas-route.future{stroke:#426d6b88}
+#levels[data-atlas-landscape] .atlas-node-detail{z-index:13}
+#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood.svg");--atlas-landscape-base:#52756a}
+#levels[data-atlas-landscape="lodestone"]{--atlas-landscape:url("assets/atlas-landscapes/lodestone.svg");--atlas-landscape-base:#405a72}
+#levels[data-atlas-landscape="masquerade"]{--atlas-landscape:url("assets/atlas-landscapes/masquerade.svg");--atlas-landscape-base:#665774}
+#levels[data-atlas-landscape="prism"]{--atlas-landscape:url("assets/atlas-landscapes/prism.svg");--atlas-landscape-base:#a9d7c7}
+#levels[data-atlas-landscape="copperline"]{--atlas-landscape:url("assets/atlas-landscapes/copperline.svg");--atlas-landscape-base:#b28263}
+#levels[data-atlas-landscape="stormswitch"]{--atlas-landscape:url("assets/atlas-landscapes/stormswitch.svg");--atlas-landscape-base:#456779}
+#levels[data-atlas-landscape="aurora"]{--atlas-landscape:url("assets/atlas-landscapes/aurora.svg");--atlas-landscape-base:#3a5278}
