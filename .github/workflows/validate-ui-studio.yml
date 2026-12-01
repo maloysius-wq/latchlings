@@ -1,0 +1,27 @@
+name: Validate interactive UI studio
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['ui-studio/**','.github/workflows/validate-ui-studio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ui-studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node ui-studio/verify.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-studio-rendered-captures
+          path: test-artifacts/ui-studio/
