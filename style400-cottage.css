@@ -108,3 +108,19 @@ body{--focus-ring:#9b512e}
 #storyCardPanel .story-card-body h2{color:#344d36}
 #storyCardPanel .story-card-meta .story-card-kind{background:#e9d1a1;color:#59462d;border-radius:9px 2px 9px 3px}
 @media(max-height:620px){#cinematicOverlay[data-directed="true"] .od-copy strong::before{height:16px;width:16px}#cinematicOverlay[data-directed-shot="shortcut"] .od-copy strong::before{width:28px;background-size:16px 16px}#modal>h2{background-size:23px 13px;padding-inline:21px}}
+
+/* Short landscape: open the book sideways rather than hiding its heading.
+   Long copy can still scroll; all action targets retain their minimum height. */
+#modal{overflow-anchor:none}
+@media(orientation:landscape) and (max-height:520px){
+ #modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary)){width:min(710px,calc(100vw - 40px));padding:14px 22px;max-height:calc(100dvh - 32px)}
+ #modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary))>h2{font-size:25px;margin-bottom:5px;background-size:30px 16px}
+ #modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary))>p{margin-bottom:8px;line-height:1.35}
+ #modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary)) .modal-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+ #modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary)) .modal-actions button{min-height:44px}
+ #modal :is(#resumeBtn,#settingsClose,#nextLevelBtn){grid-column:1/-1;margin:0!important}
+ #modal:has(#resumeBtn) #pauseExit{grid-column:1/-1}
+ #modal:has(.settings-actions) .settings-actions .secondary-small{font-size:15px}
+ #modal:has(.win-stars) .win-stars{margin-block:4px}
+ #modal .economy-wallet-summary{max-width:420px;margin-inline:auto}
+}
