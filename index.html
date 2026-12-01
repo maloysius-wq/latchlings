@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="style400-opening-director.css?v=study28c">
 <link rel="stylesheet" href="style400-cottage.css?v=study37">
 <link rel="stylesheet" href="style400-diorama.css?v=study35">
+<link rel="stylesheet" href="style400-storybook-system.css?v=study38">
 </head>
 <body data-screen="home">
 <div id="app">
@@ -77,7 +78,7 @@
   </main>
 
   <main id="game" class="screen">
-    <div class="topbar card game-top"><div class="logo">Latchlings<small></small></div><div class="game-title" id="levelTitle">Level 1</div><div class="moves-box"><span>Moves left</span><strong id="movesLeft">0</strong></div><button class="iconbtn story-card-trigger" id="storyCardBtn" aria-label="Story for this level" title="Story"></button><button class="iconbtn" id="pauseBtn" aria-label="Pause"></button></div>
+    <div class="topbar card game-top"><div class="game-heading"><span id="gameChapterName" class="game-chapter-name">Sunpetal Meadows</span><div class="game-title" id="levelTitle">Level 1</div></div><div class="moves-box" id="movesStatus" aria-live="polite" aria-atomic="true"><span>Moves left</span><strong id="movesLeft">0</strong></div><button class="iconbtn story-card-trigger" id="storyCardBtn" aria-label="Story for this level" title="Story"></button><button class="iconbtn" id="pauseBtn" aria-label="Pause"></button></div>
     <div class="story-rail-slot" id="storyRailSlot" aria-live="polite"></div>
     <div class="board-wrap"><div class="level-props" id="levelProps" aria-hidden="true"></div><div class="theme-flourish left" aria-hidden="true"></div><div class="board" id="board"><div class="piece-layer" id="pieceLayer"></div></div><div class="theme-flourish right" aria-hidden="true"></div></div>
     <div class="mechanic-context" id="mechanicContext"><div class="mechanic-note mechanic-chip" id="mechanicNote"></div><div class="mechanic-inspector" id="mechanicInspector" role="status" aria-live="polite" aria-atomic="true" hidden></div></div>
@@ -88,7 +89,7 @@
 <path class="dpad-face" d="M100 10 H140 Q160 10 160 30 V70 Q160 80 170 80 H210 Q230 80 230 100 V140 Q230 160 210 160 H170 Q160 160 160 170 V210 Q160 230 140 230 H100 Q80 230 80 210 V170 Q80 160 70 160 H30 Q10 160 10 140 V100 Q10 80 30 80 H70 Q80 80 80 70 V30 Q80 10 100 10 Z"/><path class="dpad-shine" d="M100 10 H140 Q160 10 160 30 V70 Q160 80 170 80 H210 Q230 80 230 100 V140 Q230 160 210 160 H170 Q160 160 160 170 V210 Q160 230 140 230 H100 Q80 230 80 210 V170 Q80 160 70 160 H30 Q10 160 10 140 V100 Q10 80 30 80 H70 Q80 80 80 70 V30 Q80 10 100 10 Z"/><path class="dpad-inner" d="M100 10 H140 Q160 10 160 30 V70 Q160 80 170 80 H210 Q230 80 230 100 V140 Q230 160 210 160 H170 Q160 160 160 170 V210 Q160 230 140 230 H100 Q80 230 80 210 V170 Q80 160 70 160 H30 Q10 160 10 140 V100 Q10 80 30 80 H70 Q80 80 80 70 V30 Q80 10 100 10 Z"/>
 <path class="dpad-arrow" d="M103 66 120 49l17 17"/><path class="dpad-arrow" d="m67 103-17 17 17 17"/><path class="dpad-arrow" d="m173 103 17 17-17 17"/><path class="dpad-arrow" d="m103 174 17 17 17-17"/>
 </svg>
-<button class="dpad-cycle" id="cycleLatchlingBtn" aria-label="Select next Latchling" title="Select next Latchling"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="cycle-ring" d="M18 23a18 18 0 0 1 29-5"/><path class="cycle-ring" d="M46 41a18 18 0 0 1-29 5"/><path class="cycle-tip" d="m43 11 5 8-9 1"/><path class="cycle-tip" d="m21 53-5-8 9-1"/><circle cx="24" cy="32" r="3.5"/><circle cx="32" cy="32" r="3.5"/><circle cx="40" cy="32" r="3.5"/></svg></button><button class="dpad-hit up" data-dir="U" aria-label="Move up"></button><button class="dpad-hit left" data-dir="L" aria-label="Move left"></button><button class="dpad-hit right" data-dir="R" aria-label="Move right"></button><button class="dpad-hit down" data-dir="D" aria-label="Move down"></button></div><button class="side-action" id="hintBtn"><span id="hintIcon"></span><span>Hint</span></button></div>
+<button class="dpad-cycle" id="cycleLatchlingBtn" aria-label="Select next Latchling" title="Select next Latchling"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="cycle-ring" d="M18 23a18 18 0 0 1 29-5"/><path class="cycle-ring" d="M46 41a18 18 0 0 1-29 5"/><path class="cycle-tip" d="m43 11 5 8-9 1"/><path class="cycle-tip" d="m21 53-5-8 9-1"/><circle cx="24" cy="32" r="3.5"/><circle cx="32" cy="32" r="3.5"/><circle cx="40" cy="32" r="3.5"/></svg></button><button class="dpad-hit up" data-dir="U" aria-label="Move up"></button><button class="dpad-hit left" data-dir="L" aria-label="Move left"></button><button class="dpad-hit right" data-dir="R" aria-label="Move right"></button><button class="dpad-hit down" data-dir="D" aria-label="Move down"></button></div><button class="side-action" id="hintBtn"><span id="hintIcon"></span><span>Hint</span><small id="hintPrice" class="hint-price">15 coins</small></button></div>
   </main>
 
   <main id="complete" class="screen" aria-label="Campaign complete">
@@ -166,8 +167,8 @@
 <script src="opening-art/manifest.js"></script>
 <script src="opening-cinematic400.js?v=study19"></script>
 <script src="cinematic-dialogue400.js?v=study28"></script>
-<script src="game400-a.js?v=study37"></script>
-<script src="game400-b.js?v=study32"></script>
+<script src="game400-a.js?v=study38"></script>
+<script src="game400-b.js?v=study38"></script>
 <script src="route-hint400.js"></script>
 <script src="pass3-chapter5-prism.js?v=20260913-ch5modular-1"></script>
 <script src="pass3-chapter6-copperline.js?v=20260913-ch6pass3-1"></script>
@@ -178,7 +179,7 @@
 <script src="assets/ambience/manifest.js"></script>
 <script src="ambience400.js?v=study23"></script>
 <script src="story-theme400.js?v=20260914-character-world1"></script>
-<script src="gameplay-story-rail400.js?v=20260914-character-world1"></script>
+<script src="gameplay-story-rail400.js?v=study38"></script>
 <script src="cinematic-geometry400.js?v=study11"></script>
 <script src="economy400-game.js"></script>
 <script src="economy400-ui.js"></script>

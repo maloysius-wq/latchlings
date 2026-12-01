@@ -1,0 +1,27 @@
+name: Validate Storybook UI foundation
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['style400-storybook-system.css','game400-a.js','game400-b.js','gameplay-story-rail400.js','tests/study38-ui.browser.cjs','.github/workflows/validate-study38.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study38-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study38-ui.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storybook-ui-review
+          path: test-artifacts/study38/

@@ -1,0 +1,45 @@
+/* Storybook design system v1. Canonical tokens and component roles. Legacy art
+   stays intact; migrate each interface as it is verified, not by broad resets. */
+:root{
+ --sb-forest:#34533e;--sb-fern:#688653;--sb-ink:#293a30;--sb-paper:#fff4d9;--sb-warm:#eddfc0;
+ --sb-walnut:#795b3e;--sb-gold:#ba9865;--sb-honey:#ebc468;--sb-danger:#983c38;
+ --sb-type:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --sb-display:Georgia,"Times New Roman",serif;
+ --sb-space-1:4px;--sb-space-2:8px;--sb-space-3:12px;--sb-space-4:16px;
+ --sb-radius:14px;--sb-touch:44px;--sb-face:linear-gradient(165deg,#fff9e9,#eddfc0);
+ --sb-primary:linear-gradient(170deg,#54764a,#34533e);
+ --sb-shadow:0 3px 0 #a98b5b,0 5px 8px #4a493b24,inset 0 1px #fff9;
+ --sb-press:90ms;--sb-release:150ms;
+}
+#game .game-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px!important;border-radius:var(--sb-radius);background:var(--sb-face);color:var(--sb-ink)}
+#game .game-heading{flex:1;min-width:0;display:grid;gap:2px;align-content:center;text-align:left}
+#game .game-chapter-name{font:650 12px/1.15 var(--sb-type);color:#5d6549;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game .game-heading .game-title{font:800 25px/1.05 var(--sb-display)!important;color:var(--sb-forest);text-align:left;min-width:0;margin:0}
+#game .moves-box{flex:0 0 auto;display:grid;justify-items:center;align-content:center;min-width:76px;padding:3px 8px;background:#e4ebcf;border:1px solid #9ba875;border-radius:12px;color:var(--sb-forest)}
+#game .moves-box span{font:650 11px/1.12 var(--sb-type);color:inherit;white-space:nowrap}
+#game .moves-box strong{font:850 29px/1.02 var(--sb-type)!important;font-variant-numeric:tabular-nums;color:inherit}
+#game .moves-box[data-moves-state="low"]{background:#fff0c6;border-color:#b18b42;color:#6f4c17}
+#game .moves-box[data-moves-state="empty"]{background:#f9dfd2;border-color:#b26759;color:#863933}
+#game .game-top .iconbtn{flex:0 0 var(--sb-touch);width:var(--sb-touch);height:var(--sb-touch);min-width:var(--sb-touch);min-height:var(--sb-touch);border-radius:12px;background:var(--sb-face);box-shadow:var(--sb-shadow);border:1px solid var(--sb-gold);color:var(--sb-forest);padding:8px}
+#game .game-top .iconbtn[hidden]{display:none!important}
+#game #storyRailSlot .story-level-rail{grid-template-columns:48px minmax(0,1fr)!important;align-items:center;gap:8px;padding:5px 10px!important;border-radius:var(--sb-radius);background:var(--sb-face);border-color:var(--sb-gold)}
+#game #storyRailSlot .story-rail-person{height:auto!important;min-height:0}
+#game #storyRailSlot .story-rail-meta{gap:8px}
+#game #storyRailSlot .story-rail-meta strong{font:750 14px/1.15 var(--sb-type)!important;color:var(--sb-forest)}
+#game #storyRailSlot .story-rail-meta span{font:600 11px/1.15 var(--sb-type);color:#626950}
+#game #storyRailSlot .story-level-rail .story-rail-main p{font:600 15px/1.22 var(--sb-type)!important;color:var(--sb-ink);margin:0}
+html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-main p{font-size:16px!important;line-height:1.25!important}
+#game.screen.active .controls .side-action{border-radius:var(--sb-radius)!important;border:1px solid var(--sb-gold);background:var(--sb-face);color:var(--sb-forest);box-shadow:var(--sb-shadow);font:750 14px/1.05 var(--sb-type)!important;gap:2px;padding:3px}
+#game.screen.active .controls #hintBtn .hint-price{font:700 10px/1.1 var(--sb-type);color:#795b3e;white-space:nowrap}
+#game.screen.active .controls #hintBtn svg{width:23px!important;height:23px!important}
+#game #board.art-v2-board .latchling[data-art-v2].selected:not(.hint-focus){outline:2px solid #fff9e9!important;outline-offset:1px;box-shadow:0 0 0 4px #34533e!important}
+#game #board.art-v2-board[data-dense-art="true"] .latchling[data-art-v2].selected:not(.hint-focus){outline-offset:0;box-shadow:0 0 0 2px #34533e!important}
+#game .game-top .iconbtn,#game .controls .side-action,#modal .primary-small,#modal .secondary-small{transition:filter var(--sb-release) ease,box-shadow var(--sb-release) ease,translate var(--sb-release) ease;touch-action:manipulation}
+#game .game-top .iconbtn:active,#game .controls .side-action:active,#modal .primary-small:active,#modal .secondary-small:active{filter:brightness(.93);translate:0 2px;transition-duration:var(--sb-press)}
+#game .game-top button:focus-visible,#game .controls button:focus-visible,#modal button:focus-visible{outline:3px solid #9a542b!important;outline-offset:2px}
+#modal .primary-small,#modal .secondary-small{font-family:var(--sb-type)!important;font-size:15px;font-weight:750;min-height:44px}
+#modal .primary-small{background:var(--sb-primary)!important;border-radius:var(--sb-radius)!important;color:#fff9e9!important}
+#modal .secondary-small.ui-danger{background:#fff0e5!important;border:1px solid var(--sb-danger)!important;color:var(--sb-danger)!important;border-radius:var(--sb-radius)!important;box-shadow:none!important}
+#modal button:disabled{opacity:.58;cursor:not-allowed;filter:none;translate:none}
+@media(max-width:350px),(max-height:620px){#game .game-top{padding:3px 6px!important;gap:5px}#game .game-heading .game-title{font-size:21px!important}#game .game-chapter-name{font-size:11px}#game .moves-box{min-width:62px;padding:2px 5px}#game .moves-box strong{font-size:23px!important}#game #storyRailSlot .story-level-rail{grid-template-columns:38px minmax(0,1fr)!important;padding:4px 7px!important;gap:6px}#game #storyRailSlot .story-level-rail .story-rail-main p{font-size:14px!important;line-height:1.2!important}html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-main p{font-size:15px!important;line-height:1.22!important}#game.screen.active .controls .side-action{font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){#game .game-top .iconbtn,#game .controls .side-action,#modal button{transition:none!important}}

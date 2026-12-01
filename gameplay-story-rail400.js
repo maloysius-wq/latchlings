@@ -26,9 +26,9 @@ function render(){
  const meta=STORY.levelMeta(level),chapter=meta.chapter,local=meta.local,slot=(local-1)%10,mentioned=(STORY.cast||[]).find(c=>new RegExp(`(?:^|\\W)${c.name}(?=$|\\W)`,'i').test(meta.context)),speaker=mentioned?.name||SPEAKERS[chapter-1][slot];
  const line=compact?PHONE_MOTIVES[chapter-1][slot]:meta.context;
  host.dataset.storyRailLevel=String(level);host.dataset.storyRailKey=key;host.dataset.storyRole='motive';
- host.setAttribute('aria-label',`${speaker}. ${meta.context} Open Story for this movement's clue.`);
- host.innerHTML=`<section class="story-level-rail story-rail-ch${chapter}" data-story-role="motive"><div class="story-rail-person">${portrait(speaker)}</div><div class="story-rail-main"><div class="story-rail-meta"><strong>${escapeHtml(speaker)}</strong><span>Why this route matters</span></div><p>${escapeHtml(line)}</p></div><button class="story-rail-story-btn" type="button" aria-label="Open Story for the current movement clue"><span aria-hidden="true">▣</span><b>Story</b></button></section>`;
- host.querySelector('.story-rail-story-btn')?.addEventListener('click',()=>document.getElementById('storyCardBtn')?.click());
+ host.setAttribute('aria-label',`${speaker}. ${meta.context} Open Story in the header for this movement's clue.`);
+ host.innerHTML=`<section class="story-level-rail story-rail-ch${chapter}" data-story-role="motive"><div class="story-rail-person">${portrait(speaker)}</div><div class="story-rail-main"><div class="story-rail-meta"><strong>${escapeHtml(speaker)}</strong><span>Objective</span></div><p>${escapeHtml(line)}</p></div></section>`;
+
 }
 function sanitizeDebug(){const d=document.getElementById('debug');if(!d||d.dataset.playerSafe==='true'||getComputedStyle(d).display==='none')return;d.dataset.playerSafe='true';d.textContent='Something went wrong. Return to Level Select and try again.'}
 let queued=false;function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;render();sanitizeDebug()})}
