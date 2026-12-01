@@ -13,19 +13,33 @@ body:not(.cinematic-mode) #c2 .toy-tagline{color:#304b36}
 
 body:not(.cinematic-mode) #c2 .toy-tagline{background-image:url("../assets/ui/cottage-sprig.svg"),url("../assets/ui/cottage-sprig.svg");background-repeat:no-repeat;background-position:left 7px center,right 7px center;background-size:23px 12px;padding-inline:32px}
 
-/* More blue, with deliberately spaced miniature islands behind the foreground. */
+/* Study 33: neighbors rendered with the original 3D mesh kit and sprite baker.
+   All three use the same camera, palette, grass and faceted soil as Little Home.
+   Keep distant islands visually subordinate; no extra gameplay or interactive layers. */
 body:not(.cinematic-mode) #c2 .phone{background:linear-gradient(180deg,#86c8e9 0%,#a5d9ef 42%,#d0e8ed 80%,#e5efe8 100%)}
 body:not(.cinematic-mode) #c2 .skywash{background:radial-gradient(ellipse at 78% 22%,#fff6d84a,transparent 32%),radial-gradient(ellipse at 18% 54%,#f3fcff45,transparent 38%)}
 body:not(.cinematic-mode) #c2 .cloud{background:#fffdf2a0}
-body:not(.cinematic-mode) #c2 .story-distant-islands{display:block;inset:0;z-index:-1}
+body:not(.cinematic-mode) #c2 .story-distant-islands{display:block;inset:0;z-index:-1;pointer-events:none}
 body:not(.cinematic-mode) #c2 .scene{isolation:isolate}
-body:not(.cinematic-mode) #c2 .story-distant-islands i{width:90px;height:83px;background:transparent url("../assets/ui/sky-island.svg") center/contain no-repeat;border-radius:0;filter:drop-shadow(0 5px 5px #4d7e8e35);opacity:.83;transform:none;animation:cottageIslandDrift 8s ease-in-out infinite alternate}
+body:not(.cinematic-mode) #c2 .story-distant-islands i{background-color:transparent;background-size:contain;background-position:center;background-repeat:no-repeat;border-radius:0;transform:none;animation:cottageIslandDrift 8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 5px #375e7130)}
 body:not(.cinematic-mode) #c2 .story-distant-islands i:after{content:none}
-body:not(.cinematic-mode) #c2 .story-distant-islands .d1{left:-8px;top:0;width:78px;height:74px;animation-delay:-1s}
-body:not(.cinematic-mode) #c2 .story-distant-islands .d2{right:-6px;top:92px;width:94px;height:88px;animation-direction:alternate-reverse;animation-duration:9s;filter:hue-rotate(-8deg) drop-shadow(0 5px 5px #4d7e8e35)}
-body:not(.cinematic-mode) #c2 .story-distant-islands .d3{right:16px;top:-28px;width:49px;height:47px;opacity:.53;animation-duration:11s;animation-delay:-5s}
-@keyframes cottageIslandDrift{from{transform:translateY(-5px) rotate(-1deg)}to{transform:translateY(7px) rotate(1deg)}}
-@media(max-height:650px){body:not(.cinematic-mode) #c2 .story-distant-islands .d1{width:58px;height:54px;top:0}body:not(.cinematic-mode) #c2 .story-distant-islands .d2{width:65px;height:61px;top:66px}body:not(.cinematic-mode) #c2 .story-distant-islands .d3{width:38px;height:35px;top:-16px}}
+/* Bakery Perch: bread counter, tiled roof, timber fence and loading crate. */
+body:not(.cinematic-mode) #c2 .story-distant-islands .d1{background-image:url("../opening-art/bakery.webp");left:-8px;top:-9px;width:112px;height:112px;opacity:.90;animation-delay:-1s;--island-rise:-5px;--island-fall:7px}
+/* Garden Drift: orchard canopy, flower bed and stone receiving platform. */
+body:not(.cinematic-mode) #c2 .story-distant-islands .d2{background-image:url("../opening-art/tree.webp");right:-10px;top:285px;width:120px;height:120px;opacity:.78;animation-direction:alternate-reverse;animation-duration:10s;--island-rise:-7px;--island-fall:5px}
+/* Lanternwood porch: its three-tree canopy reads clearly at the farthest scale. */
+body:not(.cinematic-mode) #c2 .story-distant-islands .d3{background-image:url("../cinematic-art/lantern.webp");right:7px;top:-34px;width:76px;height:76px;opacity:.59;animation-duration:13s;animation-delay:-5s;--island-rise:-3px;--island-fall:4px;filter:drop-shadow(0 3px 3px #375e7125)}
+@keyframes cottageIslandDrift{from{transform:translateY(var(--island-rise,-5px)) rotate(-.7deg)}to{transform:translateY(var(--island-fall,7px)) rotate(.7deg)}}
+@media(max-height:650px) and (orientation:portrait){
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d1{width:82px;height:82px;left:-8px;top:45px}
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d2{width:88px;height:88px;right:-8px;top:226px}
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d3{width:59px;height:59px;right:4px;top:36px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d1{width:92px;height:92px;left:-6px;top:0}
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d2{width:96px;height:96px;right:2px;top:117px}
+ body:not(.cinematic-mode) #c2 .story-distant-islands .d3{width:63px;height:63px;right:15px;top:-22px}
+}
 html[data-motion="reduced"] #c2 .story-distant-islands i{animation:none!important}
 @media(prefers-reduced-motion:reduce){body:not(.cinematic-mode) #c2 .story-distant-islands i{animation:none!important}}
 
