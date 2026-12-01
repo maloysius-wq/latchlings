@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
+ const page=await browser.newPage();await page.goto('file://'+path.resolve('art-lab/environment/residents.html'));
+ const assets=await page.evaluate(()=>{
+ const K=LatchlingsMesh,canvas=document.createElement('canvas');canvas.width=canvas.height=384;const baker=LatchlingsSpriteBaker.make(canvas);
+ const mesh=name=>K.mesh(name),box=(m,...a)=>K.box(m,...a),ball=(m,...a)=>K.ellipsoid(m,...a),cyl=(m,...a)=>K.cylinder(m,...a);
+ const rock=mesh('moss stone');K.merge(rock,K.kit.rock(13),0,0,0,0,1.22);ball(rock,-.26,.39,.10,.27,.12,.25,'#829c59',24,16,3);ball(rock,.06,.53,-.14,.27,.09,.19,'#94aa67',24,16,7);K.merge(rock,K.kit.flower('#eacb81'),-.38,.34,.15,0,.35);
+ const stump=mesh('orchard stump');cyl(stump,[0,.04,0],[.02,.66,0],.48,.36,'#936844',12);cyl(stump,[.02,.65,0],[.02,.70,0],.36,.34,'#d6b07c',24);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6;cyl(stump,[.43*Math.cos(a),.08,.43*Math.sin(a)],[.34*Math.cos(a),.58,.34*Math.sin(a)],.035,.023,i%2?'#75523c':'#b08456',6)}
+ for(const rad of [.12,.22,.29])for(let i=0;i<18;i++){let a=i*Math.PI/9,b=(i+1)*Math.PI/9;cyl(stump,[.02+rad*Math.cos(a),.704,rad*Math.sin(a)],[.02+rad*Math.cos(b),.704,rad*Math.sin(b)],.008,.008,'#a4774f',5)}
+ for(let i=0;i<5;i++){let a=i*1.26;cyl(stump,[0,.24,0],[.65*Math.cos(a),.03,.65*Math.sin(a)],.14,.045,'#96734d',8)}
+ const planter=mesh('flower box');K.merge(planter,K.kit.bed(),0,.03,0,.22,.83);
+ const crate=mesh('bakery crate');box(crate,0,.41,0,.91,.78,.83,'#ac8455');for(const z of [-.43,.43]){for(let i=0;i<5;i++)box(crate,0,.12+i*.145,z,.9,.128,.035,i%2?'#ba9461':'#a77e50');for(const x of [-.39,.39])box(crate,x,.42,z*1.04,.10,.81,.055,'#d2ad78');box(crate,0,.41,z*1.05,.11,.98,.06,'#d1ac77',0);}
+ for(const x of [-.47,.47])for(let i=0;i<5;i++)box(crate,x,.12+i*.145,0,.035,.128,.83,'#a67d52');
+ for(let i=0;i<5;i++)box(crate,-.36+i*.18,.82,0,.17,.045,.83,i%2?'#c29a63':'#b68b57');box(crate,0,.855,-.31,.93,.045,.10,'#d1ab76');box(crate,0,.855,.31,.93,.045,.10,'#d1ab76');
+ const hay=mesh('bound hay bale');box(hay,0,.36,0,1.08,.68,.82,'#d0ad63');for(let i=0;i<45;i++){let x=-.50+(i%9)*.12,z=-.38+Math.floor(i/9)*.18;box(hay,x,.705,z,.12,.025,.13,['#e6c77d','#c29b4f','#e1bb66'][i%3],(i%5-2)*.12)}for(const x of [-.28,.28]){box(hay,x,.72,0,.045,.035,.85,'#96754a');for(const z of [-.42,.42])box(hay,x,.36,z,.046,.70,.036,'#96754a')}
+ const barrel=mesh('orchard barrel');cyl(barrel,[0,.04,0],[0,.17,0],.36,.44,'#a7794d',16);cyl(barrel,[0,.17,0],[0,.67,0],.44,.44,'#b38a59',16);cyl(barrel,[0,.67,0],[0,.80,0],.44,.36,'#a7794d',16);for(const y of [.18,.65])cyl(barrel,[0,y,0],[0,y+.06,0],.455,.455,'#6c756d',24);cyl(barrel,[0,.80,0],[0,.83,0],.36,.36,'#c6a16d',24);for(let i=0;i<12;i++){let a=i*Math.PI/6;cyl(barrel,[.441*Math.cos(a),.24,.441*Math.sin(a)],[.441*Math.cos(a),.64,.441*Math.sin(a)],.008,.008,'#7d5c3e',5)}
+ return Object.fromEntries(Object.entries({rock,stump,planter,crate,hay,barrel}).map(([key,m])=>{baker.render(m,0,{direction:[.45,1.35,1.3]});const small=document.createElement('canvas');small.width=small.height=192;const ctx=small.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(canvas,0,0,192,192);const p=ctx.getImageData(0,0,192,192).data;let opaque=0,clear=0;for(let i=3;i<p.length;i+=4){if(p[i]>220)opaque++;if(p[i]===0)clear++}if(opaque<1000||clear<1000)throw Error('bad alpha '+key);return [key,small.toDataURL('image/webp',.91).split(',')[1]]}));
+ });fs.mkdirSync('test-artifacts/sunpetal-diorama',{recursive:true});for(const [name,b64] of Object.entries(assets)){assert(b64.length>1000);fs.writeFileSync('test-artifacts/sunpetal-diorama/'+name+'.webp',Buffer.from(b64,'base64'));for(let i=0;i<b64.length;i+=800)console.log('DIORAMA_ASSET '+name+' '+i+' '+b64.slice(i,i+800));}
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

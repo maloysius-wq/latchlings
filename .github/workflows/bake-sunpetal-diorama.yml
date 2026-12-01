@@ -1,0 +1,26 @@
+name: Bake Sunpetal diorama models
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['tools/build-sunpetal-diorama.cjs','.github/workflows/bake-sunpetal-diorama.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sunpetal-diorama-bake-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build-sunpetal-diorama.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sunpetal-diorama-models
+          path: test-artifacts/sunpetal-diorama/
