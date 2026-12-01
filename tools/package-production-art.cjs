@@ -2,6 +2,9 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),src=path.join(root,'test-artifacts','sunpetal-slice'),out=path.join(root,'test-artifacts','production-art-preview'),dest=path.join(out,'art-v2');
 fs.mkdirSync(dest,{recursive:true});
+// The preview must contain committed supplemental board art (e.g. continuous oak).
+// Generated pack assets below replace matching names without dropping runtime-only files.
+fs.cpSync(path.join(root,'art-v2'),dest,{recursive:true});
 for(const e of fs.readdirSync(root,{withFileTypes:true})){if(e.isFile()&&/\.(html|js|css)$/.test(e.name))fs.copyFileSync(path.join(root,e.name),path.join(out,e.name))}
 for(const dir of ['assets','title-island-concepts','opening-art','cinematic-art','regional-art','vector-worlds'])if(fs.existsSync(path.join(root,dir)))fs.cpSync(path.join(root,dir),path.join(out,dir),{recursive:true});
 const meta=JSON.parse(fs.readFileSync(path.join(src,'manifest.json'))),assets={};

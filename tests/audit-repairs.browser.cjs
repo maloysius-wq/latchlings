@@ -56,8 +56,9 @@ const server=http.createServer((req,res)=>{
   for(const {ch,state,color,opacity} of colors){const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number),linear=rgb.map(v=>{v=(v*opacity+244*(1-opacity))/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),lum=linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;check((.85+.05)/(lum+.05)>=4.5,`Atlas chapter ${ch}/${state}: readable title/state after opacity on cream panel, got ${color}/${opacity}`)}
   const recovered=await page.evaluate(()=>{
    startLevel(3);LatchlingsStoryTheme.close(false);LatchlingsCinematics.finish(true);LatchlingsStoryRail.render();
-   document.querySelector('.story-rail-story-btn').click();const panel=document.querySelector('.story-card-panel');
-   const result=panel.textContent.includes(STORY.levelMeta(3).context);LatchlingsStoryTheme.close(false);return result;
+   const trigger=document.querySelector('#game #storyCardBtn');if(!trigger||trigger.hidden||!trigger.getClientRects().length)throw new Error('Gameplay header Story action must be visible');
+   trigger.click();const panel=document.querySelector('#storyCardOverlay.show .story-card-panel');
+   const result=!!panel&&panel.textContent.includes(STORY.levelMeta(3).context)&&panel.closest('#storyCardOverlay').dataset.manual==='1';LatchlingsStoryTheme.close(false);return result;
   });
   check(recovered,'Short-phone Story button must recover the complete current level context, not a generic motive');
   const recap=await page.evaluate(()=>{progress={unlocked:251,stars:{250:3}};renderStoryScreen();return document.querySelector('.story-now-chapter p').textContent});
