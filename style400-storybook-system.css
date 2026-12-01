@@ -43,3 +43,6 @@ html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-
 #modal button:disabled{opacity:.58;cursor:not-allowed;filter:none;translate:none}
 @media(max-width:350px),(max-height:620px){#game .game-top{padding:3px 6px!important;gap:5px}#game .game-heading .game-title{font-size:21px!important}#game .game-chapter-name{font-size:11px}#game .moves-box{min-width:62px;padding:2px 5px}#game .moves-box strong{font-size:23px!important}#game #storyRailSlot .story-level-rail{grid-template-columns:38px minmax(0,1fr)!important;padding:4px 7px!important;gap:6px}#game #storyRailSlot .story-level-rail .story-rail-main p{font-size:14px!important;line-height:1.2!important}html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-main p{font-size:15px!important;line-height:1.22!important}#game.screen.active .controls .side-action{font-size:13px!important}}
 @media(prefers-reduced-motion:reduce){#game .game-top .iconbtn,#game .controls .side-action,#modal button{transition:none!important}}
+
+/* Keep the chapter identity legible on the narrowest phones. Full name remains in DOM and title. */
+@media(max-width:350px){#game .game-chapter-name{font-size:0;line-height:1.15;overflow:visible;text-overflow:clip}#game .game-chapter-name::after{content:attr(data-short);font:650 11px/1.15 var(--sb-type);display:block}}

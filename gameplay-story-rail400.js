@@ -21,7 +21,7 @@ function render(){
  const host=document.getElementById('storyRailSlot');if(!host||document.body.dataset.screen!=='game')return;
  const level=levelFromDom();if(!level)return;
  if(document.body.dataset.playMode==='daily'){host.dataset.storyRailLevel='daily';host.dataset.storyRailKey='daily';host.setAttribute('aria-label','Today’s standalone route. Campaign story and progress stay unchanged.');host.innerHTML='<section class="story-level-rail daily-rail"><div class="story-rail-daily-mark" aria-hidden="true">✦</div><div class="story-rail-main"><div class="story-rail-meta"><strong>Daily Route</strong></div><p>Today’s standalone route.</p></div></section>';return}
- const compact=matchMedia('(max-width:350px) and (max-height:600px)').matches||(document.documentElement.dataset.textSize==='large'&&matchMedia('(max-width:400px)').matches&&document.querySelector('#board')?.dataset.gridSize==='7');
+ const compact=matchMedia('(max-width:430px), (max-height:520px)').matches||document.documentElement.dataset.textSize==='large';
  const key=`${level}-${compact}`;if(host.dataset.storyRailKey===key&&host.querySelector('.story-level-rail'))return;
  const meta=STORY.levelMeta(level),chapter=meta.chapter,local=meta.local,slot=(local-1)%10,mentioned=(STORY.cast||[]).find(c=>new RegExp(`(?:^|\\W)${c.name}(?=$|\\W)`,'i').test(meta.context)),speaker=mentioned?.name||SPEAKERS[chapter-1][slot];
  const line=compact?PHONE_MOTIVES[chapter-1][slot]:meta.context;
