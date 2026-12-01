@@ -10,3 +10,5 @@ body:not(.cinematic-mode) #c2 .secondary strong{color:#304b36;font-family:Georgi
 body:not(.cinematic-mode) #c2 .secondary svg{stroke:#38543c}
 body:not(.cinematic-mode) #c2 .home-tools button{background:linear-gradient(145deg,#fff9e8,#f0dfba);border-color:#ba9865;color:#38543c}
 body:not(.cinematic-mode) #c2 .toy-tagline{color:#304b36}
+
+body:not(.cinematic-mode) #c2 .toy-tagline{background-image:url("../assets/ui/cottage-sprig.svg"),url("../assets/ui/cottage-sprig.svg");background-repeat:no-repeat;background-position:left 7px center,right 7px center;background-size:23px 12px;padding-inline:32px}

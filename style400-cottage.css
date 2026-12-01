@@ -73,3 +73,38 @@ body{--focus-ring:#9b512e}
 @media(max-height:620px){#cinematicOverlay[data-directed="true"] .cinematic-copy{margin:0 3px;background:var(--cottage-cream)}#cinematicOverlay[data-directed="true"] .od-copy strong{padding:0 7px} }
 @media(orientation:landscape) and (max-height:620px){#cinematicOverlay[data-directed="true"] .cinematic-copy{margin:0 6px 0 0}}
 /* Reduced motion remains governed by the shipping preferences. No new animations. */
+
+/* Second pass: distinct objects, not a stack of matching boxes. */
+#modal{border-radius:32px 23px 35px 24px;background:radial-gradient(ellipse at 50% 0,#fffdf0 0,transparent 55%),var(--cottage-cream)}
+#modal>h2{background:var(--cottage-sprig) left center/31px 17px no-repeat,var(--cottage-sprig) right center/31px 17px no-repeat;padding-inline:29px}
+#modal .modal-actions{gap:7px}
+#modal:has(#resumeBtn) .secondary-small,#modal:has(.settings-actions) .secondary-small{border:0;border-bottom:1px solid #bda47a88;border-radius:0;background:transparent;box-shadow:none;text-shadow:none;text-align:left;padding:8px 12px;font-family:var(--cottage-type);font-size:16px;min-height:44px}
+#modal:has(#resumeBtn) .secondary-small::after,#modal:has(.settings-actions) .secondary-small:not([aria-pressed])::after{content:"";display:inline-block;float:right;margin:6px 2px 0 8px;width:7px;height:7px;border-top:2px solid #6c8054;border-right:2px solid #6c8054;transform:rotate(45deg)}
+#modal:has(.settings-actions) .settings-actions{gap:2px}
+#modal:has(.settings-actions) .settings-actions button[aria-pressed]{padding-right:48px;font-family:inherit;font-weight:750}
+#modal:has(.settings-actions) #settingsClose{margin-top:7px}
+#modal:has(#resumeBtn) #resumeBtn{margin-bottom:7px}
+#modal .secondary-small:hover{background-color:#e9d7af70}
+#modal:has(.win-stars) .win-story-title{color:#6a5335;font-family:var(--cottage-type)!important}
+#modal:has(.win-stars) .win-stars{align-items:center;gap:8px}
+#modal:has(.win-stars) .win-stars::before,#modal:has(.win-stars) .win-stars::after{content:"";width:40px;height:26px;flex:0 1 40px;background:var(--cottage-sprig) center/contain no-repeat}
+#modal:has(.win-stars) .win-stars::before{transform:rotate(-35deg)}
+#modal:has(.win-stars) .win-stars::after{transform:scaleX(-1) rotate(-35deg)}
+#modal:has(.win-stars) .modal-actions .secondary-small{background:transparent;border:1px solid #bfa47b;box-shadow:none;border-radius:18px 12px 17px 13px}
+#modal .economy-wallet-summary{background:linear-gradient(90deg,#e6ebc9 0 50%,#f1dfb4 50%);border:1px solid #bba372;border-radius:24px 18px 23px 17px;padding-inline:12px}
+#story .story-person{background:transparent;border:0;border-bottom:1px solid #c7ad807a;border-radius:0;box-shadow:none}
+#story .story-person strong,#story .story-person-action,#story .story-section-heading h2{color:#344d36!important}
+#story .story-person-copy>span{color:#495a46}
+#story .story-person-portrait>.story-character-avatar{outline:2px solid #c7aa77;outline-offset:2px}
+#story .story-section-panels{scrollbar-color:#bda77f transparent}
+#cinematicOverlay[data-directed="true"] .od-copy strong{display:inline-flex;align-items:center;gap:4px;min-height:19px;padding:1px 12px 1px 6px;background:#ead0a0;border-radius:13px 2px 12px 3px;box-shadow:inset 0 -1px #bca06c66}
+#cinematicOverlay[data-directed="true"] .od-copy strong::before{content:"";width:21px;height:21px;flex:none;background:var(--cottage-speaker,var(--cottage-sprig)) center/contain no-repeat}
+#cinematicOverlay[data-directed-shot="breakfast"],#cinematicOverlay[data-directed-shot="home"]{--cottage-speaker:url("title-island-concepts/home-art/bramble-idle.webp")}
+#cinematicOverlay[data-directed-shot="water"],#cinematicOverlay[data-directed-shot="call"]{--cottage-speaker:url("title-island-concepts/home-art/pippa-idle.webp")}
+#cinematicOverlay[data-directed-shot="clue"]{--cottage-speaker:url("title-island-concepts/home-art/rowan-idle.webp")}
+#cinematicOverlay[data-directed-shot="shortcut"] .od-copy strong::before{width:36px;background:url("title-island-concepts/home-art/pip-idle.webp") left center/21px 21px no-repeat,url("title-island-concepts/home-art/tansy-idle.webp") right center/21px 21px no-repeat}
+#cinematicOverlay[data-directed="true"] .cinematic-copy{border-radius:24px 15px 26px 19px}
+#cinematicOverlay[data-directed="true"] .cinematic-progress{opacity:.9}
+#storyCardPanel .story-card-body h2{color:#344d36}
+#storyCardPanel .story-card-meta .story-card-kind{background:#e9d1a1;color:#59462d;border-radius:9px 2px 9px 3px}
+@media(max-height:620px){#cinematicOverlay[data-directed="true"] .od-copy strong::before{height:16px;width:16px}#cinematicOverlay[data-directed-shot="shortcut"] .od-copy strong::before{width:28px;background-size:16px 16px}#modal>h2{background-size:23px 13px;padding-inline:21px}}
