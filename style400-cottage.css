@@ -205,3 +205,10 @@ html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:16px}
 #levels[data-atlas-landscape="copperline"]{--atlas-landscape:url("assets/atlas-landscapes/copperline.svg");--atlas-landscape-base:#b28263}
 #levels[data-atlas-landscape="stormswitch"]{--atlas-landscape:url("assets/atlas-landscapes/stormswitch.svg");--atlas-landscape-base:#456779}
 #levels[data-atlas-landscape="aurora"]{--atlas-landscape:url("assets/atlas-landscapes/aurora.svg");--atlas-landscape-base:#3a5278}
+
+/* Study 36: a single opaque, authored world composition, no secondary landmark or scenic overlays. */
+#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world.svg");--atlas-landscape-base:#52745f}
+#levels[data-atlas-landscape="lanternwood"]::before{background-position:center center!important;background-size:cover!important;opacity:1!important;filter:none!important;transform:none!important}
+#levels[data-atlas-landscape="lanternwood"] .atlas-map{border-color:transparent;background:none!important}
+#levels[data-atlas-landscape="lanternwood"] .atlas-route.future{stroke:#e8f1d3a8;filter:drop-shadow(0 1px 1px #294f43)}
+@media(orientation:landscape){#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world-wide.svg")}}
