@@ -2,7 +2,7 @@ name: Validate Lanternwood world tableau
 on:
   push:
     branches: [latchlings-2-art-overhaul]
-    paths: ['assets/atlas-landscapes/lanternwood-world*.svg','tests/study36-atlas.browser.cjs','.github/workflows/validate-study36.yml']
+    paths: ['assets/atlas-landscapes/lanternwood-world*.svg','style400-cottage.css','tests/study36-atlas.browser.cjs','.github/workflows/validate-study36.yml']
   workflow_dispatch:
 permissions:
   contents: read

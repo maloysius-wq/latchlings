@@ -212,3 +212,21 @@ html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:16px}
 #levels[data-atlas-landscape="lanternwood"] .atlas-map{border-color:transparent;background:none!important}
 #levels[data-atlas-landscape="lanternwood"] .atlas-route.future{stroke:#e8f1d3a8;filter:drop-shadow(0 1px 1px #294f43)}
 @media(orientation:landscape){#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world-wide.svg")}}
+
+/* Keep all navigation readable against the new clearing. */
+#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-current{color:#f9edc9;background:#315443;border:1px solid #b5be89;border-radius:15px;padding:6px 8px;box-shadow:0 2px 4px #243c3333}
+#levels[data-atlas-landscape="lanternwood"] .atlas-range-current{background:var(--cottage-cream);color:#344c37}
+#levels[data-atlas-landscape="lanternwood"] .atlas-range-arrow,#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-arrow{background:#365644;color:#fff3d3;border:1px solid #9dab79;backdrop-filter:none}
+#levels[data-atlas-landscape="lanternwood"] .atlas-range-arrow:disabled,#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-arrow:disabled{opacity:.55}
+@media(orientation:landscape) and (max-height:520px){
+ #levels .atlas-shell{width:min(100%,1100px);padding:calc(5px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));grid-template-columns:minmax(235px,36%) minmax(0,1fr);grid-template-rows:auto auto 44px 44px minmax(0,1fr) auto;grid-template-areas:"hud hud" "chapter map" "nav map" "range map" ". map" "footer map";gap:4px 12px}
+ #levels .cottage-hud{grid-area:hud;align-self:start}
+ #levels #chapterHead{grid-area:chapter;min-width:0;min-height:66px;margin:0}
+ #levels #chapterNav{grid-area:nav}
+ #levels #rangeNav{grid-area:range}
+ #levels #levelGrid{grid-area:map;min-height:0;min-width:0;height:100%;margin:0;align-self:stretch}
+ #levels .atlas-footer{grid-area:footer;min-height:49px}
+ #levels .atlas-chapter-objective{font-size:10px!important;line-height:1.15}
+ #levels .atlas-chapter-copy p{font-size:10px;line-height:1.13}
+ #levels .atlas-map .atlas-node-detail{max-width:52%}
+}
