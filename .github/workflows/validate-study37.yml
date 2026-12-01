@@ -1,0 +1,27 @@
+name: Validate complete Atlas world artwork
+on:
+  push:
+    branches: [latchlings-2-art-overhaul]
+    paths: ['assets/atlas-landscapes/**','style400-cottage.css','game400-a.js','tests/study37-atlas.browser.cjs','.github/workflows/validate-study37.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study37-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  atlas:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/study37-atlas.browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: complete-atlas-world-review
+          path: test-artifacts/study37/

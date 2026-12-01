@@ -184,40 +184,32 @@ html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:16px}
 .cottage-hud .hud-stat-copy{min-width:0;overflow:hidden}
 .cottage-hud .hud-stat b{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){.cottage-hud .hud-line{--hud-gap:3px}}
-/* A single fresh sky painting per chapter. Remove the entire earlier background
-   stack: textured tiling, animated cloud blobs, map pseudo-elements, scene props. */
+/* Study 37: each Atlas world is one opaque composition. Actual route islands stay interactive. */
 #levels[data-atlas-landscape]{background:var(--atlas-landscape-base)!important}
-#levels[data-atlas-landscape]::before{background:var(--atlas-landscape) center center/cover no-repeat!important;transition:none!important}
+#levels[data-atlas-landscape]::before{background:var(--atlas-landscape) center center/cover no-repeat!important;transition:none!important;opacity:1!important;filter:none!important;transform:none!important}
 #levels[data-atlas-landscape]::after,#levels[data-atlas-landscape] .atlas-shell::before,#levels[data-atlas-landscape] .atlas-shell::after,#levels[data-atlas-landscape] .atlas-map::before,#levels[data-atlas-landscape] .atlas-map::after{content:none!important;display:none!important}
-#levels[data-atlas-landscape] .atlas-map{background:transparent!important;box-shadow:none}
-#levels[data-atlas-landscape] .atlas-scene{display:none!important}
-#levels[data-atlas-landscape] .atlas-scenery{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#levels[data-atlas-landscape] .atlas-scenery img{position:absolute;width:clamp(90px,32%,174px);height:auto;object-fit:contain;opacity:.31;filter:saturate(.75) contrast(.83) drop-shadow(0 5px 7px #17334435)}
-#levels[data-atlas-landscape] .atlas-scenery[data-side="left"] img{left:-12%;top:43%}
-#levels[data-atlas-landscape] .atlas-scenery[data-side="right"] img{right:-12%;top:35%}
-#levels[data-atlas-landscape] .atlas-route.future{stroke:rgba(246,250,232,.48)}
-#levels[data-atlas-landscape="prism"] .atlas-route.future{stroke:#426d6b88}
+#levels[data-atlas-landscape] .atlas-map{background:none!important;border-color:transparent;box-shadow:none}
+#levels[data-atlas-landscape] .atlas-route.future{stroke:#e8f1d3a8;filter:drop-shadow(0 1px 1px #294f43)}
+#levels[data-atlas-landscape="prism"] .atlas-route.future{stroke:#426d6bbb}
 #levels[data-atlas-landscape] .atlas-node-detail{z-index:13}
-#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood.svg");--atlas-landscape-base:#52756a}
-#levels[data-atlas-landscape="lodestone"]{--atlas-landscape:url("assets/atlas-landscapes/lodestone.svg");--atlas-landscape-base:#405a72}
-#levels[data-atlas-landscape="masquerade"]{--atlas-landscape:url("assets/atlas-landscapes/masquerade.svg");--atlas-landscape-base:#665774}
-#levels[data-atlas-landscape="prism"]{--atlas-landscape:url("assets/atlas-landscapes/prism.svg");--atlas-landscape-base:#a9d7c7}
-#levels[data-atlas-landscape="copperline"]{--atlas-landscape:url("assets/atlas-landscapes/copperline.svg");--atlas-landscape-base:#b28263}
-#levels[data-atlas-landscape="stormswitch"]{--atlas-landscape:url("assets/atlas-landscapes/stormswitch.svg");--atlas-landscape-base:#456779}
-#levels[data-atlas-landscape="aurora"]{--atlas-landscape:url("assets/atlas-landscapes/aurora.svg");--atlas-landscape-base:#3a5278}
-
-/* Study 36: a single opaque, authored world composition, no secondary landmark or scenic overlays. */
-#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world.svg");--atlas-landscape-base:#52745f}
-#levels[data-atlas-landscape="lanternwood"]::before{background-position:center center!important;background-size:cover!important;opacity:1!important;filter:none!important;transform:none!important}
-#levels[data-atlas-landscape="lanternwood"] .atlas-map{border-color:transparent;background:none!important}
-#levels[data-atlas-landscape="lanternwood"] .atlas-route.future{stroke:#e8f1d3a8;filter:drop-shadow(0 1px 1px #294f43)}
-@media(orientation:landscape){#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world-wide.svg")}}
-
-/* Keep all navigation readable against the new clearing. */
-#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-current{color:#f9edc9;background:#315443;border:1px solid #b5be89;border-radius:15px;padding:6px 8px;box-shadow:0 2px 4px #243c3333}
-#levels[data-atlas-landscape="lanternwood"] .atlas-range-current{background:var(--cottage-cream);color:#344c37}
-#levels[data-atlas-landscape="lanternwood"] .atlas-range-arrow,#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-arrow{background:#365644;color:#fff3d3;border:1px solid #9dab79;backdrop-filter:none}
-#levels[data-atlas-landscape="lanternwood"] .atlas-range-arrow:disabled,#levels[data-atlas-landscape="lanternwood"] .atlas-chapter-arrow:disabled{opacity:.55}
+#levels[data-atlas-landscape] .atlas-chapter-current{color:#fff4d9;background:var(--atlas-panel);border:1px solid var(--atlas-panel-rim);border-radius:15px;padding:6px 8px;box-shadow:0 2px 4px #243c3333}
+#levels[data-atlas-landscape] .atlas-range-current{background:var(--cottage-cream);color:#344c37}
+#levels[data-atlas-landscape] .atlas-range-arrow,#levels[data-atlas-landscape] .atlas-chapter-arrow{background:var(--atlas-panel);color:#fff3d3;border:1px solid var(--atlas-panel-rim);backdrop-filter:none}
+#levels[data-atlas-landscape] .atlas-range-arrow:disabled,#levels[data-atlas-landscape] .atlas-chapter-arrow:disabled{opacity:.55}
+#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world.svg");--atlas-landscape-base:#52745f;--atlas-panel:#315443;--atlas-panel-rim:#b5be89}
+#levels[data-atlas-landscape="lodestone"]{--atlas-landscape:url("assets/atlas-landscapes/lodestone-world.svg");--atlas-landscape-base:#31465e;--atlas-panel:#172c42;--atlas-panel-rim:#a5e5e9}
+#levels[data-atlas-landscape="masquerade"]{--atlas-landscape:url("assets/atlas-landscapes/masquerade-world.svg");--atlas-landscape-base:#77677b;--atlas-panel:#453a56;--atlas-panel-rim:#ffe0a5}
+#levels[data-atlas-landscape="prism"]{--atlas-landscape:url("assets/atlas-landscapes/prism-world.svg");--atlas-landscape-base:#83a992;--atlas-panel:#4f806d;--atlas-panel-rim:#fff5d0}
+#levels[data-atlas-landscape="copperline"]{--atlas-landscape:url("assets/atlas-landscapes/copperline-world.svg");--atlas-landscape-base:#ad7755;--atlas-panel:#634b43;--atlas-panel-rim:#ffd38b}
+#levels[data-atlas-landscape="stormswitch"]{--atlas-landscape:url("assets/atlas-landscapes/stormswitch-world.svg");--atlas-landscape-base:#57768a;--atlas-panel:#344c5e;--atlas-panel-rim:#bbf2ef}
+#levels[data-atlas-landscape="aurora"]{--atlas-landscape:url("assets/atlas-landscapes/aurora-world.svg");--atlas-landscape-base:#5b7895;--atlas-panel:#314e70;--atlas-panel-rim:#b7f0d8}
+@media(orientation:landscape){#levels[data-atlas-landscape="lanternwood"]{--atlas-landscape:url("assets/atlas-landscapes/lanternwood-world-wide.svg")}
+#levels[data-atlas-landscape="lodestone"]{--atlas-landscape:url("assets/atlas-landscapes/lodestone-world-wide.svg")}
+#levels[data-atlas-landscape="masquerade"]{--atlas-landscape:url("assets/atlas-landscapes/masquerade-world-wide.svg")}
+#levels[data-atlas-landscape="prism"]{--atlas-landscape:url("assets/atlas-landscapes/prism-world-wide.svg")}
+#levels[data-atlas-landscape="copperline"]{--atlas-landscape:url("assets/atlas-landscapes/copperline-world-wide.svg")}
+#levels[data-atlas-landscape="stormswitch"]{--atlas-landscape:url("assets/atlas-landscapes/stormswitch-world-wide.svg")}
+#levels[data-atlas-landscape="aurora"]{--atlas-landscape:url("assets/atlas-landscapes/aurora-world-wide.svg")}}
 @media(orientation:landscape) and (max-height:520px){
  #levels .atlas-shell{width:min(100%,1100px);padding:calc(5px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));grid-template-columns:minmax(235px,36%) minmax(0,1fr);grid-template-rows:auto auto 44px 44px minmax(0,1fr) auto;grid-template-areas:"hud hud" "chapter map" "nav map" "range map" ". map" "footer map";gap:4px 12px}
  #levels .cottage-hud{grid-area:hud;align-self:start}
