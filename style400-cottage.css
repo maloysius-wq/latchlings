@@ -142,3 +142,35 @@ body{--focus-ring:#9b512e}
 #atlasWalletBtn .wallet-label{font-size:8px}
 @media(max-width:360px){#atlasWalletBtn .wallet-label{display:none}#atlasWalletBtn .economy-balance img{width:19px;height:19px}#atlasWalletBtn .economy-balance{padding:3px}}
 html[data-text-size="large"] #homeWalletBtn .wallet-stat b{font-size:17px}
+
+/* Study 32: identical single-line status bar in both navigation screens. */
+.cottage-hud{position:relative;z-index:40;width:min(calc(100vw - 24px),516px);max-width:100%;margin:0 auto;flex:0 0 auto;color:#304b36;box-sizing:border-box;isolation:isolate}
+#home.production-home .cottage-hud{margin-top:env(safe-area-inset-top);padding-block:3px}
+#home.production-home .production-home-wrap{flex:1 1 0;height:auto;min-height:0}
+#home.production-home{background:#86c8e9}
+#levels .atlas-shell>.cottage-hud{align-self:start;padding-block:3px}
+.cottage-hud .hud-line{display:flex;align-items:center;gap:5px;min-height:44px;white-space:nowrap;justify-content:space-between}
+.cottage-hud .hud-stat{height:44px;min-width:0;flex:1 1 0;display:flex;align-items:center;gap:4px;padding:3px 6px 3px 3px;border:1px solid #b59560;border-radius:23px 19px 22px 18px;background:var(--cottage-cream);color:#304b36;box-shadow:0 2px 0 #8c6e4240,inset 0 1px #fff9;line-height:1}
+.cottage-hud .hud-stars{flex:0 1 auto;min-width:65px;background:linear-gradient(140deg,#fff7dd,#f4e2b0)}
+.cottage-hud .hud-energy{background:linear-gradient(140deg,#f2f4d2,#e0e7ba)}
+.cottage-hud .hud-coin{background:linear-gradient(140deg,#fff3ce,#eed8a1)}
+.cottage-hud .hud-stat img{width:27px;height:27px;display:block;flex:none}
+.cottage-hud .hud-stat-copy{display:grid;gap:3px;text-align:left;min-width:0}
+.cottage-hud .hud-label{font-size:9px;line-height:1;font-weight:800;letter-spacing:.035em;text-transform:uppercase;color:#4f563b}
+.cottage-hud .hud-stat b{font-size:14px;line-height:1.1;font-weight:850;color:#304831;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cottage-hud #homeWalletBtn,.cottage-hud #atlasWalletBtn{width:auto;min-width:0;flex:1 1 auto;margin:0;display:flex;flex-direction:row;gap:5px;padding:0;border:0;background:transparent;box-shadow:none;min-height:44px;height:44px}
+.cottage-hud .hud-wallet:focus-visible{outline:3px solid #9b512e;outline-offset:2px}
+.cottage-hud .hud-menu-toggle{margin-left:auto;width:44px;height:44px;min-width:44px;padding:9px;border:1px solid #b59560;border-radius:48% 43% 47% 42%;background:var(--cottage-cream);box-shadow:var(--cottage-depth);color:#38543c;display:grid;place-items:center;cursor:pointer}
+.cottage-hud .hud-menu-toggle svg{width:24px;height:24px}
+.cottage-hud .hud-menu[hidden]{display:none!important}
+.cottage-hud .hud-menu{position:absolute;right:0;top:100%;margin-top:6px;width:min(250px,100%);max-height:calc(100svh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;z-index:45;border:1px solid #b59560;border-radius:18px 12px 22px 14px;padding:6px 9px;background:var(--cottage-cream);box-shadow:0 7px 20px #293c3360,inset 0 0 0 3px #fff8e4;color:#304b36}
+.cottage-hud .hud-menu button{display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:7px 10px;background:none;border:0;border-bottom:1px solid #c6ad8280;min-height:44px;height:auto;border-radius:0;color:#304b36;font:700 15px/1.3 var(--cottage-type);cursor:pointer}
+.cottage-hud .hud-menu button:last-child{border:0;color:#85513c}
+.cottage-hud .hud-menu button:hover,.cottage-hud .hud-menu button:focus-visible{background:#e2e8c4;border-radius:8px}
+.cottage-hud .hud-menu svg{width:21px;height:21px;flex:none}
+#levels .atlas-footer{display:block;min-height:0}
+#levels .atlas-shell{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#levels.atlas-reward-mode .cottage-hud{pointer-events:none}
+html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:16px}
+@media(max-width:360px){.cottage-hud .hud-line,.cottage-hud #homeWalletBtn,.cottage-hud #atlasWalletBtn{gap:3px}.cottage-hud .hud-stat{padding:3px 4px 3px 2px;gap:3px}.cottage-hud .hud-stat img{width:23px;height:23px}.cottage-hud .hud-stars{min-width:55px}.cottage-hud .hud-label{font-size:8px}}
+@media(max-width:340px){html[data-text-size="large"] .cottage-hud .hud-stat b{font-size:14px}}

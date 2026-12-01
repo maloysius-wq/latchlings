@@ -28,3 +28,7 @@ body:not(.cinematic-mode) #c2 .story-distant-islands .d3{right:16px;top:-28px;wi
 @media(max-height:650px){body:not(.cinematic-mode) #c2 .story-distant-islands .d1{width:58px;height:54px;top:0}body:not(.cinematic-mode) #c2 .story-distant-islands .d2{width:65px;height:61px;top:66px}body:not(.cinematic-mode) #c2 .story-distant-islands .d3{width:38px;height:35px;top:-16px}}
 html[data-motion="reduced"] #c2 .story-distant-islands i{animation:none!important}
 @media(prefers-reduced-motion:reduce){body:not(.cinematic-mode) #c2 .story-distant-islands i{animation:none!important}}
+
+/* The parent game owns the single shared HUD. Standalone art and films are unchanged. */
+body.embed-mode:not(.cinematic-mode) #c2 .topline{display:none!important}
+@media(orientation:portrait){body.embed-mode:not(.cinematic-mode) #c2 .toy-brand{top:35px}}
