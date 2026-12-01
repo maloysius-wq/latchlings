@@ -54,3 +54,13 @@ html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-
 .cottage-hud .hud-stat-copy{grid-template-columns:minmax(0,1fr);overflow:visible}
 .cottage-hud .hud-stat b{overflow:visible;text-overflow:clip}
 #game #storyRailSlot .story-rail-meta span{overflow:visible;text-overflow:clip}
+
+/* Constrain intrinsic width before measuring text; a nowrap label must not grow its grid track. */
+#modal .modal-actions{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+#modal .modal-actions button{min-width:0;max-width:100%;box-sizing:border-box}
+#modal:has(#walletTitle){min-width:0;max-width:100%;box-sizing:border-box}
+#modal:has(#walletTitle) .modal-actions{width:100%;align-self:stretch}
+@media(orientation:landscape) and (max-height:520px){#modal:is(:has(#resumeBtn),:has(.settings-actions),:has(#nextLevelBtn),:has(.economy-wallet-summary)) .modal-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Preserve the counter's original height while allowing full font ascender/descender clearance. */
+#game .moves-box strong{font-size:26px!important;line-height:1.15!important}
+@media(max-width:350px),(max-height:620px){#game .moves-box strong{font-size:22px!important;line-height:1.15!important}}

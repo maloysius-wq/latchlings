@@ -1,7 +1,7 @@
 'use strict';
 // Fit visible single-line labels only; never change text, control dimensions, or narrative copy.
 (function(){
- const extra='.home-primary-copy strong,.home-primary-copy small,.hud-stat-copy b,.hud-label,.game-chapter-name,.game-heading .game-title,.moves-box span,.moves-box strong,.atlas-chapter-current b,.atlas-chapter-current span,.atlas-range-current span,.atlas-range-current b,.atlas-range-current small,.atlas-node-detail strong,.atlas-node-detail span,.story-rail-meta strong,.story-rail-meta span';
+ const extra='.home-primary-copy strong,.home-primary-copy small,.hud-stat-copy b,.hud-label,.game-chapter-name,.game-heading .game-title,.moves-box span,.moves-box strong,.atlas-chapter-current b,.atlas-chapter-current span,.atlas-range-current span,.atlas-range-current b,.atlas-range-current small,.atlas-node-detail strong,.atlas-node-detail span,.story-rail-meta strong,.story-rail-meta span,.atlas-pennant';
  const roots='button,[role="button"],[role="tab"],'+extra;
  const records=new WeakMap();let scheduled=false;
  const direct=el=>Array.from(el.childNodes).filter(n=>n.nodeType===3&&n.textContent.trim());
@@ -18,6 +18,8 @@
  function textRects(el){return direct(el).flatMap(n=>{const range=document.createRange();range.selectNodeContents(n);return [...range.getClientRects()].filter(r=>r.width>0&&r.height>0)})}
  function box(el){const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {left:r.left+(parseFloat(s.borderLeftWidth)||0)+(parseFloat(s.paddingLeft)||0),right:r.right-(parseFloat(s.borderRightWidth)||0)-(parseFloat(s.paddingRight)||0)}}
  function limits(el){const own=getComputedStyle(el),owner=el.closest('button,[role="button"],[role="tab"],.hud-stat,.game-heading,.moves-box,.atlas-chapter-current,.atlas-range-current,.atlas-node-detail,.story-rail-meta');let l=-Infinity,r=Infinity;
+  // The Next stop pennant is an intentionally external badge, with its own box.
+  if(el.matches('.atlas-pennant')){const b=box(el);return {l:b.left,r:b.right,width:Math.max(0,b.right-b.left)}}
   if(own.display!=='inline'&&own.display!=='contents'&&el.clientWidth>0){const b=box(el);l=b.left;r=b.right}
   if(owner&&owner!==el){const b=box(owner);l=Math.max(l,b.left);r=Math.min(r,b.right)}
   if(!Number.isFinite(l)||!Number.isFinite(r)){const b=box(el.parentElement);l=b.left;r=b.right}

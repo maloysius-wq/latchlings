@@ -21,6 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/study40-text.browser.cjs
       - run: node tests/study38-ui.browser.cjs
+      - run: node tests/economy-ui.browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

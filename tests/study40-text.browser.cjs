@@ -17,8 +17,9 @@ async function audit(frame,label){
     const rs=rects(n);if(!rs.length)continue;count++;const style=getComputedStyle(e);minimum=Math.min(minimum,parseFloat(style.fontSize));
     const check=(el,kind)=>{const b=el.getBoundingClientRect(),s=getComputedStyle(el);const left=b.left+(parseFloat(s.borderLeftWidth)||0),right=b.right-(parseFloat(s.borderRightWidth)||0),top=b.top+(parseFloat(s.borderTopWidth)||0),bottom=b.bottom-(parseFloat(s.borderBottomWidth)||0);if(rs.some(r=>r.left<left-1.5||r.right>right+1.5||r.top<top-2||r.bottom>bottom+2))issues.push({kind,text:n.textContent.trim(),owner:owner.id||owner.className,element:e.className,font:style.fontSize,box:[left,top,right,bottom],textBox:rs.map(r=>[r.left,r.top,r.right,r.bottom])})};
     if(new Set(rs.map(r=>Math.round(r.top))).size>1)issues.push({kind:'wrapped',text:n.textContent.trim(),owner:owner.id||owner.className});
-    check(owner,'owner overflow');
-    if(e!==owner&&style.display!=='inline'&&style.display!=='contents')check(e,'label overflow');
+    // The authored pennant sits above the node, not inside it. Check its own physical badge and map, not the node hitbox.
+    if(e.matches('.atlas-pennant')){check(e,'pennant overflow');check(e.closest('.atlas-map'),'pennant map overflow')}else check(owner,'owner overflow');
+    if(e!==owner&&!e.matches('.atlas-pennant')&&style.display!=='inline'&&style.display!=='contents')check(e,'label overflow');
     if(style.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)issues.push({kind:'ellipsis',text:n.textContent.trim(),owner:owner.id||owner.className});
    }
   }
