@@ -46,3 +46,13 @@ html[data-motion="reduced"] #c2 .story-distant-islands i{animation:none!importan
 /* The parent game owns the single shared HUD. Standalone art and films are unchanged. */
 body.embed-mode:not(.cinematic-mode) #c2 .topline{display:none!important}
 @media(orientation:portrait){body.embed-mode:not(.cinematic-mode) #c2 .toy-brand{top:35px}}
+
+/* Study 40: full single-line action labels; allocate the copy column before fitting. */
+body:not(.cinematic-mode) #c2 .play{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 14px}
+body:not(.cinematic-mode) #c2 .play .home-primary-copy{width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+body:not(.cinematic-mode) #c2 .play .home-primary-copy strong{max-width:none;min-width:0;white-space:nowrap;text-overflow:clip;overflow:visible;line-height:1.15}
+body:not(.cinematic-mode) #c2 .play .home-primary-copy small{white-space:nowrap;line-height:1.2}
+body:not(.cinematic-mode) #c2 .play svg{flex:none}
+body:not(.cinematic-mode) #c2 .secondary button{grid-template-columns:minmax(0,1fr) 28px}
+body:not(.cinematic-mode) #c2 .secondary :is(strong,span){min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip}
+@media(max-width:350px){body:not(.cinematic-mode) #c2 .play{padding-inline:10px;gap:6px}body:not(.cinematic-mode) #c2 .secondary button{grid-template-columns:minmax(0,1fr) 22px;column-gap:3px;padding-inline:8px}body:not(.cinematic-mode) #c2 .secondary svg{width:22px;height:22px;padding:3px}}

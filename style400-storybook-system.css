@@ -44,5 +44,13 @@ html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-
 @media(max-width:350px),(max-height:620px){#game .game-top{padding:3px 6px!important;gap:5px}#game .game-heading .game-title{font-size:21px!important}#game .game-chapter-name{font-size:11px}#game .moves-box{min-width:62px;padding:2px 5px}#game .moves-box strong{font-size:23px!important}#game #storyRailSlot .story-level-rail{grid-template-columns:38px minmax(0,1fr)!important;padding:4px 7px!important;gap:6px}#game #storyRailSlot .story-level-rail .story-rail-main p{font-size:14px!important;line-height:1.2!important}html[data-text-size="large"] #game #storyRailSlot .story-level-rail .story-rail-main p{font-size:15px!important;line-height:1.22!important}#game.screen.active .controls .side-action{font-size:13px!important}}
 @media(prefers-reduced-motion:reduce){#game .game-top .iconbtn,#game .controls .side-action,#modal button{transition:none!important}}
 
-/* Keep the chapter identity legible on the narrowest phones. Full name remains in DOM and title. */
-@media(max-width:350px){#game .game-chapter-name{font-size:0;line-height:1.15;overflow:visible;text-overflow:clip}#game .game-chapter-name::after{content:attr(data-short);font:650 11px/1.15 var(--sb-type);display:block}}
+/* The full chapter identity remains a single line at every width. */
+#game .game-chapter-name{overflow:visible;text-overflow:clip;white-space:nowrap}
+
+/* Study 40: leave the original control dimensions intact; fit the label, not the hit region. */
+#modal .modal-actions button{white-space:nowrap}
+#modal:has(.settings-actions) .settings-actions button[aria-pressed]{padding-right:42px}
+#levels :is(.atlas-chapter-current b,.atlas-range-current span,.atlas-waypoint-tab b,.atlas-waypoint-tab span,.atlas-node-detail strong,.atlas-node-detail span){display:block;white-space:nowrap;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset}
+.cottage-hud .hud-stat-copy{grid-template-columns:minmax(0,1fr);overflow:visible}
+.cottage-hud .hud-stat b{overflow:visible;text-overflow:clip}
+#game #storyRailSlot .story-rail-meta span{overflow:visible;text-overflow:clip}
