@@ -26,7 +26,9 @@
 #game .slide-impact:not(.capture):not(.anchor):not(.switch):not(.turn)::after{display:none}
 @keyframes slideDust{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 @keyframes slideRing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.8);opacity:0}}
-#game .motion-glow{height:7px;box-shadow:0 0 5px #fff1c28c;background:linear-gradient(90deg,transparent,#f6e7b67a,#fff4d7e0)}
+#game .motion-glow path{filter:drop-shadow(0 0 1.5px #ffe7ae66)}
+html[data-motion="reduced"] #game .motion-glow{display:none!important}
+@media(prefers-reduced-motion:reduce){#game .motion-glow{display:none!important}}
 @media(prefers-reduced-motion:reduce){#game .slide-impact{display:none!important}}
 html[data-motion="reduced"] #game .slide-impact{display:none!important}
 

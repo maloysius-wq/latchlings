@@ -109,10 +109,11 @@ function animateMove(el,from,res,n){
    frames.push({transform:at(middle,horizontal?1.13:.91,horizontal?.91:1.13),offset:(i-.5)/path.length});
    frames.push({transform:at(b,last?1:horizontal?1.08:.95,last?1:horizontal?.95:1.08),offset:i/path.length});
   }
-  drawTrail(from,[res.r,res.c],n,path);
   for(const event of res.events||[]){const point=path[event.step-1];if(point)slideImpact(point[0],point[1],n,event.type,0,0,Math.round(duration*event.step/path.length))}
   const anim=el.animate(frames,{duration,easing:'linear',fill:'forwards'});
+  const trail=drawTrail(points,n,el,anim,duration);
   anim.finished.then(()=>{
+   trail?.finish();
    sfx?.endMove(res.reason,res.capture);
    const prev=points[points.length-2],dr=res.r-prev[0],dc=res.c-prev[1],horizontal=dc!==0;
    slideImpact(res.r,res.c,n,res.capture?'capture':res.reason,dr,dc);
@@ -120,10 +121,43 @@ function animateMove(el,from,res,n){
     [{transform:at(end)},{transform:at(end,1.19,1.12),offset:.38},{transform:at(end,.12,.12),opacity:0}]:
     [{transform:at(end)},{transform:at(end,horizontal?.78:1.18,horizontal?1.18:.78),offset:.27},{transform:at(end,horizontal?1.08:.94,horizontal?.94:1.08),offset:.64},{transform:at(end)}];
    el.animate(impact,{duration:res.capture?230:195,easing:'ease-out',fill:'forwards'}).finished.then(resolve,resolve);
-  },()=>{sfx?.endMove(res.reason,res.capture);resolve()});
+  },()=>{trail?.cancel();sfx?.endMove(res.reason,res.capture);resolve()});
  });
 }
-function drawTrail(a,b,n,path){if(effectiveReducedMotion())return;const layer=document.getElementById('pieceLayer'),rect=layer.getBoundingClientRect(),cell=rect.width/n;const pts=[a].concat(path||[b]);if(pts.length<2)return;for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];const x1=(p0[1]+.5)*cell,y1=(p0[0]+.5)*cell,x2=(p1[1]+.5)*cell,y2=(p1[0]+.5)*cell,len=Math.hypot(x2-x1,y2-y1),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,t=document.createElement('div');t.className='motion-glow';t.style.left=x1+'px';t.style.top=y1+'px';t.style.width=(len+2)+'px';t.style.transform=`rotate(${ang}deg)`;t.style.animationDelay=(i*7)+'ms';layer.appendChild(t);setTimeout(()=>t.remove(),320)}}
+// One connected ribbon of already-traversed route, sampled from the same linear
+// animation clock as the moving sprite. Never draw a future cell or a separate strip.
+function drawTrail(points,n,piece,animation,duration){
+ if(effectiveReducedMotion()||points.length<2)return null;
+ const layer=document.getElementById('pieceLayer'),ns='http://www.w3.org/2000/svg';
+ const make=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
+ const svg=make('svg',{class:'motion-glow',viewBox:'0 0 '+n+' '+n,preserveAspectRatio:'none','aria-hidden':'true',focusable:'false'});
+ const defs=make('defs'),id='slide-trail-'+(++drawTrail.serial),gradient=make('linearGradient',{id,gradientUnits:'userSpaceOnUse'});
+ for(const [offset,color,opacity] of [[0,'#ffe9ad',0],[.28,'#ffe9ad',.18],[.75,'#fff2ce',.76],[1,'#fffaf0',.92]])gradient.append(make('stop',{offset,'stop-color':color,'stop-opacity':opacity}));
+ defs.append(gradient);
+ const ribbon=make('path',{fill:'none',stroke:'url(#'+id+')','stroke-width':.22,'stroke-linecap':'round','stroke-linejoin':'round'});
+ svg.append(defs,ribbon);layer.append(svg);
+ let raf=0,stopped=false,fade=null;
+ const total=points.length-1,at=s=>{s=Math.max(0,Math.min(total,s));const i=Math.min(total-1,Math.floor(s)),f=s-i,a=points[i],b=points[i+1];return [a[1]+.5+(b[1]-a[1])*f,a[0]+.5+(b[0]-a[0])*f]};
+ const render=()=>{
+  if(stopped)return;
+  if(!piece.isConnected||!svg.isConnected||effectiveReducedMotion()){cancel();return}
+  const distance=Math.max(0,Math.min(total,(Number(animation.currentTime)||0)/duration*total));
+  // Leave the head under the trailing edge of the sprite and cap wake length.
+  const head=Math.max(0,distance-.31),tail=Math.max(0,head-1.35);
+  if(head-tail>.005){
+   const route=[at(tail)];for(let i=Math.floor(tail)+1;i<head;i++)route.push(at(i));route.push(at(head));
+   const start=route[0],end=route[route.length-1];
+   gradient.setAttribute('x1',start[0]);gradient.setAttribute('y1',start[1]);gradient.setAttribute('x2',end[0]);gradient.setAttribute('y2',end[1]);
+   ribbon.setAttribute('d',route.map((p,i)=>(i?'L':'M')+p[0].toFixed(4)+' '+p[1].toFixed(4)).join(' '));
+  }else ribbon.removeAttribute('d');
+  svg.dataset.head=String(head);svg.dataset.tail=String(tail);
+  raf=requestAnimationFrame(render);
+ };
+ function cancel(){stopped=true;cancelAnimationFrame(raf);fade?.cancel();svg.remove()}
+ function finish(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);fade=svg.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out',fill:'forwards'});fade.finished.then(()=>svg.remove(),()=>svg.remove())}
+ render();return {finish,cancel};
+}
+drawTrail.serial=0;
 function shakeSelected(){if(effectiveReducedMotion())return;const el=document.querySelector(`.latchling[data-pi="${selected}"]`);if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 function starsFor(lev){if(movesUsed<=lev.optimal)return 3;if(movesUsed<=lev.optimal+1)return 2;return 1}
 function startChapterRewardVignette(level){

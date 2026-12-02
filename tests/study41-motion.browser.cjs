@@ -25,7 +25,7 @@ async function homeMotion(page,expected){
  const art=await context.newPage();await art.emulateMedia({reducedMotion:'reduce'});
  for(let ch=1;ch<=8;ch++){
   await startPuzzle(page,ch===1?20:(ch-1)*50+1);
-  const urls=await page.evaluate(()=>{const s=getComputedStyle(document.querySelector('#game'));return ['--vector-world','--vector-wide'].map(k=>new URL(s.getPropertyValue(k).trim().match(/url\\(["']?([^"')]+)["']?\\)/)[1],location.href).href)});
+  const urls=await page.evaluate(()=>{const s=getComputedStyle(document.querySelector('#game'));return ['--vector-world','--vector-wide'].map(k=>{const v=s.getPropertyValue(k).trim();if(!v.startsWith('url('))throw Error(k+' '+v);return new URL(v.slice(4,-1).replace(/^['"]|['"]$/g,''),location.href).href})});
   for(const [i,url] of urls.entries()){
    assert(url.includes(names[ch-1]+(i?'-wide':'')+'-full-motion.svg'),url);
    await art.goto(url);
