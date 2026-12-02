@@ -36,3 +36,13 @@ html[data-motion="reduced"] #app.theme-ch5{--vector-world:url("vector-worlds/pri
 html[data-motion="reduced"] #app.theme-ch6{--vector-world:url("vector-worlds/copperline-junction.svg?v=24")!important;--vector-wide:url("vector-worlds/copperline-junction-wide.svg?v=24")!important}
 html[data-motion="reduced"] #app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry.svg?v=24")!important;--vector-wide:url("vector-worlds/stormswitch-foundry-wide.svg?v=24")!important}
 html[data-motion="reduced"] #app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown.svg?v=24")!important;--vector-wide:url("vector-worlds/aurora-crown-wide.svg?v=24")!important}
+
+/* Explicit Full uses assets without their internal system-media guard; System retains original animated files and Reduced retains static art. */
+html[data-motion="full"] #app.theme-ch1{--vector-world:url("vector-worlds/sunpetal-meadows-full-motion.svg?v=41");--vector-wide:url("vector-worlds/sunpetal-meadows-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch2{--vector-world:url("vector-worlds/lanternwood-grove-full-motion.svg?v=41");--vector-wide:url("vector-worlds/lanternwood-grove-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch3{--vector-world:url("vector-worlds/lodestone-caverns-full-motion.svg?v=41");--vector-wide:url("vector-worlds/lodestone-caverns-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch4{--vector-world:url("vector-worlds/masquerade-keep-full-motion.svg?v=41");--vector-wide:url("vector-worlds/masquerade-keep-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch5{--vector-world:url("vector-worlds/prism-gardens-full-motion.svg?v=41");--vector-wide:url("vector-worlds/prism-gardens-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch6{--vector-world:url("vector-worlds/copperline-junction-full-motion.svg?v=41");--vector-wide:url("vector-worlds/copperline-junction-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch7{--vector-world:url("vector-worlds/stormswitch-foundry-full-motion.svg?v=41");--vector-wide:url("vector-worlds/stormswitch-foundry-wide-full-motion.svg?v=41")}
+html[data-motion="full"] #app.theme-ch8{--vector-world:url("vector-worlds/aurora-crown-full-motion.svg?v=41");--vector-wide:url("vector-worlds/aurora-crown-wide-full-motion.svg?v=41")}
