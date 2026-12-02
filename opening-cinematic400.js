@@ -198,7 +198,7 @@ function syncErrandLabels(root,step){
  const z=placeErrandLabel(target,to,camera,toAvoid,a?[a]:[],'below');
  for(const [i,point,box] of [[0,from,a],[1,to,z]])if(point&&box&&leaders[i]){const edge={x:Math.min(box.right,Math.max(box.left,point.x)),y:Math.min(box.bottom,Math.max(box.top,point.y))};setLine(root,`[data-label-leader="${i?'target':'source'}"]`,point,edge);leaders[i].setAttribute('data-active','true')}
 }
-function effectiveReduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced'}
+function effectiveReduced(){return window.LatchlingsMotionPolicy?.reduced()??(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='reduced')}
 function travel(root,selector,pathSelector,duration,startAt=0){
  const el=root.querySelector(selector),path=root.querySelector(pathSelector);if(!el||!path||!path.getTotalLength())return;
  el.getAnimations().forEach(a=>a.cancel());

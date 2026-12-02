@@ -58,7 +58,7 @@ function tick(time){
  enhanceTrees(stage);
  const stageRect=stage.getBoundingClientRect();let brightGeom=null;
  stage.querySelectorAll('.cin-islands').forEach(islands=>{const g=layoutIslandRoutes(islands,stageRect);if(islands.classList.contains('bright'))brightGeom=g});
- if(brightGeom)layoutCargo(stage,brightGeom,(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?cargoEpoch+2200:time);
+ if(brightGeom)layoutCargo(stage,brightGeom,(window.LatchlingsMotionPolicy?.reduced()??(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))?cargoEpoch+2200:time);
  raf=requestAnimationFrame(tick);
 }
 function start(){if(!raf)raf=requestAnimationFrame(tick)}

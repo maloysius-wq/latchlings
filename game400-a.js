@@ -28,13 +28,14 @@ const VISUAL_LEVEL_OVERRIDES={366:'aurora-dense'};
 let homeRewardFocus=null;
 function visualSliceForLevel(level){if(playMode!=='campaign')return '';const chapter=Math.ceil(level/50);return VISUAL_LEVEL_OVERRIDES[level]||VISUAL_CHAPTER_MODES[chapter]||''}
 function focusHomeReward(key){homeRewardFocus=key||null;screen('home')}
-function loadUiPrefs(){try{const x=JSON.parse(localStorage.getItem(UI_PREFS_KEY)||'{}');return {motion:x.motion==='reduced'?'reduced':'system',textSize:x.textSize==='large'?'large':'normal'}}catch(_){return {motion:'system',textSize:'normal'}}}
+function loadUiPrefs(){try{const x=JSON.parse(localStorage.getItem(UI_PREFS_KEY)||'{}');return {motion:['full','reduced'].includes(x.motion)?x.motion:'system',textSize:x.textSize==='large'?'large':'normal'}}catch(_){return {motion:'system',textSize:'normal'}}}
 let uiPrefs=loadUiPrefs();
-function effectiveReducedMotion(){return uiPrefs.motion==='reduced'||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function applyUiPrefs(){document.documentElement.dataset.motion=uiPrefs.motion;document.documentElement.dataset.textSize=uiPrefs.textSize}
-function setUiPref(key,value){if(key==='motion')uiPrefs.motion=value==='reduced'?'reduced':'system';if(key==='textSize')uiPrefs.textSize=value==='large'?'large':'normal';try{localStorage.setItem(UI_PREFS_KEY,JSON.stringify(uiPrefs))}catch(_){}applyUiPrefs();updateHome(true)}
+function effectiveReducedMotion(){return window.LatchlingsMotionPolicy.reduced(uiPrefs.motion)}
+function applyUiPrefs(){window.LatchlingsMotionPolicy.apply(uiPrefs.motion);document.documentElement.dataset.textSize=uiPrefs.textSize}
+function setUiPref(key,value){if(key==='motion')uiPrefs.motion=['full','reduced'].includes(value)?value:'system';if(key==='textSize')uiPrefs.textSize=value==='large'?'large':'normal';try{localStorage.setItem(UI_PREFS_KEY,JSON.stringify(uiPrefs))}catch(_){}applyUiPrefs();updateHome(true)}
 applyUiPrefs();
 window.LatchlingsPrefs={get:()=>({...uiPrefs}),set:setUiPref,reducedMotion:effectiveReducedMotion};
+window.LatchlingsMotionPolicy.query.addEventListener?.('change',()=>{applyUiPrefs();updateHome(false);const button=document.getElementById('motionToggleBtn');if(button)button.textContent=window.LatchlingsMotionPolicy.label(uiPrefs.motion)});
 function dailyRouteInfo(date=new Date(),campaignProgress=progress){
  const requestedDate=date instanceof Date?date:new Date(date),now=Number.isNaN(requestedDate.getTime())?new Date():requestedDate;
  const year=now.getFullYear(),month=now.getMonth()+1,day=now.getDate(),key=`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;

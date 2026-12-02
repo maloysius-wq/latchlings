@@ -17,7 +17,7 @@ const SHOTS=[
 ];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let root=null,index=0,raf=0,epoch=0,movePlaying=false;
-const reduce=()=>document.documentElement.dataset.motion==='reduced'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const reduce=()=>window.LatchlingsMotionPolicy?.reduced()??(document.documentElement.dataset.motion==='reduced'||matchMedia('(prefers-reduced-motion:reduce)').matches);
 const pic=(src,x,y,w,h,extra='')=>'<image href="'+src+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+extra+'/>';
 const label=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+(extra||'class="od-label"')+' text-anchor="middle">'+escape(s)+'</text>';
 const line=(d,extra='')=>'<path d="'+d+'" class="od-route" '+extra+'/>';
